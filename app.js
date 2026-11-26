@@ -7680,9 +7680,9 @@ async function createComboSubtask({
     hasEmailLink && !isIndividual
       ? Number(minutesPerAsset) || 0
       : 0;
-  const taskRef = await addDoc(collection(db, "tasks"), {
-    title: item.countryCode,
-    countryCode: item.countryCode,
+const taskRef = await addDoc(collection(db, "tasks"), {
+  title: `${item.countryCode} * ${comboName} `,
+  countryCode: item.countryCode,
 
     clientId,
     project: clientName,
@@ -7974,8 +7974,8 @@ async function saveCombo(e) {
 
             if (existingTask) {
               await updateDoc(doc(db, "tasks", existingTask.id), {
-                title: item.countryCode,
-                countryCode: item.countryCode,
+  title: `${item.countryCode} * ${name}`,
+  countryCode: item.countryCode,
                 url: item.url,
 
                 clientId,
