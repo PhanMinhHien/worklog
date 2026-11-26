@@ -1699,7 +1699,7 @@ function renderTask(task, compact = false, comboSubtask = false) {
         <div class="combo-subtask-heading">
 
           <strong>
-            ${escapeHtml(task.countryCode || task.title)}
+  ${escapeHtml(task.title || task.countryCode)}
           </strong>
 
           ${
@@ -7681,7 +7681,7 @@ async function createComboSubtask({
       ? Number(minutesPerAsset) || 0
       : 0;
 const taskRef = await addDoc(collection(db, "tasks"), {
-  title: `${item.countryCode} * ${comboName} `,
+  title: `${item.countryCode}: ${comboName} `,
   countryCode: item.countryCode,
 
     clientId,
@@ -7974,7 +7974,7 @@ async function saveCombo(e) {
 
             if (existingTask) {
               await updateDoc(doc(db, "tasks", existingTask.id), {
-  title: `${item.countryCode} * ${name}`,
+  title: `${item.countryCode}: ${name}`,
   countryCode: item.countryCode,
                 url: item.url,
 
