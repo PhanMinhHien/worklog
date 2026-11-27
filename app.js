@@ -921,141 +921,112 @@ function formatFlexi(mins = 0) {
 //   return formatDuration(value);
 // }
 
-let notificationQueue = [];
-let activeNotification = null;
+let notificationContainer = null;
 
-function ensureNotificationModalStyles() {
-  if (document.getElementById("notificationModalStyles")) return;
+function ensureNotificationToastStyles() {
+  if (document.getElementById("notificationToastStyles")) return;
 
   const style = document.createElement("style");
-  style.id = "notificationModalStyles";
+  style.id = "notificationToastStyles";
 
   style.textContent = `
-    .app-notify-overlay {
+    .app-notify-container {
       position: fixed;
-      inset: 0;
+      right: 20px;
+      bottom: 20px;
       z-index: 99999;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(0, 0, 0, .55);
-      backdrop-filter: blur(4px);
-      animation: notifyFadeIn .18s ease;
+      flex-direction: column;
+      gap: 10px;
+      width: min(360px, calc(100vw - 40px));
+      pointer-events: none;
     }
 
-    .app-notify-dialog {
-      width: 100%;
-      max-width: 390px;
-      padding: 26px;
+    .app-notify-toast {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px 15px;
       border: 1px solid var(--border, #333);
-      border-radius: 16px;
+      border-radius: 12px;
       background: var(--card, #1e1e1e);
       color: var(--text, #fff);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
-      text-align: center;
-      animation: notifyScaleIn .2s ease;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .25);
+      pointer-events: auto;
+      animation: toastSlideIn .2s ease;
     }
 
-    .app-notify-icon {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 16px;
+    .app-notify-toast-icon {
+      width: 23px;
+      height: 23px;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 50%;
-      font-size: 25px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 800;
     }
 
-    .app-notify-dialog.success .app-notify-icon {
-      background: rgba(34, 197, 94, .13);
+    .app-notify-toast.success .app-notify-toast-icon {
+      background: rgba(34, 197, 94, .14);
       color: #22c55e;
     }
 
-    .app-notify-dialog.error .app-notify-icon {
-      background: rgba(239, 68, 68, .13);
+    .app-notify-toast.error .app-notify-toast-icon {
+      background: rgba(239, 68, 68, .14);
       color: #ef4444;
     }
 
-    .app-notify-dialog.warning .app-notify-icon {
-      background: rgba(245, 158, 11, .13);
+    .app-notify-toast.warning .app-notify-toast-icon {
+      background: rgba(245, 158, 11, .14);
       color: #f59e0b;
     }
 
-    .app-notify-dialog.info .app-notify-icon {
-      background: rgba(59, 130, 246, .13);
+    .app-notify-toast.info .app-notify-toast-icon {
+      background: rgba(59, 130, 246, .14);
       color: #3b82f6;
     }
 
-    .app-notify-title {
-      margin: 0 0 9px;
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .app-notify-message {
-      margin: 0;
-      color: var(--muted, #999);
+    .app-notify-toast-message {
+      flex: 1;
+      min-width: 0;
       font-size: 13px;
-      line-height: 1.65;
-      white-space: pre-wrap;
+      line-height: 1.5;
       overflow-wrap: anywhere;
     }
 
-    .app-notify-button {
-      width: 100%;
-      margin-top: 23px;
-      padding: 11px 16px;
+    .app-notify-toast-close {
+      flex-shrink: 0;
       border: none;
-      border-radius: 9px;
-      background: var(--primary, #6366f1);
-      color: white;
-      font-size: 13px;
-      font-weight: 600;
+      background: transparent;
+      color: var(--muted, #999);
+      font-size: 18px;
+      line-height: 1;
       cursor: pointer;
-      transition: opacity .2s, transform .2s;
+      padding: 0 2px;
     }
 
-    .app-notify-button:hover {
-      opacity: .88;
-      transform: translateY(-1px);
+    .app-notify-toast-close:hover {
+      color: var(--text, #fff);
     }
 
-    .app-notify-loading {
-      width: 25px;
-      height: 25px;
-      margin: 0 auto 15px;
-      border: 3px solid var(--border, #444);
-      border-top-color: var(--primary, #6366f1);
-      border-radius: 50%;
-      animation: notifySpin .8s linear infinite;
-    }
-
-    @keyframes notifyFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes notifyScaleIn {
+    @keyframes toastSlideIn {
       from {
         opacity: 0;
-        transform: scale(.96) translateY(8px);
+        transform: translateY(10px);
       }
       to {
         opacity: 1;
-        transform: scale(1) translateY(0);
+        transform: translateY(0);
       }
     }
 
-    @keyframes notifySpin {
-      to { transform: rotate(360deg); }
-    }
-
     @media (max-width: 480px) {
-      .app-notify-dialog {
-        padding: 22px;
+      .app-notify-container {
+        right: 12px;
+        bottom: 12px;
+        width: calc(100vw - 24px);
       }
     }
   `;
@@ -1063,83 +1034,19 @@ function ensureNotificationModalStyles() {
   document.head.appendChild(style);
 }
 
-function renderNextNotification() {
-  if (activeNotification || !notificationQueue.length) return;
-
-  const item = notificationQueue.shift();
-  activeNotification = item;
-
-  ensureNotificationModalStyles();
-
-  const overlay = document.createElement("div");
-  overlay.className = "app-notify-overlay";
-
-  const dialog = document.createElement("div");
-  dialog.className = `app-notify-dialog ${item.type}`;
-  dialog.setAttribute("role", item.loading ? "status" : "alertdialog");
-  dialog.setAttribute("aria-modal", "true");
-
-  if (item.loading) {
-    dialog.innerHTML = `
-      <div class="app-notify-loading"></div>
-      <h3 class="app-notify-title">Please wait</h3>
-      <p class="app-notify-message"></p>
-    `;
-  } else {
-    const icons = {
-      success: "✓",
-      error: "×",
-      warning: "!",
-      info: "i",
-    };
-
-    const titles = {
-      success: "Success",
-      error: "Something went wrong",
-      warning: "Attention",
-      info: "Information",
-    };
-
-    const icon = document.createElement("div");
-    icon.className = "app-notify-icon";
-    icon.textContent = icons[item.type] || icons.info;
-
-    const title = document.createElement("h3");
-    title.className = "app-notify-title";
-    title.textContent = titles[item.type] || titles.info;
-
-    const button = document.createElement("button");
-    button.className = "app-notify-button";
-    button.type = "button";
-    button.textContent = "OK";
-    button.addEventListener("click", item.remove);
-
-    dialog.append(icon, title, button);
-
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) item.remove();
-    });
+function getNotificationContainer() {
+  if (notificationContainer?.isConnected) {
+    return notificationContainer;
   }
 
-  const message = dialog.querySelector(".app-notify-message");
+  notificationContainer = document.createElement("div");
+  notificationContainer.className = "app-notify-container";
+  notificationContainer.setAttribute("aria-live", "polite");
+  notificationContainer.setAttribute("aria-relevant", "additions");
 
-  if (message) {
-    message.textContent = item.message;
-  } else {
-    const p = document.createElement("p");
-    p.className = "app-notify-message";
-    p.textContent = item.message;
-    dialog.insertBefore(p, dialog.querySelector(".app-notify-button"));
-  }
+  document.body.appendChild(notificationContainer);
 
-  overlay.appendChild(dialog);
-  document.body.appendChild(overlay);
-
-  item.overlay = overlay;
-
-  if (!item.loading) {
-    dialog.querySelector(".app-notify-button")?.focus();
-  }
+  return notificationContainer;
 }
 
 function notify(message, type = "success", duration = 3200) {
@@ -1147,30 +1054,61 @@ function notify(message, type = "success", duration = 3200) {
     ? type
     : "info";
 
+  ensureNotificationToastStyles();
+
+  const icons = {
+    success: "✓",
+    error: "×",
+    warning: "!",
+    info: "i",
+  };
+
+  const toast = document.createElement("div");
+  toast.className = `app-notify-toast ${normalizedType}`;
+  toast.setAttribute("role", normalizedType === "error" ? "alert" : "status");
+
+  const icon = document.createElement("div");
+  icon.className = "app-notify-toast-icon";
+  icon.textContent = icons[normalizedType];
+
+  const text = document.createElement("div");
+  text.className = "app-notify-toast-message";
+  text.textContent = String(message ?? "");
+
+  const closeButton = document.createElement("button");
+  closeButton.className = "app-notify-toast-close";
+  closeButton.type = "button";
+  closeButton.textContent = "×";
+  closeButton.setAttribute("aria-label", "Dismiss notification");
+
+  toast.append(icon, text, closeButton);
+
+  const container = getNotificationContainer();
+  container.appendChild(toast);
+
   const item = {
-    message: String(message ?? ""),
-    type: normalizedType,
-    loading: duration === 0,
-    overlay: null,
-    remove: null,
+    toast,
+    timer: null,
+    remove() {
+      if (item.timer) {
+        clearTimeout(item.timer);
+        item.timer = null;
+      }
+
+      toast.remove();
+    },
   };
 
-  item.remove = () => {
-    if (activeNotification === item) {
-      item.overlay?.remove();
-      activeNotification = null;
-      renderNextNotification();
-      return;
-    }
+  closeButton.addEventListener("click", item.remove);
 
-    notificationQueue = notificationQueue.filter((queued) => queued !== item);
-  };
-
-  notificationQueue.push(item);
-  renderNextNotification();
+  // duration = 0 means keep the notification until manually removed.
+  if (duration > 0) {
+    item.timer = setTimeout(item.remove, duration);
+  }
 
   return item;
 }
+
 
 function openModal(id) {
   $(id)?.classList.remove("hidden");
@@ -2148,7 +2086,14 @@ Select visible
       >
         Apply to selected
       </button>
-
+<button
+  type="button"
+  id="taskBulkQuickLogBtn"
+  ${currentVisibleTaskIds.length === 0 ? "disabled" : ""}
+  title="Quick Log the remaining time for tasks matching the current filters"
+>
+  ✓ Quick Log visible
+</button>
       <button
         type="button"
         id="taskClearSelectionBtn"
@@ -2160,6 +2105,125 @@ Select visible
     </div>
 
   `;
+}
+
+// ========================================
+// BULK QUICK LOG - CURRENT FILTERED TASKS
+// ========================================
+
+async function bulkQuickLogVisibleTasks() {
+  // Chỉ lấy task đang hiển thị sau khi áp dụng bộ lọc.
+  const visibleTasks = currentVisibleTaskIds
+    .map((id) => getTask(id))
+    .filter((task) => task && task.status !== STATUS.ARCHIVED);
+
+  // Chỉ xử lý task còn thiếu Logged Time.
+  // Bao gồm cả Fixed Time.
+  const eligible = visibleTasks
+    .map((task) => ({
+      task,
+      summary: getTaskTimeSummary(task),
+    }))
+    .filter(({ summary }) =>
+      summary.requiredMinutes > summary.loggedMinutes
+    );
+
+  if (!eligible.length) {
+    notify(
+      "No remaining time to Quick Log in the current filtered tasks.",
+      "info"
+    );
+    return;
+  }
+
+  const totalRemaining = eligible.reduce(
+    (sum, item) =>
+      sum + Math.max(
+        0,
+        item.summary.requiredMinutes - item.summary.loggedMinutes
+      ),
+    0
+  );
+
+  confirmAction(
+    "Quick Log visible tasks?",
+    `${eligible.length} task(s) will be updated with their remaining time only (${formatDuration(totalRemaining)} total). Fixed Time tasks are included. Actual Work Log sessions will not be changed.`,
+    async () => {
+      const button = $("taskBulkQuickLogBtn");
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Logging...";
+      }
+
+      let successCount = 0;
+      let failedCount = 0;
+
+      // Mỗi task có 2 writes:
+      // 1. Update task
+      // 2. Create Activity Log
+      // Giới hạn 200 task mỗi batch.
+      const chunkSize = 200;
+
+      for (let i = 0; i < eligible.length; i += chunkSize) {
+        const chunk = eligible.slice(i, i + chunkSize);
+        const batch = writeBatch(db);
+
+        chunk.forEach(({ task, summary }) => {
+          const required = Math.max(
+            0,
+            Number(summary.requiredMinutes) || 0
+          );
+
+          const remaining = Math.max(
+            0,
+            required - (Number(summary.loggedMinutes) || 0)
+          );
+
+          if (remaining <= 0) return;
+
+          batch.update(doc(db, "tasks", task.id), {
+            loggedMinutes: required,
+            updatedAt: serverTimestamp(),
+          });
+
+          const activityRef = doc(collection(db, "activityLogs"));
+
+          batch.set(activityRef, {
+            taskId: task.id,
+            action: "logged_time_updated",
+            metadata: {
+              loggedMinutes: required,
+              addedMinutes: remaining,
+              source: "quick_log",
+              bulk: true,
+            },
+            createdAt: serverTimestamp(),
+          });
+        });
+
+        try {
+          await batch.commit();
+          successCount += chunk.length;
+        } catch (err) {
+          console.error("Bulk Quick Log batch failed:", err);
+          failedCount += chunk.length;
+        }
+      }
+
+      if (failedCount) {
+        notify(
+          `Quick Logged ${successCount} task(s); ${failedCount} failed.`,
+          "warning"
+        );
+      } else {
+        notify(
+          `Quick Logged ${successCount} task(s) successfully.`
+        );
+      }
+    },
+    "Quick Log"
+  );
 }
 
 // ========================================
@@ -2235,6 +2299,11 @@ async function applyBulkTaskStatus(tasksToUpdate, newStatus, targetMeta) {
         to: newStatus,
         bulk: true,
       });
+      await updateDoc(doc(db, "tasks", task.id), {
+  status: newStatus,
+  statusChangedAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+});
 
       successCount++;
     } catch (err) {
@@ -4522,6 +4591,442 @@ function activityLabel(a) {
 
   return "Task created";
 }
+
+
+// ========================================
+// TASK HEALTH MONITOR
+// ========================================
+
+function getTaskLastStatusChange(task) {
+  if (task?.statusChangedAt) {
+    return dateValue(task.statusChangedAt);
+  }
+
+  // Hỗ trợ task cũ chưa có statusChangedAt.
+  const latestStatusActivity = state.activities
+    .filter(
+      (activity) =>
+        activity.taskId === task?.id &&
+        activity.action === "status_changed"
+    )
+    .sort(
+      (a, b) =>
+        dateValue(b.createdAt) - dateValue(a.createdAt)
+    )[0];
+
+  // Nếu chưa từng đổi Status thì lấy ngày tạo task.
+  return dateValue(
+    latestStatusActivity?.createdAt || task?.createdAt
+  );
+}
+
+
+// Kiểm tra task có Work Log thực tế hay chưa.
+function taskHasWorkHours(task) {
+  const hasSession = state.workSessions.some(
+    (entry) =>
+      entry.taskId === task.id &&
+      entry.source !== "task_required"
+  );
+
+  const hasCorrection = state.corrections.some(
+    (entry) => entry.taskId === task.id
+  );
+
+  return hasSession || hasCorrection;
+}
+
+
+// ========================================
+// TASK HEALTH STYLES
+// ========================================
+
+// ========================================
+// TASK HEALTH STYLES
+// ========================================
+
+function ensureTaskHealthStyles() {
+  if ($("taskHealthMonitorStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "taskHealthMonitorStyles";
+
+  style.textContent = `
+    .task-health-monitor {
+      margin: 0 0 22px;
+      padding: 20px;
+    }
+
+    .task-health-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .task-health-header h2 {
+      margin: 0 0 5px;
+    }
+
+    .task-health-header p {
+      margin: 0;
+      color: var(--muted, #888);
+      font-size: 13px;
+    }
+
+    .task-health-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .task-health-card {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--border, #ddd);
+      border-radius: 12px;
+      background: var(--surface, transparent);
+    }
+
+    .task-health-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .task-health-card-top strong {
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Scrollable task list */
+    .task-health-list {
+      max-height: 260px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 5px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--muted, #888) transparent;
+    }
+
+    .task-health-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .task-health-list::-webkit-scrollbar-thumb {
+      background: var(--border, #aaa);
+      border-radius: 10px;
+    }
+
+    .task-health-item {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 6px;
+      border: 0;
+      border-top: 1px solid var(--border, #ddd);
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+
+    .task-health-item:hover {
+      background: var(--hover, rgba(128, 128, 128, .10));
+    }
+
+    .task-health-item:focus-visible {
+      outline: 2px solid var(--primary, #3b82f6);
+      outline-offset: -2px;
+    }
+
+    .task-health-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .task-health-item-main strong {
+      overflow-wrap: anywhere;
+      font-size: 12px;
+    }
+
+    .task-health-item-main span,
+    .task-health-status,
+    .task-health-empty {
+      color: var(--muted, #888);
+      font-size: 11px;
+    }
+
+    .task-health-status {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .task-health-empty {
+      padding: 8px 0 2px;
+    }
+
+    @media (max-width: 760px) {
+      .task-health-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .task-health-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+
+
+// ========================================
+// RENDER TASK HEALTH MONITOR
+// ========================================
+
+// ========================================
+// RENDER TASK HEALTH MONITOR
+// ========================================
+
+function renderTaskHealthMonitor() {
+  ensureTaskHealthStyles();
+
+  const dashboard = $("page-dashboard");
+  if (!dashboard) return;
+
+  let panel = $("taskHealthMonitor");
+
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "taskHealthMonitor";
+    panel.className = "panel task-health-monitor";
+
+    const firstGrid = dashboard.querySelector(".dashboard-grid");
+
+    if (firstGrid) {
+      dashboard.insertBefore(panel, firstGrid);
+    } else {
+      dashboard.appendChild(panel);
+    }
+  }
+
+  const now = Date.now();
+
+  // Không đưa Completed và Archived vào danh sách cần theo dõi.
+  const activeTasks = state.tasks.filter(
+    (task) =>
+      task.status !== STATUS.ARCHIVED &&
+      task.status !== STATUS.COMPLETED
+  );
+
+  // 1. Status không thay đổi trong ít nhất 3 ngày.
+  const staleStatusTasks = activeTasks.filter((task) => {
+    const lastChange = getTaskLastStatusChange(task);
+
+    return (
+      lastChange > 0 &&
+      now - lastChange >= 3 * 24 * 60 * 60 * 1000
+    );
+  });
+
+  // 2. Chưa có Work Log thực tế hoặc Correction.
+const noWorkHoursTasks = activeTasks.filter((task) => {
+  const summary = getTaskTimeSummary(task);
+
+  const isFullyLogged =
+    summary.requiredMinutes > 0 &&
+    summary.loggedMinutes >= summary.requiredMinutes;
+
+  return !isFullyLogged && !taskHasWorkHours(task);
+});
+
+  // 3. Logged Time còn thiếu.
+  const incompleteLoggedTasks = activeTasks.filter((task) => {
+    const summary = getTaskTimeSummary(task);
+    return summary.requiredMinutes > summary.loggedMinutes;
+  });
+
+  // 4. Chưa thiết lập Required Time.
+  const missingRequiredTasks = activeTasks.filter((task) => {
+    const summary = getTaskTimeSummary(task);
+    return summary.requiredMinutes <= 0;
+  });
+
+  const renderItems = (items, emptyText, mode) => {
+    if (!items.length) {
+      return `
+        <div class="task-health-empty">
+          ${escapeHtml(emptyText)}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="task-health-list">
+        ${items.map((task) => {
+          const lastChange =
+            mode === "stale"
+              ? getTaskLastStatusChange(task)
+              : 0;
+
+          const summary = getTaskTimeSummary(task);
+
+          const detail =
+            mode === "stale"
+              ? `Status unchanged for ${Math.floor(
+                  (now - lastChange) / 86400000
+                )} day(s)`
+              : mode === "hours"
+                ? "No Work Log session or correction"
+                : mode === "logged"
+                  ? `Remaining: ${formatDuration(
+                      summary.remainingMinutes
+                    )}`
+                  : "Required Time is not set";
+
+          return `
+            <button
+              type="button"
+              class="task-health-item"
+              data-health-task-id="${escapeHtml(task.id)}"
+              title="Edit this task"
+            >
+              <span class="task-health-item-main">
+                <strong>
+                  ${escapeHtml(task.title || "Untitled task")}
+                </strong>
+
+                <span>
+                  ${escapeHtml(task.project || "No project")}
+                  ·
+                  ${escapeHtml(detail)}
+                </span>
+              </span>
+
+              <span class="task-health-status">
+                ${escapeHtml(
+                  (STATUS_META[task.status] || STATUS_META[STATUS.OPEN]).label
+                )}
+              </span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `;
+  };
+
+  panel.innerHTML = `
+    <div class="panel-header task-health-header">
+      <div>
+        <h2>Task Health</h2>
+        <p>
+          Tasks that may need a status update or work-time attention.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-ghost btn-small"
+        id="taskHealthOpenBoardBtn"
+      >
+        Open Task Board
+      </button>
+    </div>
+
+    <div class="task-health-grid">
+
+      <div class="task-health-card">
+        <div class="task-health-card-top">
+          <span>Status unchanged ≥ 3 days</span>
+          <strong>${staleStatusTasks.length}</strong>
+        </div>
+
+        ${renderItems(
+          staleStatusTasks,
+          "All active tasks have a recent Status update.",
+          "stale"
+        )}
+      </div>
+
+      <div class="task-health-card">
+        <div class="task-health-card-top">
+          <span>Missing Work Hours</span>
+          <strong>${noWorkHoursTasks.length}</strong>
+        </div>
+
+        ${renderItems(
+          noWorkHoursTasks,
+          "All active tasks have Work Log records.",
+          "hours"
+        )}
+      </div>
+
+      <div class="task-health-card">
+        <div class="task-health-card-top">
+          <span>Logged time incomplete</span>
+          <strong>${incompleteLoggedTasks.length}</strong>
+        </div>
+
+        ${renderItems(
+          incompleteLoggedTasks,
+          "All active tasks are fully logged.",
+          "logged"
+        )}
+      </div>
+
+      <div class="task-health-card">
+        <div class="task-health-card-top">
+          <span>Missing Required Time</span>
+          <strong>${missingRequiredTasks.length}</strong>
+        </div>
+
+        ${renderItems(
+          missingRequiredTasks,
+          "All active tasks have Required Time.",
+          "required"
+        )}
+      </div>
+
+    </div>
+  `;
+
+  // Open Task Board
+  $("taskHealthOpenBoardBtn")?.addEventListener("click", () => {
+    setPage("tasks");
+  });
+
+  // Click task → open Edit Task modal
+  panel.querySelectorAll("[data-health-task-id]").forEach((item) => {
+    item.addEventListener("click", () => {
+      const taskId = item.dataset.healthTaskId;
+      const task = getTask(taskId);
+
+      if (!task) {
+        notify("This task could not be found.", "error");
+        return;
+      }
+
+      openTaskModal(task);
+    });
+  });
+}
+
+
 function updateDashboard() {
   const d = today();
   const normal = state.workSessions.filter((x) => x.date === d);
@@ -4565,6 +5070,7 @@ function updateDashboard() {
   renderDashboardTasks();
   renderRecentActivity();
   renderWorkHours();
+  renderTaskHealthMonitor();
 }
 
 function ensureWorkWeekNavigation() {
@@ -5101,9 +5607,12 @@ function openWorkDayModal(date = today()) {
   ensureWorkDayLeaveOption();
 
   $("workDayDate").value = date;
-  $("workDayCheckIn").value = item?.checkIn || "";
-  $("workDayCheckOut").value = item?.checkOut || "";
-  $("workDayLunch").value = item?.lunchMinutes ?? 60;
+$("workDayCheckIn").value = item?.checkIn || "";
+$("workDayCheckOut").value = item?.checkOut || "";
+$("workDayLunch").value = item?.lunchMinutes ?? 60;
+
+// Existing saved Check-out must not be overwritten automatically.
+$("workDayCheckOut").dataset.autoGenerated = "false";
 
   $("workDayIsLeave").checked = Boolean(item?.isLeave);
 
@@ -5113,6 +5622,42 @@ function openWorkDayModal(date = today()) {
   updateWorkDayPreview();
 
   openModal("workDayModal");
+}
+
+function addMinutesToTime(time, minutes) {
+  const start = parseTimeToMinutes(time);
+
+  if (start === null) return "";
+
+  const total = (start + minutes) % (24 * 60);
+
+  const hours = Math.floor(total / 60);
+  const mins = total % 60;
+
+  return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+}
+
+function syncAutoWorkDayCheckOut() {
+  const checkIn = $("workDayCheckIn");
+  const checkOut = $("workDayCheckOut");
+  const lunch = $("workDayLunch");
+
+  if (!checkIn?.value || !checkOut) return;
+
+  // Do not overwrite a Check-out manually entered by the user.
+  if (checkOut.value && checkOut.dataset.autoGenerated !== "true") {
+    return;
+  }
+
+  const lunchMinutes = Math.max(0, Number(lunch?.value) || 0);
+  const targetMinutes = dailyTargetMinutes || 480;
+
+  checkOut.value = addMinutesToTime(
+    checkIn.value,
+    targetMinutes + lunchMinutes
+  );
+
+  checkOut.dataset.autoGenerated = "true";
 }
 
 function updateWorkDayPreview() {
@@ -8231,7 +8776,12 @@ async function saveTask(e) {
     type,
 
     status: $("taskStatus").value,
-
+...(
+  !existingTask ||
+  existingTask.status !== $("taskStatus").value
+    ? { statusChangedAt: serverTimestamp() }
+    : {}
+),
     url: $("taskUrl").value.trim(),
 
     note: $("taskNote").value.trim(),
@@ -10197,11 +10747,25 @@ $("clientForm").onsubmit = saveClient;
 
   $("workDayForm").onsubmit = saveWorkDay;
 
-  $("workDayCheckIn").oninput = updateWorkDayPreview;
 
-  $("workDayCheckOut").oninput = updateWorkDayPreview;
+$("workDayCheckIn").oninput = () => {
+  syncAutoWorkDayCheckOut();
+  updateWorkDayPreview();
+};
 
-  $("workDayLunch").oninput = updateWorkDayPreview;
+$("workDayCheckOut").oninput = () => {
+  // User manually changed Check-out.
+  $("workDayCheckOut").dataset.autoGenerated = "false";
+
+  updateWorkDayPreview();
+};
+
+$("workDayLunch").oninput = () => {
+  // Recalculate only while Check-out is still auto-generated.
+  syncAutoWorkDayCheckOut();
+  updateWorkDayPreview();
+};
+
 
   $("generateSummaryBtn").onclick = generateSummary;
   $("copySummaryBtn").onclick = copySummary;
@@ -10300,7 +10864,11 @@ $("clientForm").onsubmit = saveClient;
 
       return;
     }
-
+// BULK QUICK LOG CURRENT FILTERED TASKS
+if (target.closest("#taskBulkQuickLogBtn")) {
+  await bulkQuickLogVisibleTasks();
+  return;
+}
     // CLEAR SELECTION
     if (target.closest("#taskClearSelectionBtn")) {
       selectedTaskIds.clear();
