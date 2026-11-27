@@ -4620,22 +4620,18 @@ function getTaskLastStatusChange(task) {
   );
 }
 
-
-// Kiểm tra task có Work Log thực tế hay chưa.
+// Kiểm tra Task đã có Work Log thực tế hay chưa.
 function taskHasWorkHours(task) {
   const hasSession = state.workSessions.some(
-    (entry) =>
-      entry.taskId === task.id &&
-      entry.source !== "task_required"
+    (entry) => entry.taskId === task.id,
   );
 
   const hasCorrection = state.corrections.some(
-    (entry) => entry.taskId === task.id
+    (entry) => entry.taskId === task.id,
   );
 
   return hasSession || hasCorrection;
 }
-
 
 // ========================================
 // TASK HEALTH STYLES
@@ -7593,7 +7589,105 @@ async function migrateFixedTasksToWorkLogs() {
     fixedMigrationRunning = false;
   }
 }
+let requiredMigrationRunning = false;
+let requiredMigrationDone = false;
 
+async function migrateTaskRequiredWorkLogs() {
+  if (requiredMigrationRunning || requiredMigrationDone) {
+    return;
+  }
+
+  requiredMigrationRunning = true;
+
+  try {
+    // Đọc Work Logs trực tiếp từ Firestore.
+    const workSnap = await getDocs(collection(db, "workSessions"));
+
+    const workLogs = workSnap.docs.map((entry) => ({
+      id: entry.id,
+      ...entry.data(),
+    }));
+
+    // Kiểm tra tất cả Task hiện có.
+    for (const task of state.tasks) {
+      const requiredMinutes = Math.max(
+        0,
+        Number(task.requiredMinutes) || 0,
+      );
+
+      const fixedMinutes = Math.max(
+        0,
+        Number(task.fixedMinutes) || 0,
+      );
+
+      const entries = workLogs.filter(
+        (entry) =>
+          entry.taskId === task.id &&
+          entry.source === "task_required",
+      );
+
+      // Fixed Time không sử dụng Required Work Log.
+      if (fixedMinutes > 0 || requiredMinutes <= 0) {
+        for (const entry of entries) {
+          await deleteDoc(
+            doc(db, "workSessions", entry.id),
+          );
+        }
+
+        continue;
+      }
+
+      const [primary, ...duplicates] = entries;
+
+      const data = {
+        taskId: task.id,
+        date: primary?.date || today(),
+        duration: requiredMinutes,
+        note: "Task Required Time",
+        type: "normal",
+        source: "task_required",
+        updatedAt: serverTimestamp(),
+      };
+
+      if (!primary) {
+        await addDoc(collection(db, "workSessions"), {
+          ...data,
+          createdAt: serverTimestamp(),
+        });
+      } else {
+        // Đồng bộ thời lượng nếu Required Time đã thay đổi.
+        if (
+          Number(primary.duration) !== requiredMinutes
+        ) {
+          await updateDoc(
+            doc(db, "workSessions", primary.id),
+            data,
+          );
+        }
+      }
+
+      // Xóa các session Required bị trùng.
+      for (const duplicate of duplicates) {
+        await deleteDoc(
+          doc(db, "workSessions", duplicate.id),
+        );
+      }
+    }
+
+    requiredMigrationDone = true;
+
+    console.log(
+      "Required Time → WorkLog migration completed.",
+    );
+  } catch (err) {
+    console.error(
+      "Required Time → WorkLog migration failed:",
+      err,
+    );
+  } finally {
+    requiredMigrationRunning = false;
+  }
+}
 // async function saveTask(e) {
 //   e.preventDefault();
 
@@ -8679,34 +8773,45 @@ async function copyComboLink(url) {
     notify("Could not copy link.", "error");
   }
 }
-
-async function syncTaskRequiredWorkLog(taskId, requiredMinutes) {
+async function syncTaskRequiredWorkLog(
+  taskId,
+  requiredMinutes,
+  requiredDate = "",
+) {
   if (!taskId) return;
-
-  const task = getTask(taskId);
-  if (!task) return;
-
-  // Fixed Time được xử lý riêng
-  if ((Number(task.fixedMinutes) || 0) > 0) return;
 
   const minutes = Math.max(0, Number(requiredMinutes) || 0);
 
-  // Tìm WorkLog được tạo để lưu Required Time của Task
-  const existing = state.workSessions.find(
-    (x) => x.taskId === taskId && x.source === "task_required",
-  );
+  // Lấy dữ liệu trực tiếp từ Firestore để tránh phụ thuộc
+  // vào state.workSessions chưa kịp cập nhật từ onSnapshot.
+  const workSnap = await getDocs(collection(db, "workSessions"));
 
-  // Không có thời gian thì xóa bản ghi đồng bộ cũ
+  const existingEntries = workSnap.docs
+    .map((entry) => ({
+      id: entry.id,
+      ...entry.data(),
+    }))
+    .filter(
+      (entry) =>
+        entry.taskId === taskId &&
+        entry.source === "task_required",
+    );
+
+  // Không có Required Time thì xóa toàn bộ session đồng bộ cũ.
   if (minutes <= 0) {
-    if (existing) {
-      await deleteDoc(doc(db, "workSessions", existing.id));
+    for (const entry of existingEntries) {
+      await deleteDoc(doc(db, "workSessions", entry.id));
     }
+
     return;
   }
 
+  // Nếu có nhiều session trùng, giữ lại một session chính.
+  const [primary, ...duplicates] = existingEntries;
+
   const data = {
     taskId,
-    date: existing?.date || today(),
+    date: requiredDate || primary?.date || today(),
     duration: minutes,
     note: "Task Required Time",
     type: "normal",
@@ -8714,16 +8819,25 @@ async function syncTaskRequiredWorkLog(taskId, requiredMinutes) {
     updatedAt: serverTimestamp(),
   };
 
-  if (existing) {
-    await updateDoc(doc(db, "workSessions", existing.id), data);
+  if (primary) {
+    await updateDoc(
+      doc(db, "workSessions", primary.id),
+      data,
+    );
   } else {
     await addDoc(collection(db, "workSessions"), {
       ...data,
       createdAt: serverTimestamp(),
     });
   }
-}
 
+  // Xóa các session bị trùng.
+  for (const duplicate of duplicates) {
+    await deleteDoc(
+      doc(db, "workSessions", duplicate.id),
+    );
+  }
+}
 async function saveTask(e) {
   e.preventDefault();
 
@@ -11425,11 +11539,12 @@ function subscribe() {
       renderTasks();
       updateDashboard();
 
-      try {
-        await migrateFixedTasksToWorkLogs();
-      } catch (err) {
-        console.error("Fixed → WorkLog migration failed:", err);
-      }
+     try {
+  await migrateFixedTasksToWorkLogs();
+  await migrateTaskRequiredWorkLogs();
+} catch (err) {
+  console.error("WorkLog migration failed:", err);
+}
     }),
 
     onSnapshot(collection(db, "combos"), (snap) => {
