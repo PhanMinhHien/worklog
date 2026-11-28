@@ -6358,6 +6358,22 @@ const TOOL_REGISTRY = [
 let openToolTabs = [];
 let activeToolTabId = null;
 
+const TOOL_TABS_STORAGE_KEY = "worklog_open_tool_tabs";
+
+function saveToolTabsState() {
+  try {
+    localStorage.setItem(
+      TOOL_TABS_STORAGE_KEY,
+      JSON.stringify({
+        openTabs: openToolTabs.map((tool) => tool.id),
+        activeTab: activeToolTabId,
+      })
+    );
+  } catch (err) {
+    console.warn("Could not save tool tabs:", err);
+  }
+}
+
 function renderToolTabs() {
   const tabsContainer = $("toolTabs");
   const panelsContainer = $("toolTabPanels");
@@ -6433,11 +6449,12 @@ function openToolTab(toolId) {
   // Nếu tool đã mở, chỉ chuyển sang tab đó
   const existing = openToolTabs.find((item) => item.id === toolId);
 
-  if (existing) {
-    activeToolTabId = toolId;
-    renderToolTabs();
-    return;
-  }
+if (existing) {
+  activeToolTabId = toolId;
+  saveToolTabsState();
+  renderToolTabs();
+  return;
+}
 
   openToolTabs.push(tool);
   activeToolTabId = toolId;
@@ -6455,10 +6472,11 @@ function openToolTab(toolId) {
   iframe.src = tool.path;
   iframe.title = tool.name;
 
-  panel.appendChild(iframe);
-  panelsContainer.appendChild(panel);
+panel.appendChild(iframe);
+panelsContainer.appendChild(panel);
 
-  renderToolTabs();
+saveToolTabsState();
+renderToolTabs();
 }
 
 function switchToolTab(toolId) {
@@ -6492,7 +6510,8 @@ function closeToolTab(toolId) {
     }
   }
 
-  renderToolTabs();
+saveToolTabsState();
+renderToolTabs();
 }
 
 function initToolTabs() {
@@ -6503,12 +6522,52 @@ function initToolTabs() {
 
   if (!tabsContainer || !addButton || !addMenu || !panelsContainer) return;
 
-  // Tránh đăng ký event listener nhiều lần
+  // Avoid registering duplicate listeners
   if (tabsContainer.dataset.initialized === "true") return;
 
   tabsContainer.dataset.initialized = "true";
 
-  // Chọn tab hoặc đóng tab
+  // ========================================
+  // RESTORE PREVIOUSLY OPENED TABS
+  // ========================================
+
+  try {
+    const savedState = JSON.parse(
+      localStorage.getItem(TOOL_TABS_STORAGE_KEY) || "{}"
+    );
+
+    const savedIds = Array.isArray(savedState.openTabs)
+      ? savedState.openTabs
+      : [];
+
+    const validIds = savedIds.filter((id) =>
+      TOOL_REGISTRY.some((tool) => tool.id === id)
+    );
+
+    // Recreate previously opened tools
+    validIds.forEach((toolId) => {
+      openToolTab(toolId);
+    });
+
+    // Restore previously active tab
+    if (validIds.includes(savedState.activeTab)) {
+      activeToolTabId = savedState.activeTab;
+    } else if (openToolTabs.length) {
+      activeToolTabId = openToolTabs[0].id;
+    }
+
+    renderToolTabs();
+    saveToolTabsState();
+
+  } catch (err) {
+    console.warn("Could not restore tool tabs:", err);
+  }
+
+  // ========================================
+  // TAB EVENTS
+  // ========================================
+
+  // Select / close tabs
   tabsContainer.addEventListener("click", (event) => {
     const selectButton = event.target.closest("[data-select-tool]");
     const closeButton = event.target.closest("[data-close-tool]");
@@ -6522,13 +6581,13 @@ function initToolTabs() {
     }
   });
 
-  // Mở menu thêm tool
+  // Open add menu
   addButton.addEventListener("click", (event) => {
     event.stopPropagation();
     addMenu.classList.toggle("hidden");
   });
 
-  // Chọn tool từ menu
+  // Select a tool from menu
   addMenu.addEventListener("click", (event) => {
     const button = event.target.closest("[data-add-tool]");
 
@@ -6538,7 +6597,7 @@ function initToolTabs() {
     addMenu.classList.add("hidden");
   });
 
-  // Click bên ngoài để đóng menu
+  // Close menu when clicking outside
   document.addEventListener("click", (event) => {
     if (
       !addMenu.contains(event.target) &&
@@ -6550,6 +6609,7 @@ function initToolTabs() {
 
   renderToolTabs();
 }
+
 
 // ========================================
 // HOVER / PIN SIDEBAR
