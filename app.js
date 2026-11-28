@@ -6483,6 +6483,8 @@ function switchToolTab(toolId) {
   if (!openToolTabs.some((tool) => tool.id === toolId)) return;
 
   activeToolTabId = toolId;
+
+  saveToolTabsState();
   renderToolTabs();
 }
 
@@ -6522,7 +6524,6 @@ function initToolTabs() {
 
   if (!tabsContainer || !addButton || !addMenu || !panelsContainer) return;
 
-  // Avoid registering duplicate listeners
   if (tabsContainer.dataset.initialized === "true") return;
 
   tabsContainer.dataset.initialized = "true";
@@ -6544,16 +6545,37 @@ function initToolTabs() {
       TOOL_REGISTRY.some((tool) => tool.id === id)
     );
 
-    // Recreate previously opened tools
+    // Reset current state before restoring
+    openToolTabs = [];
+    activeToolTabId = null;
+
+    // Restore tabs without changing the final active tab
     validIds.forEach((toolId) => {
-      openToolTab(toolId);
+      const tool = TOOL_REGISTRY.find((item) => item.id === toolId);
+      if (!tool) return;
+
+      openToolTabs.push(tool);
+
+      const panel = document.createElement("div");
+      panel.className = "tool-tab-panel";
+      panel.dataset.toolPanel = tool.id;
+
+      const iframe = document.createElement("iframe");
+      iframe.className = "tool-frame";
+      iframe.src = tool.path;
+      iframe.title = tool.name;
+
+      panel.appendChild(iframe);
+      panelsContainer.appendChild(panel);
     });
 
-    // Restore previously active tab
+    // Restore the exact previously active tab
     if (validIds.includes(savedState.activeTab)) {
       activeToolTabId = savedState.activeTab;
-    } else if (openToolTabs.length) {
-      activeToolTabId = openToolTabs[0].id;
+    } else {
+      activeToolTabId = openToolTabs.length
+        ? openToolTabs[0].id
+        : null;
     }
 
     renderToolTabs();
@@ -6567,7 +6589,6 @@ function initToolTabs() {
   // TAB EVENTS
   // ========================================
 
-  // Select / close tabs
   tabsContainer.addEventListener("click", (event) => {
     const selectButton = event.target.closest("[data-select-tool]");
     const closeButton = event.target.closest("[data-close-tool]");
@@ -6581,13 +6602,11 @@ function initToolTabs() {
     }
   });
 
-  // Open add menu
   addButton.addEventListener("click", (event) => {
     event.stopPropagation();
     addMenu.classList.toggle("hidden");
   });
 
-  // Select a tool from menu
   addMenu.addEventListener("click", (event) => {
     const button = event.target.closest("[data-add-tool]");
 
@@ -6597,7 +6616,6 @@ function initToolTabs() {
     addMenu.classList.add("hidden");
   });
 
-  // Close menu when clicking outside
   document.addEventListener("click", (event) => {
     if (
       !addMenu.contains(event.target) &&
