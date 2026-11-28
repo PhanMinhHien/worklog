@@ -82,6 +82,10 @@
             <span class="nav-icon">⚙</span>
             <span>Settings</span>
           </button>
+          <button class="nav-item" data-page="tools">
+  <span class="nav-icon">🧰</span>
+  <span class="nav-label">Tools</span>
+</button>
         </nav>
 
         <div class="sidebar-footer">
@@ -357,9 +361,13 @@
                   flex-wrap: wrap;
                 "
               >
-                <button id="createComboBtn" class="btn btn-secondary">
-                  + Create Combo
-                </button>
+               <button id="quickCreateTasksBtn" class="btn btn-secondary">
+  + Quick Create Tasks
+</button>
+
+<button id="createComboBtn" class="btn btn-secondary">
+  + Create Combo
+</button>
 
                 <button id="showArchivedBtn" class="btn btn-ghost btn-small">
                   Show Archived
@@ -766,9 +774,42 @@
             </div>
           </div>
         </section>
+     <section class="page" id="page-tools">
+
+  <div class="tool-workspace">
+
+    <div class="tool-tabbar">
+      <div class="tool-tabs" id="toolTabs"></div>
+
+      <div class="tool-add-wrapper">
+        <button
+          type="button"
+          class="tool-add-btn"
+          id="addToolTabBtn"
+          title="Open a tool"
+        >+</button>
+
+        <div class="tool-add-menu hidden" id="toolAddMenu"></div>
+      </div>
+    </div>
+
+    <div class="tool-tab-panels" id="toolTabPanels">
+
+      <div class="tool-empty-state" id="toolEmptyState">
+        <div class="tool-empty-icon">🧰</div>
+        <h2>No tool opened</h2>
+        <p>Click the + button to open a tool.</p>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+    <!-- ===
       </main>
     </div>
-    <!-- ==================== CLIENT MODAL ==================== -->
+    ================= CLIENT MODAL ==================== -->
     <div id="clientModal" class="modal-overlay hidden">
       <div class="modal">
         <div class="modal-header">
@@ -955,7 +996,14 @@
               <label for="comboMainUrl">Main Ticket Link</label>
               <input id="comboMainUrl" type="url" placeholder="https://..." />
             </div>
-
+<div class="field field-full">
+  <label for="comboNote">Main Ticket Note</label>
+  <textarea
+    id="comboNote"
+    rows="2"
+    placeholder="Add notes for this Main Ticket..."
+  ></textarea>
+</div>
             <div class="field">
               <label for="comboClient">Client *</label>
               <select id="comboClient" required>
@@ -1033,6 +1081,101 @@
         </form>
       </div>
     </div>
+
+<!-- ==================== QUICK CREATE TASKS MODAL ==================== -->
+<div id="quickCreateTasksModal" class="modal-overlay hidden">
+  <div class="modal modal-large">
+    <div class="modal-header">
+      <div>
+        <h2>Quick Create Tasks</h2>
+        <p>Create multiple independent tasks at once.</p>
+      </div>
+
+      <button
+        class="modal-close"
+        type="button"
+        data-close-modal="quickCreateTasksModal"
+      >
+        ×
+      </button>
+    </div>
+
+    <form id="quickCreateTasksForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="quickTaskClient">Client *</label>
+          <select id="quickTaskClient" required>
+            <option value="">Select client</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="quickTaskType">Asset Type *</label>
+          <select id="quickTaskType" required>
+            <option value="">Select type</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="quickTaskDate">Date *</label>
+          <input id="quickTaskDate" type="date" required />
+        </div>
+
+        <div class="field">
+          <label for="quickTaskStatus">Status *</label>
+          <select id="quickTaskStatus" required></select> 
+        </div>
+      </div>
+
+      <div class="field field-full " style="padding:0 20px; margin-top: 22px;">
+        <div class="combo-subtasks-heading">
+          <div>
+            <label>Task Entries *</label>
+            <div class="field-helper">
+              Each entry will be saved as an independent Task.
+            </div>
+          </div>
+
+          <button
+            id="addQuickTaskEntryBtn"
+            type="button"
+            class="btn btn-secondary"
+          >
+            + Add Task
+          </button>
+        </div>
+
+        <div id="quickTaskEntriesList"></div>
+      </div>
+
+      <div
+        id="quickTaskSummary"
+        class="field-helper"
+        style="margin-top: 16px; "
+      >
+        Add tasks to see the time summary.
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-close-modal="quickCreateTasksModal"
+        >
+          Cancel
+        </button>
+
+        <button
+          id="quickCreateTasksSubmitBtn"
+          type="submit"
+          class="btn btn-primary"
+        >
+          Create All Tasks
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
 
     <!-- ==================== TASK MODAL ==================== -->
     <div id="taskModal" class="modal-overlay hidden">

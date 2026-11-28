@@ -3012,3 +3012,860 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
     min-width: 560px;
   }
 }
+
+
+/* =========================================
+   QUICK CREATE TASKS
+   Clean 3-Row Layout
+========================================= */
+
+/* ---------- Modal ---------- */
+
+#quickCreateTasksModal .modal-large {
+  max-width: 900px;
+}
+
+#quickCreateTasksModal .form-grid {
+  gap: 12px;
+}
+
+/* =========================================
+   TASK CARD
+========================================= */
+
+.quick-task-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 10px !important;
+  padding: 12px 14px !important;
+
+  border-radius: 12px;
+  background: var(--panel, var(--surface));
+
+  box-sizing: border-box;
+}
+
+/* ---------- Header ---------- */
+
+.quick-task-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quick-task-entry-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.quick-task-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+
+  padding: 0 !important;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* =========================================
+   ROW 1: TASK TITLE
+========================================= */
+
+.quick-task-title-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.quick-task-title-field input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+
+  box-sizing: border-box;
+  padding: 8px 11px;
+
+  font-size: 13px;
+}
+
+/* =========================================
+   ROW 2: TIME AREA
+   Full Width
+========================================= */
+
+.quick-task-time-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* ---------- Shared Field ---------- */
+
+.quick-task-time-area > .field {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.quick-task-time-area > .field > label {
+  display: block;
+  margin-bottom: 6px;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =========================================
+   FIXED TIME
+   Assets | Time Preview
+========================================= */
+
+.quick-task-asset-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.quick-task-asset-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.quick-task-asset-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+
+  box-sizing: border-box;
+  padding: 8px 10px;
+
+  font-size: 13px;
+}
+
+.quick-task-time-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+
+  box-sizing: border-box;
+  padding: 8px 10px;
+
+  border-radius: 8px;
+
+  background: var(--bg-secondary, rgba(128,128,128,.08));
+  color: var(--text-secondary);
+
+  font-size: 12px;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   REQUIRED TIME
+   Hours | Minutes
+========================================= */
+
+.quick-task-required-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.quick-task-time-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.quick-task-time-input {
+  position: relative;
+  min-width: 0;
+}
+
+.quick-task-time-input input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+
+  box-sizing: border-box;
+  padding: 8px 27px 8px 9px;
+
+  font-size: 13px;
+}
+
+.quick-task-time-input span {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+
+  transform: translateY(-50%);
+
+  color: var(--text-secondary);
+  font-size: 11px;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   ROW 3: DETAILS
+   Ticket / Link | Notes
+========================================= */
+
+.quick-task-details-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.quick-task-details-content .field {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.quick-task-details-content label {
+  display: block;
+  margin-bottom: 6px;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.quick-task-details-content input,
+.quick-task-details-content textarea {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+  font-size: 13px;
+}
+
+.quick-task-details-content input {
+  min-height: 38px;
+  padding: 8px 10px;
+}
+
+.quick-task-details-content textarea {
+  min-height: 58px;
+  padding: 8px 10px;
+
+  resize: vertical;
+}
+
+/* =========================================
+   ADD TASK BUTTON
+========================================= */
+
+#addQuickTaskEntryBtn {
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+/* =========================================
+   SUMMARY
+========================================= */
+
+#quickTaskSummary {
+  margin: 12px 20px;
+  padding: 10px 12px;
+
+  border-radius: 10px;
+  background: var(--bg-secondary, rgba(128,128,128,.08));
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   MODAL FOOTER
+========================================= */
+
+#quickCreateTasksModal .modal-footer {
+  margin-top: 16px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+
+  #quickCreateTasksModal .modal-large {
+    width: calc(100% - 20px);
+  }
+
+  .quick-task-entry {
+    padding: 10px !important;
+    gap: 10px;
+  }
+
+  .quick-task-details-content {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+}
+
+/* =========================================
+   TASK ACCORDION
+========================================= */
+
+/* ---------- Toggle Header ---------- */
+
+.quick-task-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  min-width: 0;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+}
+
+.quick-task-toggle:hover {
+  opacity: .8;
+}
+
+.quick-task-toggle .quick-task-entry-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.quick-task-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 20px;
+  height: 20px;
+
+  border-radius: 6px;
+
+  color: var(--text-secondary);
+  font-size: 16px;
+
+  transition: transform .2s ease;
+}
+
+/* ---------- Collapsed State ---------- */
+
+.quick-task-entry.is-collapsed {
+  gap: 0;
+}
+
+.quick-task-entry.is-collapsed > :not(.quick-task-top) {
+  display: none !important;
+}
+
+.quick-task-entry.is-collapsed .quick-task-toggle-icon {
+  transform: rotate(-90deg);
+}
+
+/* ---------- Header ---------- */
+
+/* =========================================
+   TASK ACCORDION HEADER
+========================================= */
+
+.quick-task-top {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+
+  min-height: 38px;
+}
+
+/* Full-width clickable header area */
+
+.quick-task-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+
+  padding: 6px 10px;
+
+  border: 1px solid var(--border-color, rgba(128,128,128,.15));
+  border-radius: 8px;
+
+  background: var(--bg-secondary, rgba(128,128,128,.08));
+  color: var(--text-primary);
+
+  cursor: pointer;
+  text-align: left;
+
+  transition: background .15s ease, border-color .15s ease;
+}
+
+/* .quick-task-toggle:hover {
+  background: var(--panel, var(--surface));
+  border-color: var(--text-secondary);
+} */
+
+.quick-task-entry-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.quick-task-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+
+  color: var(--text-secondary);
+  font-size: 16px;
+
+  transition: transform .2s ease;
+}
+
+/* Collapsed state */
+
+.quick-task-entry.is-collapsed .quick-task-toggle-icon {
+  transform: rotate(-90deg);
+}
+
+/* Remove button */
+
+.quick-task-remove {
+  flex-shrink: 0;
+}
+
+/* Collapsed card */
+
+.quick-task-entry.is-collapsed {
+  gap: 0;
+}
+
+.quick-task-entry.is-collapsed > :not(.quick-task-top) {
+  display: none !important;
+}
+
+/* ---------- Smooth Transition ---------- */
+
+.quick-task-entry > :not(.quick-task-top) {
+  transition: opacity .15s ease;
+}
+/* ================================
+   TOOLS PAGE
+================================ */
+
+.tools-page-header {
+  margin-bottom: 24px;
+}
+
+.tools-page-header h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.tools-page-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.tool-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 90px;
+  padding: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.tool-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.tool-card-icon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  font-size: 22px;
+}
+
+.tool-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tool-card-info h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tool-card-info span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.tool-card-arrow {
+  color: var(--text-muted);
+  font-size: 18px;
+  transition: 0.2s ease;
+}
+
+.tool-card:hover .tool-card-arrow {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 600px) {
+  .tools-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tool cards */
+.tool-card {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+/* Tool viewer */
+.tool-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: calc(100vh - 180px);
+  min-height: 500px;
+}
+
+.tool-viewer-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.tool-viewer-header button {
+  padding: 9px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.tool-viewer-header strong {
+  font-size: 14px;
+}
+
+#toolFrame {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: white;
+}
+
+/* ========================================
+   TOOL TAB WORKSPACE
+======================================== */
+
+.tool-workspace {
+  width: 100%;
+  min-height: calc(100vh - 150px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tool-tabbar {
+  display: flex;
+  align-items: stretch;
+  min-height: 54px;
+  background: var(--surface, #111827);
+  border-bottom: 1px solid var(--border);
+  overflow: visible;
+  position: relative;
+  z-index: 20;
+}
+
+.tool-tabs {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tool-tab {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 150px;
+  max-width: 270px;
+  border-right: 1px solid var(--border);
+  border-bottom: 3px solid transparent;
+  color: var(--text-muted);
+  transition: background .18s ease, color .18s ease;
+}
+
+.tool-tab:hover {
+  background: var(--surface-secondary, rgba(148, 163, 184, .08));
+}
+
+.tool-tab.active {
+  color: var(--text);
+  background: var(--surface-secondary, rgba(148, 163, 184, .10));
+  border-bottom-color: var(--primary, #8b7cff);
+}
+
+.tool-tab-select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tool-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tool-tab.active .tool-tab-select {
+  font-weight: 650;
+}
+
+.tool-tab-close {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.tool-tab-close:hover {
+  background: rgba(239, 68, 68, .12);
+  color: #ef6464;
+}
+
+.tool-add-wrapper {
+  position: relative;
+  flex: 0 0 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--border);
+}
+
+.tool-add-btn {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 28px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tool-add-btn:hover {
+  background: var(--surface-secondary, rgba(148, 163, 184, .10));
+  color: var(--text);
+}
+
+.tool-add-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 8px;
+  width: 230px;
+  padding: 6px;
+  background: var(--surface, #111827);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+  z-index: 100;
+}
+
+.tool-add-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tool-add-option:hover {
+  background: var(--surface-secondary, rgba(148, 163, 184, .10));
+}
+
+.tool-add-empty {
+  padding: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.tool-tab-panels {
+  position: relative;
+  flex: 1;
+  min-height: 600px;
+  background: var(--surface, #111827);
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+}
+
+.tool-tab-panel {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tool-tab-panel.active {
+  display: block;
+}
+
+.tool-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 600px;
+  border: 0;
+  background: #fff;
+}
+
+.tool-empty-state {
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.tool-empty-state h2 {
+  margin: 14px 0 6px;
+  color: var(--text);
+}
+
+.tool-empty-state p {
+  margin: 0;
+}
+
+.tool-empty-icon {
+  font-size: 42px;
+}
+
+@media (max-width: 700px) {
+  .tool-tab {
+    min-width: 130px;
+    max-width: 190px;
+  }
+
+  .tool-tab-select {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .tool-tab-panels,
+  .tool-frame {
+    min-height: 70vh;
+  }
+}

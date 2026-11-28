@@ -1,0 +1,2341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Screenshot Dashboard</title>
+
+    <style>
+     
+:root {
+  color-scheme: dark;
+
+  /* MAIN THEME */
+  --bg: #0b1220;
+  --surface: #111e32;
+  --surface-2: #14243b;
+  --surface-3: #1a2c46;
+
+  --border: #243653;
+  --border-hover: #345078;
+
+  --text: #e2eaf8;
+  --text-secondary: #c1cde0;
+  --muted: #91a4c0;
+
+  /* PRIMARY BLUE */
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-soft: rgba(96, 165, 250, 0.12);
+
+  /* STATUS */
+  --success: #34d399;
+  --success-bg: #193b36;
+  --danger: #f87171;
+  --danger-bg: #452b31;
+  --warning: #fbbf24;
+
+  /* INPUT */
+  --input-bg: #0d192b;
+
+  /* SHADOW */
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+  --shadow-modal: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 28px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  padding: 9px 13px;
+  color: var(--text);
+  background: var(--surface-3);
+  border: 1px solid var(--border-hover);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+button:hover:not(:disabled) {
+  background: #203653;
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input {
+  color: var(--text);
+}
+
+input::placeholder {
+  color: #7185a3;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.container {
+  max-width: 1450px;
+  margin: auto;
+}
+
+.panel {
+  padding: 22px;
+  margin: 20px 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.auth {
+  max-width: 420px;
+  margin: 10vh auto;
+}
+
+label {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.auth input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.auth button {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.error {
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.email {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stats {
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* SELECTION BAR */
+
+.selection-bar {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px 15px;
+  margin-bottom: 18px;
+  background: #172b47;
+  border: 1px solid var(--accent-border, #345078);
+  border-radius: 10px;
+}
+
+.selection-bar.visible {
+  display: flex;
+}
+
+.selection-count {
+  color: #bfdbfe;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.selection-spacer {
+  flex: 1;
+}
+
+.delete {
+  color: #fecaca;
+  background: #452b31;
+  border-color: #704047;
+}
+
+.delete:hover:not(:disabled) {
+  color: #fff1f2;
+  background: #63343d;
+  border-color: #a34b58;
+}
+
+/* UPLOAD TYPE */
+
+.type-section {
+  margin-bottom: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.type-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px;
+  cursor: pointer;
+  list-style: none;
+  background: var(--surface-2);
+}
+
+.type-header::-webkit-details-marker {
+  display: none;
+}
+
+.type-header::before {
+  content: "▸";
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+
+.type-section[open] > .type-header::before {
+  transform: rotate(90deg);
+}
+
+.type-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.count {
+  padding: 4px 8px;
+  color: var(--muted);
+  background: #203653;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.type-content {
+  padding: 15px;
+}
+
+/* WEEK */
+
+.week-section {
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.week-section:last-child {
+  margin-bottom: 0;
+}
+
+.week-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px;
+  background: var(--surface-2);
+}
+
+.week-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.week-count {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.week-spacer {
+  flex: 1;
+}
+
+.week-content {
+  padding: 12px;
+}
+
+/* COUNTRY AND FOLDER */
+
+.country-section {
+  margin-bottom: 12px;
+}
+
+.country-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.folder-section {
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.folder-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  cursor: pointer;
+  list-style: none;
+  background: var(--surface-2);
+}
+
+.folder-header::-webkit-details-marker {
+  display: none;
+}
+
+.folder-header::before {
+  content: "▸";
+  color: var(--muted);
+}
+
+.folder-section[open] > .folder-header::before {
+  content: "▾";
+  color: var(--accent);
+}
+
+.folder-name {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.folder-files {
+  padding: 12px;
+}
+
+/* COMPACT GALLERY */
+
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 12px;
+}
+
+.file-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.file-card:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-2);
+}
+
+.file-card.selected {
+  border-color: var(--accent);
+  background: #172b47;
+  box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.15);
+}
+
+.file-preview-placeholder {
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  background: #0d192b;
+  font-size: 30px;
+}
+
+.file-info {
+  padding: 9px;
+}
+
+.file-select {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.file-select input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.file-name {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 31px;
+}
+
+.meta {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.download-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  color: var(--success);
+  font-size: 10px;
+}
+
+.download-status.not-downloaded {
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.actions button {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 3px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.actions .downloaded-button {
+  color: #a7f3d0;
+  background: #193b36;
+  border-color: #276454;
+}
+
+.actions .downloaded-button:hover {
+  background: #205347;
+  border-color: var(--success);
+}
+
+@media (max-width: 550px) {
+  .file-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .file-preview-placeholder {
+    height: 78px;
+  }
+}
+
+/* PREVIEW MODAL */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.modal.open {
+  display: flex;
+}
+
+.modal-box {
+  width: min(1100px, 96vw);
+  max-height: 94vh;
+  padding: 15px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-modal);
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.modal img {
+  display: block;
+  max-width: 100%;
+  max-height: 78vh;
+  margin: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .email {
+    margin-left: 0;
+  }
+
+  .file-grid {
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  }
+
+  .week-header {
+    gap: 8px;
+  }
+}
+
+/* ===== COMPACT DASHBOARD OVERRIDES ===== */
+
+.type-content {
+  padding: 10px 12px;
+}
+
+.type-section {
+  margin-bottom: 12px;
+  border-radius: 10px;
+}
+
+.type-header {
+  padding: 13px 15px;
+}
+
+.week-section {
+  margin-bottom: 10px;
+  border-radius: 9px;
+}
+
+.week-header {
+  padding: 10px 12px;
+  gap: 10px;
+}
+
+.week-content {
+  padding: 10px 12px;
+}
+
+.country-section {
+  margin-bottom: 12px;
+}
+
+.country-title {
+  margin: 4px 0 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.folder-section {
+  margin: 7px 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  overflow: visible;
+}
+
+.folder-header {
+  padding: 8px 4px;
+  background: transparent;
+}
+
+.folder-header:hover {
+  background: rgba(96, 165, 250, 0.06);
+}
+
+.folder-files {
+  padding: 8px 0 12px;
+}
+
+.file-grid {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 9px;
+}
+
+.file-card {
+  border-radius: 8px;
+}
+
+.file-preview-placeholder {
+  height: 72px;
+  font-size: 24px;
+}
+
+.file-info {
+  padding: 8px;
+}
+
+.file-name {
+  min-height: 30px;
+  font-size: 11px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.meta {
+  display: none;
+}
+
+.file-select {
+  display: none;
+}
+
+/* Checkbox chỉ hiện trong Select mode */
+
+body.selection-mode .file-select {
+  display: flex;
+}
+
+body.selection-mode .file-card {
+  cursor: pointer;
+}
+
+.file-card.selected {
+  border-color: var(--accent);
+  background: #172b47;
+}
+
+.download-status {
+  margin-top: 6px;
+  font-size: 9px;
+}
+
+.actions {
+  margin-top: 7px;
+  gap: 5px;
+}
+
+.actions button {
+  padding: 7px 2px;
+  font-size: 10px;
+}
+
+.folder-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.week-actions,
+.folder-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.week-actions button,
+.folder-actions button {
+  font-size: 10px;
+  padding: 7px 9px;
+}
+
+.download-zip-button {
+  color: #bfdbfe;
+  background: #172b47;
+  border-color: #345078;
+}
+
+.download-zip-button:hover {
+  color: #eff6ff;
+  background: #203b60;
+  border-color: var(--accent);
+}
+
+.selection-bar {
+  padding: 11px 13px;
+  gap: 9px;
+}
+
+.selection-bar.visible {
+  display: flex;
+}
+
+.selection-mode-button.active {
+  color: #bfdbfe;
+  border-color: var(--accent);
+  background: #172b47;
+}
+
+.zip-progress {
+  display: none;
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.zip-progress.visible {
+  display: block;
+}
+
+@media (max-width: 550px) {
+  .file-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .file-preview-placeholder {
+    height: 65px;
+  }
+}
+
+.week-select {
+  display: none;
+}
+
+body.selection-mode .week-select {
+  display: flex;
+}
+
+/* APP MESSAGE MODAL */
+
+.app-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 12, 24, 0.78);
+  backdrop-filter: blur(3px);
+}
+
+.app-dialog.open {
+  display: flex;
+}
+
+.app-dialog-box {
+  width: min(440px, 94vw);
+  padding: 22px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-modal);
+}
+
+.app-dialog-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.app-dialog-message {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+
+.app-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.app-dialog-actions button {
+  min-width: 88px;
+}
+
+.app-dialog-cancel {
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.app-dialog-cancel:hover {
+  background: var(--surface-3);
+  border-color: var(--border-hover);
+}
+
+.app-dialog-confirm {
+  color: #071426;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.app-dialog-confirm:hover {
+  color: #071426;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.app-dialog-confirm.danger {
+  color: #fff1f2;
+  background: #b9414b;
+  border-color: #b9414b;
+}
+
+.app-dialog-confirm.danger:hover {
+  background: #d34d59;
+  border-color: #d34d59;
+}
+
+/* GLOBAL SCROLLBAR */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #345078 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #345078;
+  border-radius: 20px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #4b6b96;
+}
+
+/* ACCESSIBILITY */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: #071426;
+  background: var(--accent);
+}
+
+    </style>
+  </head>
+
+  <body>
+    <!-- LOGIN -->
+
+    <section id="loginGate" class="panel auth">
+      <h2>🔐 Screenshot Dashboard</h2>
+      <p>Sign in with your admin account.</p>
+
+      <form id="loginForm">
+        <label>Email</label>
+        <input id="loginEmail" type="email" autocomplete="username" required />
+
+        <label>Password</label>
+        <input
+          id="loginPassword"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+
+        <button id="loginButton" type="submit">Sign in</button>
+      </form>
+
+      <p id="loginError" class="error"></p>
+    </section>
+
+    <!-- DASHBOARD -->
+
+    <main id="dashboard" class="container" style="display: none">
+      <h1>Screenshot Dashboard</h1>
+
+      <p style="color: var(--muted)">
+        Browse and manage your screenshots by upload type and week.
+      </p>
+
+      <div class="topbar">
+        <a href="index.html">← Back to Upload</a>
+        <span id="signedInEmail" class="email"></span>
+        <button id="logoutButton">Sign out</button>
+      </div>
+
+      <section class="panel">
+        <!-- BULK ACTIONS -->
+
+        <div class="topbar" style="margin-top: 0">
+          <button id="selectionModeButton" class="selection-mode-button">
+            Select
+          </button>
+        </div>
+
+        <div id="selectionBar" class="selection-bar">
+          <span id="selectionCount" class="selection-count"> 0 selected </span>
+
+          <span class="selection-spacer"></span>
+
+          <button id="clearSelectionButton" class="small-button">Clear</button>
+
+          <button
+            id="downloadSelectedButton"
+            class="download-zip-button small-button"
+            disabled
+          >
+            Download ZIP
+          </button>
+
+          <button
+            id="downloadNewSelectedButton"
+            class="download-zip-button small-button"
+            disabled
+          >
+            New Only
+          </button>
+
+          <button
+            id="deleteSelectedButton"
+            class="delete small-button"
+            disabled
+          >
+            Delete
+          </button>
+        </div>
+
+        <div id="zipProgress" class="zip-progress"></div>
+
+        <div id="fileStats" class="stats">Loading...</div>
+
+        <div id="fileTree" class="loading">Loading screenshots...</div>
+      </section>
+    </main>
+
+    <!-- PREVIEW MODAL -->
+
+    <div id="previewModal" class="modal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <strong id="previewTitle">Preview</strong>
+          <button id="closePreview">Close</button>
+        </div>
+
+        <img id="previewImage" alt="Screenshot preview" />
+      </div>
+    </div>
+
+    <!-- APP MESSAGE / CONFIRM MODAL -->
+    <div
+      id="appDialog"
+      class="app-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="appDialogTitle"
+    >
+      <div class="app-dialog-box">
+        <h2 id="appDialogTitle" class="app-dialog-title">Notification</h2>
+
+        <p id="appDialogMessage" class="app-dialog-message"></p>
+
+        <div class="app-dialog-actions">
+          <button id="appDialogCancel" class="app-dialog-cancel" type="button">
+            Cancel
+          </button>
+
+          <button
+            id="appDialogConfirm"
+            class="app-dialog-confirm"
+            type="button"
+          >
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <script type="module">
+      import { auth, db, ADMIN_UID } from "./firebase-config.js";
+
+      import {
+        onAuthStateChanged,
+        signInWithEmailAndPassword,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+      import {
+        ref,
+        get,
+        update,
+      } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+      // =====================================
+      // APP MESSAGE MODAL
+      // =====================================
+
+      const appDialog = document.getElementById("appDialog");
+      const appDialogTitle = document.getElementById("appDialogTitle");
+      const appDialogMessage = document.getElementById("appDialogMessage");
+      const appDialogCancel = document.getElementById("appDialogCancel");
+      const appDialogConfirm = document.getElementById("appDialogConfirm");
+
+      let appDialogResolver = null;
+
+      function closeAppDialog(result) {
+        appDialog.classList.remove("open");
+
+        if (appDialogResolver) {
+          const resolve = appDialogResolver;
+          appDialogResolver = null;
+          resolve(result);
+        }
+      }
+
+      function showAppModal(message, title = "Notification") {
+        appDialogTitle.textContent = title;
+        appDialogMessage.textContent = String(message ?? "");
+
+        appDialogCancel.style.display = "none";
+        appDialogConfirm.textContent = "OK";
+        appDialogConfirm.classList.remove("danger");
+
+        appDialog.classList.add("open");
+
+        return new Promise((resolve) => {
+          appDialogResolver = resolve;
+        });
+      }
+
+      function showAppConfirm(message, title = "Please confirm") {
+        appDialogTitle.textContent = title;
+        appDialogMessage.textContent = String(message ?? "");
+
+        appDialogCancel.style.display = "inline-flex";
+        appDialogConfirm.textContent = "Confirm";
+        appDialogConfirm.classList.add("danger");
+
+        appDialog.classList.add("open");
+
+        return new Promise((resolve) => {
+          appDialogResolver = resolve;
+        });
+      }
+
+      appDialogConfirm.addEventListener("click", () => {
+        closeAppDialog(true);
+      });
+
+      appDialogCancel.addEventListener("click", () => {
+        closeAppDialog(false);
+      });
+
+      appDialog.addEventListener("click", (event) => {
+        if (event.target === appDialog) {
+          closeAppDialog(false);
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && appDialog.classList.contains("open")) {
+          closeAppDialog(false);
+        }
+      });
+
+      // =====================================
+      // ELEMENTS
+      // =====================================
+      const downloadSelectedButton = document.getElementById(
+        "downloadSelectedButton",
+      );
+
+      const selectionModeButton = document.getElementById(
+        "selectionModeButton",
+      );
+
+      const zipProgress = document.getElementById("zipProgress");
+      const loginGate = document.getElementById("loginGate");
+      const dashboard = document.getElementById("dashboard");
+      const loginError = document.getElementById("loginError");
+
+      const fileTree = document.getElementById("fileTree");
+      const stats = document.getElementById("fileStats");
+
+      const selectionBar = document.getElementById("selectionBar");
+      const selectionCount = document.getElementById("selectionCount");
+      const deleteSelectedButton = document.getElementById(
+        "deleteSelectedButton",
+      );
+
+      selectionModeButton.addEventListener("click", () => {
+        selectionMode = !selectionMode;
+
+        document.body.classList.toggle("selection-mode", selectionMode);
+
+        selectionModeButton.classList.toggle("active", selectionMode);
+
+        selectionModeButton.textContent = selectionMode
+          ? "Done selecting"
+          : "Select";
+
+        if (!selectionMode) {
+          selectedFiles.clear();
+        }
+
+        renderFiles();
+      });
+      // =====================================
+      // STATE
+      // =====================================
+
+      let allFiles = [];
+
+      let selectedFiles = new Set();
+
+      let cachedImageId = null;
+      let cachedImageData = null;
+
+      let deleting = false;
+      let selectionMode = false;
+      let downloadingZip = false;
+
+      // =====================================
+      // LOGIN
+      // =====================================
+
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+
+          loginError.textContent = "";
+
+          const button = document.getElementById("loginButton");
+
+          button.disabled = true;
+          button.textContent = "Signing in...";
+
+          try {
+            await signInWithEmailAndPassword(
+              auth,
+              document.getElementById("loginEmail").value.trim(),
+              document.getElementById("loginPassword").value,
+            );
+          } catch (error) {
+            console.error(error);
+
+            loginError.textContent =
+              "Login failed. Check your email and password.";
+          } finally {
+            button.disabled = false;
+            button.textContent = "Sign in";
+          }
+        });
+
+      document
+        .getElementById("logoutButton")
+        .addEventListener("click", async () => {
+          selectedFiles.clear();
+
+          await signOut(auth);
+        });
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user || user.uid !== ADMIN_UID) {
+          dashboard.style.display = "none";
+          loginGate.style.display = "block";
+
+          if (user && user.uid !== ADMIN_UID) {
+            loginError.textContent = "This account is not authorized.";
+
+            await signOut(auth);
+          }
+
+          return;
+        }
+
+        loginGate.style.display = "none";
+        dashboard.style.display = "block";
+
+        document.getElementById("signedInEmail").textContent =
+          user.email || "Admin";
+
+        await loadFiles();
+      });
+
+      // =====================================
+      // LOAD METADATA
+      // =====================================
+
+      async function loadFiles() {
+        stats.textContent = "Loading file information...";
+        fileTree.innerHTML =
+          '<div class="loading">Loading screenshots...</div>';
+
+        try {
+          const snapshot = await get(ref(db, "screenshotMetadata"));
+
+          const data = snapshot.val() || {};
+
+          allFiles = Object.entries(data).map(([id, item]) => ({
+            id,
+            ...item,
+          }));
+
+          allFiles.sort((a, b) => {
+            const weekA = Number(a.week) || 0;
+            const weekB = Number(b.week) || 0;
+
+            if (weekA !== weekB) {
+              return weekB - weekA;
+            }
+
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+
+          // Remove selections for files that no longer exist.
+
+          const existingIds = new Set(allFiles.map((file) => file.id));
+
+          selectedFiles = new Set(
+            [...selectedFiles].filter((id) => existingIds.has(id)),
+          );
+
+          renderFiles();
+        } catch (error) {
+          console.error(error);
+
+          stats.textContent =
+            "Could not load metadata. Check Realtime Database Rules.";
+
+          fileTree.innerHTML =
+            '<div class="empty">Unable to load screenshots.</div>';
+        }
+      }
+
+      // =====================================
+      // HELPERS
+      // =====================================
+
+      function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) {
+          element.className = className;
+        }
+
+        if (text !== undefined) {
+          element.textContent = text;
+        }
+
+        return element;
+      }
+
+      function getUploadType(file) {
+        const type = String(file.uploadType || "").toLowerCase();
+
+        if (type === "newsletter") {
+          return "newsletter";
+        }
+
+        if (
+          type === "banners" ||
+          type === "banner" ||
+          type === "banners upload"
+        ) {
+          return "banners";
+        }
+
+        return "other";
+      }
+
+      function getTypeLabel(type) {
+        if (type === "newsletter") {
+          return "Newsletter";
+        }
+
+        if (type === "banners") {
+          return "Banners Upload";
+        }
+
+        return "Other uploads";
+      }
+
+      function getWeekLabel(file) {
+        return file.week !== undefined && file.week !== null
+          ? `Week ${file.week}`
+          : "Unknown week";
+      }
+
+      function getFolderName(file) {
+        return file.folderName || "Uncategorized";
+      }
+
+      function getCountryName(file) {
+        return file.country || "Other countries";
+      }
+
+      function sortWeeks(a, b) {
+        const numberA = Number(a);
+        const numberB = Number(b);
+
+        if (!Number.isNaN(numberA) && !Number.isNaN(numberB)) {
+          return numberB - numberA;
+        }
+
+        return String(b).localeCompare(String(a));
+      }
+
+      // =====================================
+      // GROUP FILES
+      // =====================================
+
+      function groupFiles(files) {
+        const result = {
+          newsletter: {},
+          banners: {},
+          other: {},
+        };
+
+        files.forEach((file) => {
+          const type = getUploadType(file);
+
+          const weekKey =
+            file.week !== undefined && file.week !== null
+              ? String(file.week)
+              : "unknown";
+
+          if (!result[type][weekKey]) {
+            result[type][weekKey] = [];
+          }
+
+          result[type][weekKey].push(file);
+        });
+
+        return result;
+      }
+
+      // =====================================
+      // RENDER DASHBOARD
+      // =====================================
+
+      function renderFiles() {
+        fileTree.innerHTML = "";
+
+        const grouped = groupFiles(allFiles);
+
+        stats.textContent =
+          `${allFiles.length} screenshot(s) · ` +
+          `${selectedFiles.size} selected`;
+
+        if (!allFiles.length) {
+          fileTree.appendChild(
+            createElement("div", "empty", "No screenshots uploaded yet."),
+          );
+
+          updateSelectionBar();
+          return;
+        }
+
+        const typeOrder = ["newsletter", "banners", "other"];
+
+        typeOrder.forEach((type) => {
+          const weeks = grouped[type];
+
+          const weekKeys = Object.keys(weeks);
+
+          if (!weekKeys.length) return;
+
+          const typeTotal = weekKeys.reduce(
+            (sum, key) => sum + weeks[key].length,
+            0,
+          );
+
+          const typeSection = document.createElement("details");
+          typeSection.className = "type-section";
+          typeSection.open = true;
+
+          const typeHeader = createElement("summary", "type-header");
+
+          typeHeader.appendChild(
+            createElement("span", "type-title", getTypeLabel(type)),
+          );
+
+          typeHeader.appendChild(
+            createElement("span", "count", `${typeTotal} files`),
+          );
+
+          const typeContent = createElement("div", "type-content");
+
+          typeSection.append(typeHeader, typeContent);
+
+          weekKeys.sort(sortWeeks);
+
+          weekKeys.forEach((weekKey) => {
+            const weekFiles = weeks[weekKey];
+
+            const weekSection = createWeekSection(type, weekKey, weekFiles);
+
+            typeContent.appendChild(weekSection);
+          });
+
+          fileTree.appendChild(typeSection);
+        });
+
+        updateSelectionBar();
+      }
+
+      // =====================================
+      // WEEK SECTION
+      // =====================================
+
+      function createWeekSection(type, weekKey, files) {
+        const section = createElement("section", "week-section");
+
+        const header = createElement("div", "week-header");
+
+        // Select all files in this upload type + week.
+
+        const selectLabel = createElement("label", "week-select");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+
+        const selectedInWeek = files.filter((file) =>
+          selectedFiles.has(file.id),
+        ).length;
+
+        checkbox.checked = selectedInWeek === files.length;
+        checkbox.indeterminate =
+          selectedInWeek > 0 && selectedInWeek < files.length;
+
+        checkbox.addEventListener("change", () => {
+          files.forEach((file) => {
+            if (checkbox.checked) {
+              selectedFiles.add(file.id);
+            } else {
+              selectedFiles.delete(file.id);
+            }
+          });
+
+          renderFiles();
+        });
+
+        selectLabel.append(checkbox, createElement("span", "", "Select week"));
+
+        header.appendChild(selectLabel);
+
+        header.appendChild(
+          createElement(
+            "span",
+            "week-title",
+            weekKey === "unknown" ? "Unknown week" : `Week ${weekKey}`,
+          ),
+        );
+
+        header.appendChild(
+          createElement("span", "week-count", `${files.length} screenshot(s)`),
+        );
+
+        const spacer = createElement("span", "week-spacer");
+
+        const weekActions = createElement("div", "week-actions");
+
+        const downloadWeekButton = createElement(
+          "button",
+          "download-zip-button",
+          "↓ Download ZIP",
+        );
+
+        downloadWeekButton.addEventListener("click", () => {
+          const weekName =
+            weekKey === "unknown" ? "Unknown_Week" : `Week_${weekKey}`;
+
+          downloadFilesAsZip(
+            files,
+            `${getTypeLabel(type).replaceAll(" ", "_")}_${weekName}.zip`,
+          );
+        });
+
+        const deleteWeekButton = createElement(
+          "button",
+          "delete small-button",
+          "Delete week",
+        );
+
+        deleteWeekButton.addEventListener("click", () => {
+          deleteFiles(
+            files,
+            `Delete ${getTypeLabel(type)} / ` +
+              `${weekKey === "unknown" ? "Unknown week" : "Week " + weekKey}`,
+          );
+        });
+
+        const downloadNewWeekButton = createElement(
+          "button",
+          "download-zip-button",
+          "↓ New Only",
+        );
+
+        downloadNewWeekButton.addEventListener("click", () => {
+          const weekName =
+            weekKey === "unknown" ? "Unknown_Week" : `Week_${weekKey}`;
+
+          downloadUndownloadedAsZip(
+            files,
+            `${getTypeLabel(type).replaceAll(" ", "_")}_${weekName}_New.zip`,
+          );
+        });
+
+        weekActions.append(
+          downloadWeekButton,
+          downloadNewWeekButton,
+          deleteWeekButton,
+        );
+
+        header.appendChild(weekActions);
+
+        deleteWeekButton.addEventListener("click", () => {
+          deleteFiles(
+            files,
+            `Delete ${getTypeLabel(type)} / ` +
+              `${weekKey === "unknown" ? "Unknown week" : "Week " + weekKey}`,
+          );
+        });
+
+        header.append(spacer, deleteWeekButton);
+
+        const content = createElement("div", "week-content");
+
+        // Newsletter: Country -> Folder -> Screenshot
+        // Banners: Folder -> Screenshot
+
+        if (type === "newsletter") {
+          const countryGroups = {};
+
+          files.forEach((file) => {
+            const country = getCountryName(file);
+
+            if (!countryGroups[country]) {
+              countryGroups[country] = {};
+            }
+
+            const folder = getFolderName(file);
+
+            if (!countryGroups[country][folder]) {
+              countryGroups[country][folder] = [];
+            }
+
+            countryGroups[country][folder].push(file);
+          });
+
+          Object.keys(countryGroups)
+            .sort()
+            .forEach((country) => {
+              const countrySection = createElement("div", "country-section");
+
+              const countryTitle = createElement(
+                "div",
+                "country-title",
+                `🌍 ${country}`,
+              );
+
+              countrySection.appendChild(countryTitle);
+
+              Object.keys(countryGroups[country])
+                .sort()
+                .forEach((folder) => {
+                  const folderFiles = countryGroups[country][folder];
+
+                  countrySection.appendChild(
+                    createFolderSection(folder, folderFiles),
+                  );
+                });
+
+              content.appendChild(countrySection);
+            });
+        } else {
+          const folderGroups = {};
+
+          files.forEach((file) => {
+            const folder = getFolderName(file);
+
+            if (!folderGroups[folder]) {
+              folderGroups[folder] = [];
+            }
+
+            folderGroups[folder].push(file);
+          });
+
+          Object.keys(folderGroups)
+            .sort()
+            .forEach((folder) => {
+              content.appendChild(
+                createFolderSection(folder, folderGroups[folder]),
+              );
+            });
+        }
+
+        section.append(header, content);
+
+        return section;
+      }
+
+      // =====================================
+      // FOLDER SECTION
+      // =====================================
+
+      function createFolderSection(folderName, files) {
+        const section = document.createElement("details");
+        section.className = "folder-section";
+        section.open = true;
+
+        const header = createElement("summary", "folder-header");
+
+        header.appendChild(
+          createElement("span", "folder-name", `📁 ${folderName}`),
+        );
+
+        header.appendChild(createElement("span", "count", `${files.length}`));
+
+        const content = createElement("div", "folder-files");
+
+        const toolbar = createElement("div", "folder-toolbar");
+
+        const folderActions = createElement("div", "folder-actions");
+
+        const downloadFolderButton = createElement(
+          "button",
+          "download-zip-button",
+          "↓ Download Folder ZIP",
+        );
+
+        downloadFolderButton.addEventListener("click", () => {
+          downloadFilesAsZip(files, `${safeFileName(folderName)}.zip`);
+        });
+
+        const downloadNewFolderButton = createElement(
+          "button",
+          "download-zip-button",
+          "↓ New Only",
+        );
+
+        downloadNewFolderButton.addEventListener("click", () => {
+          downloadUndownloadedAsZip(
+            files,
+            `${safeFileName(folderName)}_New.zip`,
+          );
+        });
+
+        folderActions.append(downloadFolderButton, downloadNewFolderButton);
+        toolbar.appendChild(folderActions);
+
+        const grid = createElement("div", "file-grid");
+
+        content.append(toolbar, grid);
+
+        files.forEach((file) => {
+          grid.appendChild(createFileCard(file));
+        });
+
+        content.appendChild(grid);
+
+        section.append(header, content);
+
+        return section;
+      }
+
+      // =====================================
+      // FILE CARD
+      // =====================================
+
+      function createFileCard(file) {
+        const card = createElement("article", "file-card");
+
+        if (selectedFiles.has(file.id)) {
+          card.classList.add("selected");
+        }
+
+        const placeholder = createElement(
+          "div",
+          "file-preview-placeholder",
+          "▧",
+        );
+
+        const info = createElement("div", "file-info");
+
+        const selectLabel = createElement("label", "file-select");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = selectedFiles.has(file.id);
+
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            selectedFiles.add(file.id);
+          } else {
+            selectedFiles.delete(file.id);
+          }
+
+          renderFiles();
+        });
+
+        selectLabel.append(checkbox, createElement("span", "", "Select"));
+
+        const name = createElement(
+          "div",
+          "file-name",
+          file.fileName || "Unnamed file",
+        );
+
+        name.title = file.fileName || "Unnamed file";
+
+        const downloadStatus = createElement(
+          "div",
+          file.downloadedAt
+            ? "download-status"
+            : "download-status not-downloaded",
+          file.downloadedAt
+            ? `✓ Downloaded${file.downloadCount > 1 ? ` · ${file.downloadCount}x` : ""}`
+            : "Not downloaded",
+        );
+
+        const actions = createElement("div", "actions");
+
+        const previewButton = createElement("button", "", "Preview");
+
+        previewButton.addEventListener("click", () => {
+          previewFile(file, previewButton);
+        });
+
+        const downloadButton = createElement(
+          "button",
+          file.downloadedAt ? "downloaded-button" : "",
+          file.downloadedAt ? "Re-download" : "Download",
+        );
+
+        downloadButton.addEventListener("click", () => {
+          downloadFile(file, downloadButton);
+        });
+
+        actions.append(previewButton, downloadButton);
+
+        info.append(selectLabel, name, downloadStatus, actions);
+
+        card.append(placeholder, info);
+
+        return card;
+      }
+
+      // =====================================
+      // SELECTION BAR
+      // =====================================
+
+      function updateSelectionBar() {
+        const count = selectedFiles.size;
+
+        selectionCount.textContent = `${count} selected`;
+
+        selectionBar.classList.toggle("visible", count > 0);
+
+        deleteSelectedButton.disabled = count === 0 || deleting;
+
+        downloadSelectedButton.disabled = count === 0 || downloadingZip;
+
+        downloadNewSelectedButton.disabled = count === 0 || downloadingZip;
+
+        stats.textContent = `${allFiles.length} screenshot(s) · ${count} selected`;
+      }
+
+      document
+        .getElementById("clearSelectionButton")
+        .addEventListener("click", () => {
+          selectedFiles.clear();
+
+          renderFiles();
+        });
+
+      deleteSelectedButton.addEventListener("click", () => {
+        const files = allFiles.filter((file) => selectedFiles.has(file.id));
+
+        deleteFiles(files, "Delete selected screenshots");
+      });
+
+      downloadSelectedButton.addEventListener("click", () => {
+        const files = allFiles.filter((file) => selectedFiles.has(file.id));
+
+        if (!files.length) return;
+
+        downloadFilesAsZip(files, "Selected_Screenshots.zip");
+      });
+
+      const downloadNewSelectedButton = document.getElementById(
+        "downloadNewSelectedButton",
+      );
+
+      downloadNewSelectedButton.addEventListener("click", () => {
+        const files = allFiles.filter((file) => selectedFiles.has(file.id));
+
+        downloadUndownloadedAsZip(files, "Selected_New_Screenshots.zip");
+      });
+
+      // =====================================
+      // GET IMAGE ON DEMAND
+      // =====================================
+
+      async function getImageData(file) {
+        if (cachedImageId === file.id && cachedImageData) {
+          return cachedImageData;
+        }
+
+        const snapshot = await get(ref(db, `screenshotImages/${file.id}`));
+
+        if (!snapshot.exists()) {
+          throw new Error("Image data was not found.");
+        }
+
+        cachedImageId = file.id;
+        cachedImageData = snapshot.val();
+
+        return cachedImageData;
+      }
+
+      // =====================================
+      // PREVIEW
+      // =====================================
+
+      async function previewFile(file, button) {
+        button.disabled = true;
+        button.textContent = "Loading...";
+
+        try {
+          const imageData = await getImageData(file);
+
+          document.getElementById("previewTitle").textContent =
+            file.fileName || "Screenshot";
+
+          document.getElementById("previewImage").src = imageData;
+
+          document.getElementById("previewModal").classList.add("open");
+        } catch (error) {
+          console.error(error);
+
+          showAppModal(error.message || "Could not load image.");
+        } finally {
+          button.disabled = false;
+          button.textContent = "Preview";
+        }
+      }
+
+      function closePreview() {
+        document.getElementById("previewModal").classList.remove("open");
+
+        document.getElementById("previewImage").src = "";
+      }
+
+      document
+        .getElementById("closePreview")
+        .addEventListener("click", closePreview);
+
+      document
+        .getElementById("previewModal")
+        .addEventListener("click", (event) => {
+          if (event.target.id === "previewModal") {
+            closePreview();
+          }
+        });
+
+      // =====================================
+      // DOWNLOAD
+      // =====================================
+
+      async function downloadFile(file, button) {
+        const originalText = file.downloadedAt ? "Re-download" : "Download";
+
+        button.disabled = true;
+        button.textContent = "Loading...";
+
+        try {
+          // Get image from Firebase only when requested.
+
+          const imageData = await getImageData(file);
+
+          // Trigger browser download.
+
+          const link = document.createElement("a");
+
+          link.href = imageData;
+          link.download = file.fileName || "screenshot";
+
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          // Update local state immediately.
+
+          const downloadedAt = Date.now();
+
+          const downloadCount = (Number(file.downloadCount) || 0) + 1;
+
+          file.downloadedAt = downloadedAt;
+          file.downloadCount = downloadCount;
+
+          button.textContent = "Re-download";
+          button.classList.add("downloaded-button");
+
+          // Persist download status in Firebase.
+
+          try {
+            await update(ref(db, `screenshotMetadata/${file.id}`), {
+              downloadedAt,
+              downloadCount,
+            });
+
+            renderFiles();
+          } catch (saveError) {
+            console.error("Could not save download status:", saveError);
+
+            showAppModal(
+              "The download was started, but its download status " +
+                "could not be saved to Firebase. Please check your database rules.",
+            );
+          }
+        } catch (error) {
+          console.error(error);
+
+          showAppModal(error.message || "Download failed.");
+        } finally {
+          button.disabled = false;
+
+          button.textContent = file.downloadedAt ? "Re-download" : originalText;
+        }
+      }
+
+      // =====================================
+      // ZIP DOWNLOAD
+      // =====================================
+
+      function safeFileName(value) {
+        return (
+          String(value || "Screenshot")
+            .replace(/[<>:"/\\|?*\x00-\x1F]/g, "_")
+            .replace(/\s+/g, "_")
+            .replace(/^\.+|\.+$/g, "")
+            .slice(0, 150) || "Screenshot"
+        );
+      }
+
+      // Preserve the original Firebase folder structure
+      // using each file's storagePath.
+
+      function getZipPath(file) {
+        let path = String(file.storagePath || "").trim();
+
+        // Remove leading slash and prevent unsafe path segments.
+
+        path = path.replace(/\\/g, "/").replace(/^\/+/, "");
+
+        if (path) {
+          const segments = path
+            .split("/")
+            .filter(
+              (segment) => segment && segment !== "." && segment !== "..",
+            );
+
+          if (segments.length) {
+            return segments.join("/");
+          }
+        }
+
+        // Fallback if storagePath is missing.
+
+        const type = getTypeLabel(getUploadType(file));
+        const week = file.week != null ? `Week ${file.week}` : "Unknown Week";
+
+        const folder = safeFileName(file.folderName);
+
+        const country = file.country ? `${safeFileName(file.country)}/` : "";
+
+        const fileName = safeFileName(file.fileName || `${file.id}.png`);
+
+        return [type, week, country + folder, fileName]
+          .filter(Boolean)
+          .join("/");
+      }
+
+      // Convert Firebase image data URL into ZIP binary data.
+
+      function getBase64Content(imageData) {
+        if (typeof imageData !== "string") {
+          throw new Error("Invalid image data.");
+        }
+
+        const commaIndex = imageData.indexOf(",");
+
+        if (imageData.startsWith("data:") && commaIndex !== -1) {
+          return imageData.slice(commaIndex + 1);
+        }
+
+        // Support raw Base64 data too.
+
+        return imageData;
+      }
+
+      function getUndownloadedFiles(files) {
+        return files.filter((file) => !file.downloadedAt);
+      }
+
+      function downloadUndownloadedAsZip(files, zipName) {
+        const undownloadedFiles = getUndownloadedFiles(files);
+
+        if (!undownloadedFiles.length) {
+          showAppModal(
+            "All screenshots in this group have already been downloaded.",
+            "Nothing to download",
+          );
+          return;
+        }
+
+        downloadFilesAsZip(undownloadedFiles, zipName);
+      }
+
+      // Download several images as one ZIP file.
+
+      async function downloadFilesAsZip(files, zipName) {
+        if (downloadingZip || !files.length) return;
+
+        if (typeof window.JSZip === "undefined") {
+          showAppModal(
+            "JSZip could not be loaded. Please check your internet connection and refresh the page.",
+          );
+
+          return;
+        }
+
+        const uniqueFiles = [
+          ...new Map(files.map((file) => [file.id, file])).values(),
+        ];
+
+        downloadingZip = true;
+
+        downloadSelectedButton.disabled = true;
+
+        zipProgress.classList.add("visible");
+
+        const zip = new JSZip();
+
+        const successfulFiles = [];
+        const failedFiles = [];
+
+        try {
+          for (let index = 0; index < uniqueFiles.length; index++) {
+            const file = uniqueFiles[index];
+
+            zipProgress.textContent =
+              `Preparing ZIP: ${index + 1}/${uniqueFiles.length} — ` +
+              `${file.fileName || "Screenshot"}`;
+
+            stats.textContent = `Preparing ZIP: ${index + 1}/${uniqueFiles.length}`;
+
+            try {
+              // Fetch only when the user requests ZIP download.
+
+              const imageData = await getImageData(file);
+
+              const zipPath = getZipPath(file);
+
+              // Avoid overwriting if two files have the same path.
+
+              let finalPath = zipPath;
+              let duplicateIndex = 1;
+
+              while (zip.file(finalPath)) {
+                const dotIndex = zipPath.lastIndexOf(".");
+
+                if (dotIndex > zipPath.lastIndexOf("/")) {
+                  finalPath =
+                    zipPath.slice(0, dotIndex) +
+                    `_${duplicateIndex}` +
+                    zipPath.slice(dotIndex);
+                } else {
+                  finalPath = `${zipPath}_${duplicateIndex}`;
+                }
+
+                duplicateIndex++;
+              }
+
+              zip.file(finalPath, getBase64Content(imageData), {
+                base64: true,
+                binary: true,
+                compression: "STORE",
+              });
+
+              successfulFiles.push(file);
+            } catch (error) {
+              console.error(`Could not add ${file.fileName} to ZIP:`, error);
+
+              failedFiles.push(file);
+            }
+          }
+
+          if (!successfulFiles.length) {
+            throw new Error("No images could be added to the ZIP file.");
+          }
+
+          zipProgress.textContent = `Creating ZIP file (${successfulFiles.length} images)...`;
+
+          const blob = await zip.generateAsync(
+            {
+              type: "blob",
+              compression: "STORE",
+            },
+            (metadata) => {
+              zipProgress.textContent = `Creating ZIP: ${Math.round(metadata.percent)}%`;
+            },
+          );
+
+          // Start one browser download.
+
+          const url = URL.createObjectURL(blob);
+
+          const link = document.createElement("a");
+
+          link.href = url;
+          link.download = safeFileName(zipName.replace(/\.zip$/i, "")) + ".zip";
+
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          setTimeout(() => {
+            URL.revokeObjectURL(url);
+          }, 60000);
+
+          // Update download status for files included in the ZIP.
+
+          const downloadedAt = Date.now();
+
+          const updates = {};
+
+          successfulFiles.forEach((file) => {
+            const nextCount = (Number(file.downloadCount) || 0) + 1;
+
+            file.downloadedAt = downloadedAt;
+            file.downloadCount = nextCount;
+
+            updates[`screenshotMetadata/${file.id}/downloadedAt`] =
+              downloadedAt;
+
+            updates[`screenshotMetadata/${file.id}/downloadCount`] = nextCount;
+          });
+
+          try {
+            await update(ref(db), updates);
+          } catch (saveError) {
+            console.error("Could not save ZIP download status:", saveError);
+
+            showAppModal(
+              "The ZIP was created, but Firebase could not save the download status.",
+            );
+          }
+
+          renderFiles();
+
+          if (failedFiles.length) {
+            const failedNames = failedFiles
+              .map((file) => file.fileName || file.id)
+              .join("\n");
+
+            showAppModal(
+              `ZIP created with ${successfulFiles.length} file(s).\n\n` +
+                `${failedFiles.length} file(s) could not be added:\n\n` +
+                failedNames,
+            );
+          } else {
+            zipProgress.textContent = `✓ ZIP ready — ${successfulFiles.length} file(s)`;
+          }
+        } catch (error) {
+          console.error("ZIP download failed:", error);
+
+          showAppModal(error.message || "Could not create ZIP file.");
+        } finally {
+          downloadingZip = false;
+
+          downloadSelectedButton.disabled = selectedFiles.size === 0;
+
+          stats.textContent =
+            `${allFiles.length} screenshot(s) · ` +
+            `${selectedFiles.size} selected`;
+
+          if (!zipProgress.textContent.startsWith("✓")) {
+            zipProgress.classList.remove("visible");
+          }
+
+          updateSelectionBar();
+        }
+      }
+
+      // =====================================
+      // BULK DELETE
+      // =====================================
+
+      async function deleteFiles(files, description) {
+        if (deleting || !files.length) return;
+
+        const uniqueFiles = [
+          ...new Map(files.map((file) => [file.id, file])).values(),
+        ];
+
+        const fileCount = uniqueFiles.length;
+
+        const confirmed = await showAppConfirm(
+          `${description}\n\n` +
+            `This will permanently delete ${fileCount} screenshot(s).\n\n` +
+            `Both image data and metadata will be deleted.\n\n` +
+            `This action cannot be undone. Continue?`,
+        );
+
+        if (!confirmed) return;
+
+        deleting = true;
+
+        deleteSelectedButton.disabled = true;
+
+        try {
+          /*
+      Firebase Realtime Database multi-location update.
+
+      Each image and its metadata are deleted together.
+
+      Example:
+      screenshotImages/IMAGE_ID = null
+      screenshotMetadata/IMAGE_ID = null
+
+      This avoids deleting only one side of the record
+      when the update succeeds.
+    */
+
+          const updates = {};
+
+          uniqueFiles.forEach((file) => {
+            updates[`screenshotImages/${file.id}`] = null;
+
+            updates[`screenshotMetadata/${file.id}`] = null;
+          });
+
+          await update(ref(db), updates);
+
+          // Clear cached image if it was deleted.
+
+          if (
+            cachedImageId &&
+            uniqueFiles.some((file) => file.id === cachedImageId)
+          ) {
+            cachedImageId = null;
+            cachedImageData = null;
+          }
+
+          // Remove deleted IDs from selection.
+
+          uniqueFiles.forEach((file) => {
+            selectedFiles.delete(file.id);
+          });
+
+          // Update local data.
+
+          const deletedIds = new Set(uniqueFiles.map((file) => file.id));
+
+          allFiles = allFiles.filter((file) => !deletedIds.has(file.id));
+
+          renderFiles();
+
+          showAppModal(`Successfully deleted ${fileCount} screenshot(s).`);
+        } catch (error) {
+          console.error("Bulk delete failed:", error);
+
+          showAppModal(
+            "Delete could not be completed.\n\n" +
+              "Please check your Realtime Database Rules and refresh the dashboard.",
+          );
+
+          // Reload Firebase data to avoid stale UI.
+
+          await loadFiles();
+        } finally {
+          deleting = false;
+
+          updateSelectionBar();
+        }
+      }
+    </script>
+  </body>
+</html>

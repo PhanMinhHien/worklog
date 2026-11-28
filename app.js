@@ -2401,6 +2401,12 @@ function renderComboBoard(tasks, container) {
 
               <h3>${escapeHtml(name)}</h3>
 
+${
+  combo?.note
+    ? `<div class="combo-main-note">${escapeHtml(combo.note)}</div>`
+    : ""
+}
+
               <div class="combo-meta">
                 <span>${escapeHtml(clientName)}</span>
                 <span>·</span>
@@ -4791,238 +4797,6 @@ function ensureTaskHealthStyles() {
 
 
 
-// ========================================
-// RENDER TASK HEALTH MONITOR
-// ========================================
-
-// ========================================
-// RENDER TASK HEALTH MONITOR
-// ========================================
-
-function renderTaskHealthMonitor() {
-  ensureTaskHealthStyles();
-
-  const dashboard = $("page-dashboard");
-  if (!dashboard) return;
-
-  let panel = $("taskHealthMonitor");
-
-  if (!panel) {
-    panel = document.createElement("section");
-    panel.id = "taskHealthMonitor";
-    panel.className = "panel task-health-monitor";
-
-    const firstGrid = dashboard.querySelector(".dashboard-grid");
-
-    if (firstGrid) {
-      dashboard.insertBefore(panel, firstGrid);
-    } else {
-      dashboard.appendChild(panel);
-    }
-  }
-
-  const now = Date.now();
-
-  // Không đưa Completed và Archived vào danh sách cần theo dõi.
-  const activeTasks = state.tasks.filter(
-    (task) =>
-      task.status !== STATUS.ARCHIVED &&
-      task.status !== STATUS.COMPLETED
-  );
-
-  // 1. Status không thay đổi trong ít nhất 3 ngày.
-  const staleStatusTasks = activeTasks.filter((task) => {
-    const lastChange = getTaskLastStatusChange(task);
-
-    return (
-      lastChange > 0 &&
-      now - lastChange >= 3 * 24 * 60 * 60 * 1000
-    );
-  });
-
-  // 2. Chưa có Work Log thực tế hoặc Correction.
-const noWorkHoursTasks = activeTasks.filter((task) => {
-  const summary = getTaskTimeSummary(task);
-
-  const isFullyLogged =
-    summary.requiredMinutes > 0 &&
-    summary.loggedMinutes >= summary.requiredMinutes;
-
-  return !isFullyLogged && !taskHasWorkHours(task);
-});
-
-  // 3. Logged Time còn thiếu.
-  const incompleteLoggedTasks = activeTasks.filter((task) => {
-    const summary = getTaskTimeSummary(task);
-    return summary.requiredMinutes > summary.loggedMinutes;
-  });
-
-  // 4. Chưa thiết lập Required Time.
-  const missingRequiredTasks = activeTasks.filter((task) => {
-    const summary = getTaskTimeSummary(task);
-    return summary.requiredMinutes <= 0;
-  });
-
-  const renderItems = (items, emptyText, mode) => {
-    if (!items.length) {
-      return `
-        <div class="task-health-empty">
-          ${escapeHtml(emptyText)}
-        </div>
-      `;
-    }
-
-    return `
-      <div class="task-health-list">
-        ${items.map((task) => {
-          const lastChange =
-            mode === "stale"
-              ? getTaskLastStatusChange(task)
-              : 0;
-
-          const summary = getTaskTimeSummary(task);
-
-          const detail =
-            mode === "stale"
-              ? `Status unchanged for ${Math.floor(
-                  (now - lastChange) / 86400000
-                )} day(s)`
-              : mode === "hours"
-                ? "No Work Log session or correction"
-                : mode === "logged"
-                  ? `Remaining: ${formatDuration(
-                      summary.remainingMinutes
-                    )}`
-                  : "Required Time is not set";
-
-          return `
-            <button
-              type="button"
-              class="task-health-item"
-              data-health-task-id="${escapeHtml(task.id)}"
-              title="Edit this task"
-            >
-              <span class="task-health-item-main">
-                <strong>
-                  ${escapeHtml(task.title || "Untitled task")}
-                </strong>
-
-                <span>
-                  ${escapeHtml(task.project || "No project")}
-                  ·
-                  ${escapeHtml(detail)}
-                </span>
-              </span>
-
-              <span class="task-health-status">
-                ${escapeHtml(
-                  (STATUS_META[task.status] || STATUS_META[STATUS.OPEN]).label
-                )}
-              </span>
-            </button>
-          `;
-        }).join("")}
-      </div>
-    `;
-  };
-
-  panel.innerHTML = `
-    <div class="panel-header task-health-header">
-      <div>
-        <h2>Task Health</h2>
-        <p>
-          Tasks that may need a status update or work-time attention.
-        </p>
-      </div>
-
-      <button
-        type="button"
-        class="btn btn-ghost btn-small"
-        id="taskHealthOpenBoardBtn"
-      >
-        Open Task Board
-      </button>
-    </div>
-
-    <div class="task-health-grid">
-
-      <div class="task-health-card">
-        <div class="task-health-card-top">
-          <span>Status unchanged ≥ 3 days</span>
-          <strong>${staleStatusTasks.length}</strong>
-        </div>
-
-        ${renderItems(
-          staleStatusTasks,
-          "All active tasks have a recent Status update.",
-          "stale"
-        )}
-      </div>
-
-      <div class="task-health-card">
-        <div class="task-health-card-top">
-          <span>Missing Work Hours</span>
-          <strong>${noWorkHoursTasks.length}</strong>
-        </div>
-
-        ${renderItems(
-          noWorkHoursTasks,
-          "All active tasks have Work Log records.",
-          "hours"
-        )}
-      </div>
-
-      <div class="task-health-card">
-        <div class="task-health-card-top">
-          <span>Logged time incomplete</span>
-          <strong>${incompleteLoggedTasks.length}</strong>
-        </div>
-
-        ${renderItems(
-          incompleteLoggedTasks,
-          "All active tasks are fully logged.",
-          "logged"
-        )}
-      </div>
-
-      <div class="task-health-card">
-        <div class="task-health-card-top">
-          <span>Missing Required Time</span>
-          <strong>${missingRequiredTasks.length}</strong>
-        </div>
-
-        ${renderItems(
-          missingRequiredTasks,
-          "All active tasks have Required Time.",
-          "required"
-        )}
-      </div>
-
-    </div>
-  `;
-
-  // Open Task Board
-  $("taskHealthOpenBoardBtn")?.addEventListener("click", () => {
-    setPage("tasks");
-  });
-
-  // Click task → open Edit Task modal
-  panel.querySelectorAll("[data-health-task-id]").forEach((item) => {
-    item.addEventListener("click", () => {
-      const taskId = item.dataset.healthTaskId;
-      const task = getTask(taskId);
-
-      if (!task) {
-        notify("This task could not be found.", "error");
-        return;
-      }
-
-      openTaskModal(task);
-    });
-  });
-}
-
-
 function updateDashboard() {
   const d = today();
   const normal = state.workSessions.filter((x) => x.date === d);
@@ -5066,7 +4840,6 @@ function updateDashboard() {
   renderDashboardTasks();
   renderRecentActivity();
   renderWorkHours();
-  renderTaskHealthMonitor();
 }
 
 function ensureWorkWeekNavigation() {
@@ -6533,6 +6306,7 @@ function fillSelects() {
     )
     .join("");
 }
+
 const ACTIVE_PAGE_STORAGE_KEY = "worklog_active_page";
 
 const VALID_APP_PAGES = [
@@ -6540,8 +6314,242 @@ const VALID_APP_PAGES = [
   "work-hours",
   "tasks",
   "reports",
+  "tools",
   "settings",
 ];
+
+const TOOL_REGISTRY = [
+  {
+    id: "Marketo",
+    name: "Marketo",
+    icon: "🔍",
+    path: "./tools/marketo/index.html",
+  },
+  {
+    id: "AI Tag Image Editor",
+    name: "AI Tag Image Editor",
+    icon: "🔍",
+    path: "./tools/AI Tag Image Editor/index.html",
+  },
+  {
+    id: "OFT export",
+    name: "OFT export",
+    icon: "🔍",
+    path: "./tools/OFT export/index.html",
+  },
+  {
+    id: "Screenshot Saver",
+    name: "Screenshot Saver",
+    icon: "🔍",
+    path: "./tools/Screenshot-Saver/index.html",
+  },
+  {
+    id: "QC text",
+    name: "QC text",
+    icon: "🔍",
+    path: "./tools/QC/index.html",
+  },
+];
+
+// ========================================
+// TOOL TAB WORKSPACE
+// ========================================
+
+let openToolTabs = [];
+let activeToolTabId = null;
+
+function renderToolTabs() {
+  const tabsContainer = $("toolTabs");
+  const panelsContainer = $("toolTabPanels");
+  const emptyState = $("toolEmptyState");
+
+  if (!tabsContainer || !panelsContainer) return;
+
+  tabsContainer.innerHTML = openToolTabs.map((tool) => `
+    <div
+      class="tool-tab ${tool.id === activeToolTabId ? "active" : ""}"
+      data-tool-tab="${escapeHtml(tool.id)}"
+    >
+      <button
+        type="button"
+        class="tool-tab-select"
+        data-select-tool="${escapeHtml(tool.id)}"
+      >
+        <span>${tool.icon}</span>
+        <span class="tool-tab-name">${escapeHtml(tool.name)}</span>
+      </button>
+
+      <button
+        type="button"
+        class="tool-tab-close"
+        data-close-tool="${escapeHtml(tool.id)}"
+        title="Close tab"
+      >×</button>
+    </div>
+  `).join("");
+
+  panelsContainer.querySelectorAll(".tool-tab-panel").forEach((panel) => {
+    panel.classList.toggle(
+      "active",
+      panel.dataset.toolPanel === activeToolTabId
+    );
+  });
+
+  if (emptyState) {
+    emptyState.classList.toggle("hidden", openToolTabs.length > 0);
+  }
+
+  renderToolAddMenu();
+}
+
+function renderToolAddMenu() {
+  const menu = $("toolAddMenu");
+
+  if (!menu) return;
+
+  const availableTools = TOOL_REGISTRY.filter(
+    (tool) => !openToolTabs.some((opened) => opened.id === tool.id)
+  );
+
+  menu.innerHTML = availableTools.length
+    ? availableTools.map((tool) => `
+        <button
+          type="button"
+          class="tool-add-option"
+          data-add-tool="${escapeHtml(tool.id)}"
+        >
+          <span>${tool.icon}</span>
+          <span>${escapeHtml(tool.name)}</span>
+        </button>
+      `).join("")
+    : `<div class="tool-add-empty">All tools are already open.</div>`;
+}
+
+function openToolTab(toolId) {
+  const tool = TOOL_REGISTRY.find((item) => item.id === toolId);
+
+  if (!tool) return;
+
+  // Nếu tool đã mở, chỉ chuyển sang tab đó
+  const existing = openToolTabs.find((item) => item.id === toolId);
+
+  if (existing) {
+    activeToolTabId = toolId;
+    renderToolTabs();
+    return;
+  }
+
+  openToolTabs.push(tool);
+  activeToolTabId = toolId;
+
+  const panelsContainer = $("toolTabPanels");
+
+  if (!panelsContainer) return;
+
+  const panel = document.createElement("div");
+  panel.className = "tool-tab-panel";
+  panel.dataset.toolPanel = tool.id;
+
+  const iframe = document.createElement("iframe");
+  iframe.className = "tool-frame";
+  iframe.src = tool.path;
+  iframe.title = tool.name;
+
+  panel.appendChild(iframe);
+  panelsContainer.appendChild(panel);
+
+  renderToolTabs();
+}
+
+function switchToolTab(toolId) {
+  if (!openToolTabs.some((tool) => tool.id === toolId)) return;
+
+  activeToolTabId = toolId;
+  renderToolTabs();
+}
+
+function closeToolTab(toolId) {
+  const index = openToolTabs.findIndex((tool) => tool.id === toolId);
+
+  if (index === -1) return;
+
+  const wasActive = activeToolTabId === toolId;
+
+  const panel = $("toolTabPanels")?.querySelector(
+    `[data-tool-panel="${CSS.escape(toolId)}"]`
+  );
+
+  panel?.remove();
+
+  openToolTabs.splice(index, 1);
+
+  if (wasActive) {
+    if (openToolTabs.length) {
+      const nextIndex = Math.min(index, openToolTabs.length - 1);
+      activeToolTabId = openToolTabs[nextIndex].id;
+    } else {
+      activeToolTabId = null;
+    }
+  }
+
+  renderToolTabs();
+}
+
+function initToolTabs() {
+  const tabsContainer = $("toolTabs");
+  const addButton = $("addToolTabBtn");
+  const addMenu = $("toolAddMenu");
+  const panelsContainer = $("toolTabPanels");
+
+  if (!tabsContainer || !addButton || !addMenu || !panelsContainer) return;
+
+  // Tránh đăng ký event listener nhiều lần
+  if (tabsContainer.dataset.initialized === "true") return;
+
+  tabsContainer.dataset.initialized = "true";
+
+  // Chọn tab hoặc đóng tab
+  tabsContainer.addEventListener("click", (event) => {
+    const selectButton = event.target.closest("[data-select-tool]");
+    const closeButton = event.target.closest("[data-close-tool]");
+
+    if (selectButton) {
+      switchToolTab(selectButton.dataset.selectTool);
+    }
+
+    if (closeButton) {
+      closeToolTab(closeButton.dataset.closeTool);
+    }
+  });
+
+  // Mở menu thêm tool
+  addButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+    addMenu.classList.toggle("hidden");
+  });
+
+  // Chọn tool từ menu
+  addMenu.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-add-tool]");
+
+    if (!button) return;
+
+    openToolTab(button.dataset.addTool);
+    addMenu.classList.add("hidden");
+  });
+
+  // Click bên ngoài để đóng menu
+  document.addEventListener("click", (event) => {
+    if (
+      !addMenu.contains(event.target) &&
+      !addButton.contains(event.target)
+    ) {
+      addMenu.classList.add("hidden");
+    }
+  });
+
+  renderToolTabs();
+}
 
 // ========================================
 // HOVER / PIN SIDEBAR
@@ -6663,14 +6671,56 @@ function setPage(page) {
     tasks: ["Tasks", "Work items, time history, and status."],
     reports: ["Reports", "Understand where your time is going."],
     settings: ["Settings", "Backup and manage your WorkLog data."],
+    tools: ["Tools", "Access and manage your productivity tools."],
   }[page];
 
   $("pageTitle").textContent = meta[0];
   $("pageSubtitle").textContent = meta[1];
 
+  if (page === "tools") {
+    initToolTabs();
+  }
+
   if (page === "tasks") renderTasks();
   if (page === "reports") renderReport();
   if (page === "work-hours") renderWorkHours();
+}
+
+function renderTools() {
+  const container = $("toolsGrid");
+  if (!container) return;
+
+  container.innerHTML = TOOL_REGISTRY.map((tool) => `
+    <button
+      type="button"
+      class="tool-card"
+      data-tool-path="${tool.path}"
+    >
+      <div class="tool-card-icon">${tool.icon}</div>
+
+      <div class="tool-card-info">
+        <h3>${tool.name}</h3>
+        <span>Open tool →</span>
+      </div>
+
+      <div class="tool-card-arrow">→</div>
+    </button>
+  `).join("");
+}
+function openTool(path, name) {
+  const frame = $("toolFrame");
+  const title = $("toolFrameTitle");
+  const grid = $("toolsGrid");
+  const viewer = $("toolViewer");
+
+  if (!frame || !viewer || !grid) return;
+
+  frame.src = path;
+
+  if (title) title.textContent = name;
+
+  grid.classList.add("hidden");
+  viewer.classList.remove("hidden");
 }
 function updateAssetTimePreview() {
   updateTaskRequiredTimeVisibility();
@@ -8148,6 +8198,7 @@ function openComboModal(comboId = "") {
 
   $("comboName").value = combo?.name || "";
   $("comboMainUrl").value = combo?.mainUrl || "";
+  $("comboNote").value = combo?.note || "";
   $("comboDate").value = combo?.date || today();
 
   $("comboTimeMode").value = combo?.timeMode || "fixed";
@@ -8447,6 +8498,7 @@ async function saveCombo(e) {
 
   const name = $("comboName").value.trim();
   const mainUrl = $("comboMainUrl").value.trim();
+  const note = $("comboNote").value.trim();
   const clientId = $("comboClient").value;
   const type = $("comboType").value;
   const date = $("comboDate").value;
@@ -8538,6 +8590,7 @@ async function saveCombo(e) {
         const comboData = {
           name,
           mainUrl,
+          note,
           clientId,
           clientName: client.name,
           type,
@@ -8838,6 +8891,591 @@ async function syncTaskRequiredWorkLog(
     );
   }
 }
+
+
+// ========================================
+// QUICK CREATE TASKS
+// ========================================
+
+let quickTaskEntryCounter = 0;
+
+function populateQuickTaskClients(selectedClientId = "") {
+  const select = $("quickTaskClient");
+  if (!select) return;
+
+  select.innerHTML =
+    `<option value="">Select client</option>` +
+    state.clients
+      .map(
+        (client) => `
+          <option value="${escapeHtml(client.id)}">
+            ${escapeHtml(client.name)}
+          </option>
+        `,
+      )
+      .join("");
+
+  select.value = selectedClientId;
+}
+
+function populateQuickTaskTypes(selectedType = "") {
+  const clientId = $("quickTaskClient")?.value || "";
+  const select = $("quickTaskType");
+
+  if (!select) return;
+
+  const types = getClientTypes(clientId);
+
+  select.innerHTML =
+    `<option value="">Select type</option>` +
+    types
+      .map(
+        (type) => `
+          <option value="${escapeHtml(type)}">
+            ${escapeHtml(type)}
+          </option>
+        `,
+      )
+      .join("");
+
+  if (selectedType && types.includes(selectedType)) {
+    select.value = selectedType;
+  }
+
+  updateQuickTaskEntries();
+}
+
+function populateQuickTaskStatuses(selectedStatus = STATUS.OPEN) {
+  const select = $("quickTaskStatus");
+  if (!select) return;
+
+  select.innerHTML = Object.entries(STATUS_META)
+    .filter(([key]) => key !== STATUS.ARCHIVED)
+    .map(
+      ([key, value]) => `
+        <option value="${escapeHtml(key)}">
+          ${escapeHtml(value.icon)} ${escapeHtml(value.label)}
+        </option>
+      `,
+    )
+    .join("");
+
+  select.value = selectedStatus;
+}
+
+function openQuickCreateTasksModal() {
+  $("quickCreateTasksForm").reset();
+
+  populateQuickTaskClients(defaultTaskClientId || "");
+  populateQuickTaskTypes();
+  populateQuickTaskStatuses(STATUS.OPEN);
+
+  $("quickTaskDate").value = today();
+
+  $("quickTaskEntriesList").innerHTML = "";
+  quickTaskEntryCounter = 0;
+
+  addQuickTaskEntry();
+  updateQuickTaskEntries();
+
+  openModal("quickCreateTasksModal");
+}
+
+function addQuickTaskEntry() {
+  const container = $("quickTaskEntriesList");
+  if (!container) return;
+
+  const entryId = ++quickTaskEntryCounter;
+
+  // Collapse all existing tasks
+  container.querySelectorAll(".quick-task-entry").forEach((item) => {
+    item.classList.add("is-collapsed");
+
+    const toggle = item.querySelector(".quick-task-toggle");
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  const card = document.createElement("div");
+  card.className = "panel quick-task-entry";
+  card.dataset.entryId = String(entryId);
+
+  card.innerHTML = `
+    <!-- Task Header -->
+   <div class="quick-task-top">
+
+  <button
+    type="button"
+    class="quick-task-toggle"
+    aria-expanded="true"
+  >
+    <strong class="quick-task-entry-title">
+      Task ${container.children.length + 1}
+    </strong>
+  </button>
+
+  <button
+    type="button"
+    class="btn btn-ghost btn-small quick-task-remove"
+    data-quick-task-remove
+    title="Remove task"
+    aria-label="Remove task"
+  >
+    ×
+  </button>
+
+</div>
+
+    <!-- Row 1: Task Title -->
+    <div class="quick-task-title-field">
+      <input
+        type="text"
+        data-field="title"
+        required
+        placeholder="Enter task title..."
+        aria-label="Task title"
+      />
+    </div>
+
+    <!-- Row 2: Time -->
+    <div class="quick-task-time-area">
+
+      <!-- Fixed Time -->
+      <div
+        class="field quick-task-asset-field"
+        data-field-wrapper="assetAmount"
+        style="display:none;"
+      >
+        <label>Assets</label>
+
+        <div class="quick-task-asset-row">
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value="1"
+            data-field="assetAmount"
+          />
+
+          <span
+            class="quick-task-time-preview"
+            data-field="timePreview"
+          >
+            —
+          </span>
+        </div>
+      </div>
+
+      <!-- Required Time -->
+      <div
+        class="field quick-task-required-field"
+        data-field-wrapper="requiredTime"
+        style="display:none;"
+      >
+        <label>Required Time</label>
+
+        <div class="quick-task-time-inputs">
+
+          <div class="quick-task-time-input">
+            <input
+              type="number"
+              min="0"
+              max="999"
+              step="1"
+              value="0"
+              data-field="requiredHours"
+              aria-label="Hours"
+            />
+            <span>h</span>
+          </div>
+
+          <div class="quick-task-time-input">
+            <input
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              value="0"
+              data-field="requiredMinutes"
+              aria-label="Minutes"
+            />
+            <span>m</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Row 3: Details -->
+    <div class="quick-task-details-content">
+
+      <div class="field">
+        <label>Ticket / Link</label>
+
+        <input
+          type="url"
+          data-field="url"
+          placeholder="https://..."
+        />
+      </div>
+
+      <div class="field">
+        <label>Notes</label>
+
+        <textarea
+          rows="2"
+          data-field="note"
+          placeholder="Optional notes..."
+        ></textarea>
+      </div>
+
+    </div>
+  `;
+
+  // Toggle collapse / expand
+  const toggle = card.querySelector(".quick-task-toggle");
+
+  toggle.addEventListener("click", () => {
+    const isCollapsed = card.classList.toggle("is-collapsed");
+
+    toggle.setAttribute(
+      "aria-expanded",
+      String(!isCollapsed)
+    );
+  });
+
+  container.appendChild(card);
+
+  updateQuickTaskEntries();
+
+  // Scroll to newly created task
+  requestAnimationFrame(() => {
+    card.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest"
+    });
+
+    card.querySelector('[data-field="title"]')?.focus({
+      preventScroll: true
+    });
+  });
+}
+
+
+
+
+function removeQuickTaskEntry(button) {
+  const card = button.closest(".quick-task-entry");
+  if (!card) return;
+
+  const container = $("quickTaskEntriesList");
+
+  if (container.children.length <= 1) {
+    return notify("At least one Task Entry is required.", "warning");
+  }
+
+  card.remove();
+
+  updateQuickTaskEntries();
+}
+
+function getQuickTaskEntryData(card) {
+  const getValue = (field) =>
+    card.querySelector(`[data-field="${field}"]`)?.value?.trim() || "";
+
+  return {
+    title: getValue("title"),
+    url: getValue("url"),
+    note: getValue("note"),
+    assetAmount: Number(getValue("assetAmount")) || 0,
+    requiredHours: Number(getValue("requiredHours")) || 0,
+    requiredMinutes: Number(getValue("requiredMinutes")) || 0,
+  };
+}
+
+function updateQuickTaskEntries() {
+  const clientId = $("quickTaskClient")?.value || "";
+  const type = $("quickTaskType")?.value || "";
+
+  const minutesPerAsset = getFixedMinutesPerAsset(clientId, type);
+  const isFixed = minutesPerAsset > 0;
+
+  const cards = Array.from(
+    $("quickTaskEntriesList")?.querySelectorAll(".quick-task-entry") || [],
+  );
+
+  let totalFixedMinutes = 0;
+  let totalRequiredMinutes = 0;
+
+  cards.forEach((card, index) => {
+    const title = card.querySelector(".quick-task-entry-title");
+
+    if (title) {
+      title.textContent = `Task ${index + 1}`;
+    }
+
+    const assetWrapper = card.querySelector(
+      '[data-field-wrapper="assetAmount"]',
+    );
+
+    const requiredWrapper = card.querySelector(
+      '[data-field-wrapper="requiredTime"]',
+    );
+
+    const assetInput = card.querySelector('[data-field="assetAmount"]');
+    const hoursInput = card.querySelector('[data-field="requiredHours"]');
+    const minutesInput = card.querySelector('[data-field="requiredMinutes"]');
+    const preview = card.querySelector('[data-field="timePreview"]');
+
+    if (assetWrapper) {
+      assetWrapper.style.display = isFixed ? "" : "none";
+    }
+
+    if (requiredWrapper) {
+      requiredWrapper.style.display = isFixed ? "none" : "";
+    }
+
+    if (assetInput) {
+      assetInput.required = isFixed;
+    }
+
+    if (hoursInput) {
+      hoursInput.required = !isFixed;
+    }
+
+    if (minutesInput) {
+      minutesInput.required = !isFixed;
+    }
+
+    if (isFixed) {
+      const amount = Math.max(0, Number(assetInput?.value) || 0);
+      const fixedMinutes = amount * minutesPerAsset;
+
+      totalFixedMinutes += fixedMinutes;
+
+      if (preview) {
+        preview.textContent =
+          amount > 0
+            ? `Fixed time: ${amount} × ${minutesPerAsset}m = ${formatDuration(fixedMinutes)}`
+            : `Fixed time: ${formatDuration(minutesPerAsset)} per asset`;
+      }
+    } else {
+      const requiredMinutes =
+        Math.max(0, Number(hoursInput?.value) || 0) * 60 +
+        Math.max(0, Number(minutesInput?.value) || 0);
+
+      totalRequiredMinutes += requiredMinutes;
+    }
+  });
+
+  const summary = $("quickTaskSummary");
+
+  if (!summary) return;
+
+  if (!clientId || !type) {
+    summary.textContent =
+      `${cards.length} task(s) · Select Client and Asset Type to calculate time.`;
+    return;
+  }
+
+  summary.textContent = isFixed
+    ? `${cards.length} task(s) · Total Fixed Time: ${formatDuration(totalFixedMinutes)}`
+    : `${cards.length} task(s) · Total Required Time: ${formatDuration(totalRequiredMinutes)}`;
+}
+
+function validateQuickTaskUrl(value) {
+  const url = String(value || "").trim();
+
+  if (!url) return true;
+
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+async function createQuickTask(data, shared) {
+  const {
+    clientId,
+    client,
+    type,
+    status,
+    date,
+    minutesPerAsset,
+  } = shared;
+
+  const isFixed = minutesPerAsset > 0;
+
+  const assetAmount = isFixed
+    ? Math.max(0, Number(data.assetAmount) || 0)
+    : 0;
+
+  const fixedMinutes = isFixed
+    ? assetAmount * minutesPerAsset
+    : 0;
+
+  const requiredMinutes = isFixed
+    ? 0
+    : Math.max(0, data.requiredHours * 60 + data.requiredMinutes);
+
+  const taskData = {
+    title: data.title,
+    clientId,
+    project: client.name,
+    type,
+    status,
+    statusChangedAt: serverTimestamp(),
+    url: data.url,
+    note: data.note,
+    assetAmount,
+    fixedMinutes,
+    fixedDate: fixedMinutes > 0 ? date : "",
+    requiredMinutes,
+    updatedAt: serverTimestamp(),
+    createdAt: serverTimestamp(),
+  };
+
+  const taskRef = await addDoc(
+    collection(db, "tasks"),
+    taskData,
+  );
+
+  if (fixedMinutes > 0) {
+    await syncFixedWorkLog(taskRef.id, fixedMinutes, date);
+  } else if (requiredMinutes > 0) {
+    await syncTaskRequiredWorkLog(
+      taskRef.id,
+      requiredMinutes,
+      date,
+    );
+  }
+
+  await addActivity(taskRef.id, "task_created");
+
+  return taskRef.id;
+}
+
+async function saveQuickCreateTasks(e) {
+  e.preventDefault();
+
+  const clientId = $("quickTaskClient").value;
+  const type = $("quickTaskType").value;
+  const status = $("quickTaskStatus").value;
+  const date = $("quickTaskDate").value;
+
+  const client = getClient(clientId);
+
+  if (!clientId || !client) {
+    return notify("Please select a client.", "warning");
+  }
+
+  if (!type) {
+    return notify("Please select an Asset Type.", "warning");
+  }
+
+  if (!date) {
+    return notify("Please select a date.", "warning");
+  }
+
+  const minutesPerAsset = getFixedMinutesPerAsset(clientId, type);
+
+  const cards = Array.from(
+    $("quickTaskEntriesList").querySelectorAll(".quick-task-entry"),
+  );
+
+  if (!cards.length) {
+    return notify("Please add at least one Task.", "warning");
+  }
+
+  const entries = cards.map((card, index) => ({
+    card,
+    index: index + 1,
+    ...getQuickTaskEntryData(card),
+  }));
+
+  const errors = [];
+
+  entries.forEach((entry) => {
+    if (!entry.title) {
+      errors.push(`Task ${entry.index}: title is required.`);
+    }
+
+    if (!validateQuickTaskUrl(entry.url)) {
+      errors.push(`Task ${entry.index}: invalid URL.`);
+    }
+
+    if (minutesPerAsset > 0 && entry.assetAmount <= 0) {
+      errors.push(`Task ${entry.index}: enter a valid Asset Amount.`);
+    }
+  });
+
+  if (errors.length) {
+    return notify(errors.join(" "), "warning");
+  }
+
+  const button = $("quickCreateTasksSubmitBtn");
+
+  button.disabled = true;
+  button.textContent = "Creating...";
+
+  let createdCount = 0;
+  const failedTasks = [];
+
+  const shared = {
+    clientId,
+    client,
+    type,
+    status,
+    date,
+    minutesPerAsset,
+  };
+
+  try {
+    for (const entry of entries) {
+      try {
+        await createQuickTask(entry, shared);
+        createdCount++;
+      } catch (err) {
+        failedTasks.push({
+          title: entry.title,
+          error: err.message || "Unknown error",
+        });
+      }
+    }
+
+    if (createdCount > 0) {
+      renderTasks();
+    }
+
+    if (failedTasks.length) {
+      const failedNames = failedTasks
+        .map((item) => item.title)
+        .join(", ");
+
+      notify(
+        `${createdCount} task(s) created. Failed: ${failedNames}. Please check before retrying.`,
+        "warning",
+      );
+
+      return;
+    }
+
+    closeModal("quickCreateTasksModal");
+
+    $("quickCreateTasksForm").reset();
+    $("quickTaskEntriesList").innerHTML = "";
+
+    notify(`${createdCount} task(s) created successfully.`);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create All Tasks";
+  }
+}
+
 async function saveTask(e) {
   e.preventDefault();
 
@@ -10776,7 +11414,47 @@ function bindActions() {
     .forEach((b) => (b.onclick = () => setPage(b.dataset.pageLink)));
   $("newTaskBtn").onclick = () => openTaskModal();
   $("createComboBtn").onclick = () => openComboModal();
+// Quick Create Tasks
+$("quickCreateTasksBtn").onclick = openQuickCreateTasksModal;
 
+$("quickCreateTasksForm").onsubmit = saveQuickCreateTasks;
+
+$("addQuickTaskEntryBtn").onclick = addQuickTaskEntry;
+
+$("quickTaskClient").onchange = () => {
+  populateQuickTaskTypes();
+};
+
+$("quickTaskType").onchange = updateQuickTaskEntries;
+
+$("quickTaskEntriesList").addEventListener("click", (e) => {
+  const button = e.target.closest("[data-quick-task-remove]");
+
+  if (button) {
+    removeQuickTaskEntry(button);
+  }
+});
+$("toolsGrid")?.addEventListener("click", (e) => {
+  const card = e.target.closest("[data-tool-path]");
+  if (!card) return;
+
+  const tool = TOOL_REGISTRY.find(
+    (item) => item.path === card.dataset.toolPath
+  );
+
+  if (!tool) return;
+
+  openTool(tool.path, tool.name);
+});
+
+$("backToToolsBtn")?.addEventListener("click", () => {
+  $("toolFrame").src = "about:blank";
+  $("toolViewer")?.classList.add("hidden");
+  $("toolsGrid")?.classList.remove("hidden");
+});
+$("quickTaskEntriesList").addEventListener("input", () => {
+  updateQuickTaskEntries();
+});
   $("comboForm").onsubmit = saveCombo;
 
   $("comboClient").onchange = () => {

@@ -1,0 +1,1801 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marketo Program Name Generator v2.0</title>
+    <style>
+      
+:root {
+  --bg: #0b1220;
+  --card: #111e32;
+  --text: #e2eaf8;
+  --muted: #91a4c0;
+  --border: #243653;
+
+  --accent: #3b82f6;
+  --accent-dark: #60a5fa;
+  --accent-soft: #172d4b;
+
+  --success: #34d399;
+  --danger: #f87171;
+
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  --shadow-hover: 0 12px 36px rgba(0, 0, 0, 0.25);
+
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+
+  background:
+    radial-gradient(
+      circle at 10% 0%,
+      rgba(37, 99, 235, 0.14),
+      transparent 30%
+    ),
+    var(--bg);
+
+  -webkit-font-smoothing: antialiased;
+}
+
+/* PAGE */
+
+.page {
+  width: min(1240px, calc(100% - 48px));
+  margin: auto;
+  padding: 48px 0 36px;
+}
+
+/* HEADER */
+
+.hero {
+  margin-bottom: 34px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+
+  border: 1px solid #345078;
+  border-radius: 6px;
+
+  background: var(--accent-soft);
+  color: #93c5fd;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+h1 {
+  margin: 18px 0 10px;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -1.1px;
+  color: #f1f6ff;
+}
+
+.subtitle {
+  max-width: 760px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* MAIN LAYOUT */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(310px, 0.8fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* CARDS */
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.25s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.form-card {
+  padding: 30px;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.35px;
+  color: #edf4ff;
+}
+
+.section-help {
+  margin: 0 0 28px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* FORM GRID */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 22px;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+/* LABELS */
+
+label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  color: #c5d7ef;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hint {
+  color: #7185a3;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* INPUTS */
+
+input,
+select {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+
+  border: 1px solid #345078;
+  border-radius: 8px;
+
+  background: #0d192b;
+  color: var(--text);
+
+  font-family: inherit;
+  font-size: 13px;
+
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+input:hover,
+select:hover {
+  border-color: #5276a6;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+}
+
+input::placeholder {
+  color: #7185a3;
+}
+
+input[readonly] {
+  background: #172d4b;
+  color: #93c5fd;
+  border-color: #345078;
+  font-weight: 750;
+  cursor: default;
+}
+
+/* COUNTRY FIELD */
+
+.country-field {
+  padding: 17px;
+  border: 1px solid #345078;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    135deg,
+    #172d4b,
+    #13243c
+  );
+}
+
+.country-field label {
+  color: #93c5fd;
+}
+
+.country-field select {
+  border-color: #345078;
+  background-color: #0d192b;
+}
+
+/* VALIDATION */
+
+.error {
+  min-height: 15px;
+  margin-top: 6px;
+  color: var(--danger);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* BUTTONS */
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+button {
+  min-height: 46px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 750;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.primary {
+  flex: 1;
+
+  background: linear-gradient(
+    135deg,
+    #2563eb,
+    #1d4ed8
+  );
+
+  color: #fff;
+
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.primary:hover {
+  background: linear-gradient(
+    135deg,
+    #3b82f6,
+    #2563eb
+  );
+
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
+}
+
+.secondary {
+  min-width: 105px;
+  background: #203b60;
+  color: #c5d7ef;
+}
+
+.secondary:hover {
+  background: #294c78;
+}
+
+/* FORMAT NOTES */
+
+.notes {
+  margin-top: 25px;
+  padding: 17px 18px;
+
+  border: 1px solid #294568;
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+
+  background: #14243b;
+  color: #91a4c0;
+
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+.notes strong {
+  color: #d5e4f8;
+}
+
+/* RESULT CARD */
+
+.result-card {
+  position: sticky;
+  top: 22px;
+  padding: 25px;
+}
+
+.result-empty {
+  display: flex;
+  min-height: 280px;
+  align-items: center;
+  justify-content: center;
+
+  padding: 25px;
+
+  border: 1.5px dashed #345078;
+  border-radius: 10px;
+
+  background: #14243b;
+  color: #91a4c0;
+
+  font-size: 12px;
+  line-height: 1.9;
+  text-align: center;
+}
+
+.result {
+  display: none;
+}
+
+.result.visible {
+  display: block;
+  animation: resultFade 0.3s ease;
+}
+
+@keyframes resultFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* RESULT BADGE */
+
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 7px 11px;
+  border-radius: 6px;
+
+  background: #103b36;
+  color: #34d399;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+
+/* RESULT DETAILS */
+
+.result-country {
+  margin: 17px 0 6px;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+  color: #edf4ff;
+}
+
+.result-meta {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* GENERATED CODE */
+
+.code-box {
+  margin: 22px 0 14px;
+  padding: 19px;
+
+  border: 1px solid #294568;
+  border-radius: 10px;
+
+  background: #091323;
+  color: #93c5fd;
+
+  word-break: break-all;
+  overflow-wrap: anywhere;
+
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 2;
+  letter-spacing: 0.2px;
+}
+
+/* COPY BUTTON */
+
+.copy {
+  width: 100%;
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.copy:hover {
+  background: #3b82f6;
+}
+
+/* FOOTER */
+
+.footer {
+  margin-top: 32px;
+  padding-top: 20px;
+
+  border-top: 1px solid var(--border);
+
+  color: #7185a3;
+  font-size: 10px;
+  text-align: center;
+  letter-spacing: 0.2px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .result-card {
+    position: static;
+  }
+
+  .result-empty {
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    width: calc(100% - 28px);
+    padding: 28px 0;
+  }
+
+  .hero {
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-size: 27px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .field.full {
+    grid-column: auto;
+  }
+
+  .form-card,
+  .result-card {
+    padding: 19px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions button {
+    width: 100%;
+  }
+
+  .result-country {
+    font-size: 19px;
+  }
+}
+
+/* =========================================================
+   COUNTRY LOOKUP
+========================================================= */
+
+.lookup-container {
+  position: relative;
+  max-width: 450px;
+  margin-top: 20px;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.lookup-container label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #c5d7ef;
+}
+
+.input-wrapper {
+  position: relative;
+}
+
+#countryInput {
+  width: 100%;
+  height: 46px;
+  padding: 0 40px 0 14px;
+
+  border: 1px solid #345078;
+  border-radius: 8px;
+
+  font-size: 14px;
+  outline: none;
+
+  background: #0d192b;
+  color: var(--text);
+
+  box-sizing: border-box;
+}
+
+#countryInput:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+}
+
+.dropdown-icon {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  color: #91a4c0;
+  pointer-events: none;
+}
+
+.suggestions {
+  display: none;
+  position: absolute;
+  top: 75px;
+  left: 0;
+  width: 100%;
+  max-height: 320px;
+  overflow-y: auto;
+
+  background: #14243b;
+  border: 1px solid #345078;
+  border-radius: 8px;
+
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  z-index: 100;
+}
+
+.suggestion-item {
+  padding: 12px 14px;
+  font-size: 13px;
+  cursor: pointer;
+
+  color: #d5e4f8;
+  border-bottom: 1px solid #243653;
+}
+
+.suggestion-item:hover {
+  background: #1b3557;
+  color: #93c5fd;
+}
+
+.email-result {
+  margin-top: 20px;
+  padding: 18px;
+
+  background: #142d4a;
+  border: 1px solid #345078;
+  border-radius: 9px;
+}
+
+.result-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #91a4c0;
+  letter-spacing: 0.08em;
+}
+
+#emailValue {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #93c5fd;
+  word-break: break-all;
+}
+
+#copyEmail {
+  margin-top: 14px;
+  padding: 9px 16px;
+
+  background: #2563eb;
+  color: white;
+
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#copyEmail:hover {
+  background: #3b82f6;
+}
+
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <span class="eyebrow">ALSO · Marketing Tools</span>
+        <h1>Marketo Program Name Generator</h1>
+        <p class="subtitle">Generate one Marketo program name for the selected country. Calendar Week and MMDD are filled automatically from today's date, but remain editable.</p>
+      </header>
+
+      <div class="layout">
+        <section class="card form-card">
+          <h2 class="section-title">Program details</h2>
+          <p class="section-help">Fields marked with * are required.</p>
+
+          <form id="generatorForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="ProgramCode">Program Code <span class="hint">*</span></label>
+                <select id="ProgramCode" required>
+                  <option value="">Please select</option>
+                  <option value="ES">ES — Email Send (Email Program)</option>
+                  <option value="LE">LE — Live Event (Roadshow)</option>
+                  <option value="LI">LI — List Import</option>
+                  <option value="NL">NL — Newsletter</option>
+                  <option value="NUR">NUR — Nurture (Engagement Program)</option>
+                  <option value="OA">OA — Online Advertising</option>
+                  <option value="PPC">PPC — Pay Per Click</option>
+                  <option value="TS">TS — Tradeshow</option>
+                  <option value="WBN">WBN — Webinar</option>
+                  <option value="WC">WC — Website Content</option>
+                  <option value="WR">WR — Web Request Form</option>
+                </select>
+                <div class="error" id="error-ProgramCode"></div>
+              </div>
+
+              <div class="field">
+                <label for="Country">Country <span class="hint">* Select one</span></label>
+                <select id="Country" required>
+                  <option value="">Please select a country</option>
+                  <option value="DE">Germany (1010)</option>
+                  <option value="EN">International (1550)</option>
+                  <option value="FR">France (2000)</option>
+                  <option value="AT">Austria (2200)</option>
+                  <option value="BE">Belgium (2320)</option>
+                  <option value="NL">Netherlands (2420)</option>
+                  <option value="UK">United Kingdom (2510)</option>
+                  <option value="ES">Spain (2610)</option>
+                  <option value="PT">Portugal (2640)</option>
+                  <option value="IT">Italy (2710)</option>
+                  <option value="DK">Denmark (2800)</option>
+                  <option value="NO">Norway (2900)</option>
+                  <option value="SE">Sweden (3100)</option>
+                  <option value="EE">Estonia (5110)</option>
+                  <option value="LV">Latvia (5210)</option>
+                  <option value="LT">Lithuania (5310)</option>
+                  <option value="PL">Poland (5410)</option>
+                  <option value="FI">Finland (5710)</option>
+                  <option value="SI">Slovenia (5820)</option>
+                  <option value="HR">Croatia (5830)</option>
+                  <option value="SK">Slovakia (5840)</option>
+                  <option value="CZ">Czech Republic (5845)</option>
+                  <option value="HU">Hungary (5850)</option>
+                  <option value="RO">Romania (5860)</option>
+                  <option value="BG">Bulgaria (5870)</option>
+                  <option value="SER">Serbia (5881)</option>
+                  <option value="ME">Montenegro (5895)</option>
+                  <option value="EN">International (6000)</option>
+                  <option value="CH">Switzerland (6110)</option>
+                  <option value="UZ">Uzbekistan (7210)</option>
+                  <option value="KZ">Kazakhastan (7220)</option>
+                  <option value="AZ">Azerbaijan (7230)</option>
+                </select>
+                <div class="error" id="error-Country"></div>
+              </div>
+
+              <div class="field">
+                <label for="Vendor">Vendor <span class="hint">*</span></label>
+                <input type="text" id="Vendor" list="vendor-list" autocomplete="off" placeholder="e.g. microsoft-csp" required />
+                <datalist id="vendor-list">
+                  <option value="1&amp;1-IONOS">1&amp;1-IONOS</option>
+                  <option value="3DCONNEXION">3DCONNEXION</option>
+                  <option value="3M">3M</option>
+                  <option value="4WORLD">4WORLD</option>
+                  <option value="A-DATA">A-DATA</option>
+                  <option value="A4TECH">A4TECH</option>
+                  <option value="ACER">ACER</option>
+                  <option value="ACER-MONITOR">ACER-MONITOR</option>
+                  <option value="ACRONIS">ACRONIS</option>
+                  <option value="ACTIVISION">ACTIVISION</option>
+                  <option value="ADERIAN">ADERIAN</option>
+                  <option value="ADOBE">ADOBE</option>
+                  <option value="AGFEO">AGFEO</option>
+                  <option value="AIRSLATE">AIRSLATE</option>
+                  <option value="AKYGA">AKYGA</option>
+                  <option value="ALCATEL-LUCENT">ALCATEL-LUCENT</option>
+                  <option value="ALLIED-TELESIS">ALLIED-TELESIS</option>
+                  <option value="ALSO">ALSO</option>
+                  <option value="ALSO Recommerce">ALSO Recommerce</option>
+                  <option value="AMD">AMD</option>
+                  <option value="ANKI">ANKI</option>
+                  <option value="AOC-INTERNATIONAL">AOC-INTERNATIONAL</option>
+                  <option value="APACER">APACER</option>
+                  <option value="APC">APC</option>
+                  <option value="APPLE">APPLE</option>
+                  <option value="APPLICATIELINK">APPLICATIELINK</option>
+                  <option value="ARCSERVE">ARCSERVE</option>
+                  <option value="ART">ART</option>
+                  <option value="ARUBA">ARUBA</option>
+                  <option value="ASROCK">ASROCK</option>
+                  <option value="ASSMANN-ELECTRONIC">ASSMANN-ELECTRONIC</option>
+                  <option value="ASUS">ASUS</option>
+                  <option value="ATEN">ATEN</option>
+                  <option value="AUERSWALD">AUERSWALD</option>
+                  <option value="AUREA-SOFTWARE">AUREA-SOFTWARE</option>
+                  <option value="AV-STUMPFL">AV-STUMPFL</option>
+                  <option value="AVER-INDORMATION">AVER-INDORMATION</option>
+                  <option value="AVERPOINT">AVERPOINT</option>
+                  <option value="AVM">AVM</option>
+                  <option value="AXIS-COMMUNICATIONS">AXIS-COMMUNICATIONS</option>
+                  <option value="AZON">AZON</option>
+                  <option value="BARCO">BARCO</option>
+                  <option value="BARRACUDA">BARRACUDA</option>
+                  <option value="BASF-3D">BASF-3D</option>
+                  <option value="BELKIN">BELKIN</option>
+                  <option value="BENQ">BENQ</option>
+                  <option value="BINTEC-ELMEG">BINTEC-ELMEG</option>
+                  <option value="BLAUPUNKT">BLAUPUNKT</option>
+                  <option value="BLIZZARD-ENTERTAINMENT">BLIZZARD-ENTERTAINMENT</option>
+                  <option value="BLUEWALKER">BLUEWALKER</option>
+                  <option value="BMG">BMG</option>
+                  <option value="BOSE">BOSE</option>
+                  <option value="BRIDGE">BRIDGE</option>
+                  <option value="BROTHER">BROTHER</option>
+                  <option value="C4B">C4B</option>
+                  <option value="CAMBIUM-NETWORKS">CAMBIUM-NETWORKS</option>
+                  <option value="CANDY">CANDY</option>
+                  <option value="CANON">CANON</option>
+                  <option value="CANON-LFP">CANON-LFP</option>
+                  <option value="CANON-SCANNER">CANON-SCANNER</option>
+                  <option value="CANON-SUPPLIES">CANON-SUPPLIES</option>
+                  <option value="CENOR">CENOR</option>
+                  <option value="CHECK-POINT">CHECK-POINT</option>
+                  <option value="CHERRY">CHERRY</option>
+                  <option value="CHIEFTEC">CHIEFTEC</option>
+                  <option value="CIRTRIX">CIRTRIX</option>
+                  <option value="CISCO">CISCO</option>
+                  <option value="CLOUD-TECHNOLOGY-SOLUTIONS">CLOUD-TECHNOLOGY-SOLUTIONS</option>
+                  <option value="Club-3D-BV">Club-3D-BV</option>
+                  <option value="COMDIS">COMDIS</option>
+                  <option value="CONGSTAR">CONGSTAR</option>
+                  <option value="CONTOUR-DESIGN">CONTOUR-DESIGN</option>
+                  <option value="COOLER-MASTER">COOLER-MASTER</option>
+                  <option value="COREL">COREL</option>
+                  <option value="CORSAIR">CORSAIR</option>
+                  <option value="CRAFTUNIQUE">CRAFTUNIQUE</option>
+                  <option value="CREAFORM">CREAFORM</option>
+                  <option value="CRICUT">CRICUT</option>
+                  <option value="CROWDSTRIKE">CROWDSTRIKE</option>
+                  <option value="CSB">CSB</option>
+                  <option value="CYBER-POWER">CYBER-POWER</option>
+                  <option value="D-LINK">D-LINK</option>
+                  <option value="DATA-AND-MORE">DATA-AND-MORE</option>
+                  <option value="DATTO">DATTO</option>
+                  <option value="DELL">DELL</option>
+                  <option value="DELL-COMPUTERS">DELL-COMPUTERS</option>
+                  <option value="DELOCK">DELOCK</option>
+                  <option value="DEMANT-SOUND">DEMANT-SOUND</option>
+                  <option value="DICTOTA">DICTOTA</option>
+                  <option value="DIGICERT">DIGICERT</option>
+                  <option value="DIGITUS">DIGITUS</option>
+                  <option value="DJI">DJI</option>
+                  <option value="DORO">DORO</option>
+                  <option value="DROPBOX">DROPBOX</option>
+                  <option value="DROPSUITE">DROPSUITE</option>
+                  <option value="DYEMANSION">DYEMANSION</option>
+                  <option value="DYNABOOK">DYNABOOK</option>
+                  <option value="EATON">EATON</option>
+                  <option value="EDIMAX">EDIMAX</option>
+                  <option value="EFB">EFB</option>
+                  <option value="EIZO">EIZO</option>
+                  <option value="ELECTRONIC-ARTS">ELECTRONIC-ARTS</option>
+                  <option value="ELITE-SCREENS">ELITE-SCREENS</option>
+                  <option value="EMC">EMC</option>
+                  <option value="ENERGENIE-BY-GEMBIRD">ENERGENIE-BY-GEMBIRD</option>
+                  <option value="EPSON">EPSON</option>
+                  <option value="ERGOTRON">ERGOTRON</option>
+                  <option value="ESET">ESET</option>
+                  <option value="ESPERANZA">ESPERANZA</option>
+                  <option value="ESR">ESR</option>
+                  <option value="ESTOS">ESTOS</option>
+                  <option value="Euronic">Euronic</option>
+                  <option value="EVE-SYSTEMS">EVE-SYSTEMS</option>
+                  <option value="EVER">EVER</option>
+                  <option value="EXTRALINK">EXTRALINK</option>
+                  <option value="FANVIL">FANVIL</option>
+                  <option value="FELLOWES">FELLOWES</option>
+                  <option value="FORTINET">FORTINET</option>
+                  <option value="FRACTAL DESIGN">FRACTAL DESIGN</option>
+                  <option value="FUJITSU">FUJITSU</option>
+                  <option value="FUJITSU-CCD">FUJITSU-CCD</option>
+                  <option value="FUJITSU-SCANNER">FUJITSU-SCANNER</option>
+                  <option value="G-SKILL">G-SKILL</option>
+                  <option value="GAINWARD-EUROPE">GAINWARD-EUROPE</option>
+                  <option value="GEMBIRD">GEMBIRD</option>
+                  <option value="General Computer">General Computer</option>
+                  <option value="GETT-GERÄTETECHNIK">GETT-GERÄTETECHNIK</option>
+                  <option value="GFI-SOFTWARE">GFI-SOFTWARE</option>
+                  <option value="GIGABYTE">GIGABYTE</option>
+                  <option value="GIGASET">GIGASET</option>
+                  <option value="GIGASET-CONSUMER">GIGASET-CONSUMER</option>
+                  <option value="GIGASET-PRO">GIGASET-PRO</option>
+                  <option value="GN-NETCOM">GN-NETCOM</option>
+                  <option value="GO-EUROPE">GO-EUROPE</option>
+                  <option value="GOODRAM">GOODRAM</option>
+                  <option value="GoTo">GoTo</option>
+                  <option value="GREEN-CELL">GREEN-CELL</option>
+                  <option value="GREENBONE">GREENBONE</option>
+                  <option value="GRIFFIN">GRIFFIN</option>
+                  <option value="HAMA">HAMA</option>
+                  <option value="HGST">HGST</option>
+                  <option value="HISENSE">HISENSE</option>
+                  <option value="HITACHI-LG">HITACHI-LG</option>
+                  <option value="HP">HP</option>
+                  <option value="HP-COMPUTING">HP-COMPUTING</option>
+                  <option value="HP-Hardware">HP-Hardware</option>
+                  <option value="HP-PRINTING">HP-PRINTING</option>
+                  <option value="HP-SUPPLIES">HP-SUPPLIES</option>
+                  <option value="HPE">HPE</option>
+                  <option value="HUAWEI">HUAWEI</option>
+                  <option value="I-TEC">I-TEC</option>
+                  <option value="IBM-CLOUD">IBM-CLOUD</option>
+                  <option value="IBM-HARDWARE">IBM-HARDWARE</option>
+                  <option value="IBM-SOFTWARE">IBM-SOFTWARE</option>
+                  <option value="IC-INTRACOM">IC-INTRACOM</option>
+                  <option value="IIYAMA">IIYAMA</option>
+                  <option value="INCASE">INCASE</option>
+                  <option value="INCIPIO">INCIPIO</option>
+                  <option value="INNO3D">INNO3D</option>
+                  <option value="INNOFIL3D">INNOFIL3D</option>
+                  <option value="INNOVISION">INNOVISION</option>
+                  <option value="INSYS">INSYS</option>
+                  <option value="INTEGRAL-MEMORY-PLC">INTEGRAL-MEMORY-PLC</option>
+                  <option value="INTEL">INTEL</option>
+                  <option value="INTER-TECH">INTER-TECH</option>
+                  <option value="INTRA2NET">INTRA2NET</option>
+                  <option value="IVANTI">IVANTI</option>
+                  <option value="JABRA">JABRA</option>
+                  <option value="JJ-COMPUTER">JJ-COMPUTER</option>
+                  <option value="KASPERKY-LAB">KASPERKY-LAB</option>
+                  <option value="KEMP-TECHNOLOGIES">KEMP-TECHNOLOGIES</option>
+                  <option value="KFA2">KFA2</option>
+                  <option value="KINGSTON">KINGSTON</option>
+                  <option value="Kodak">Kodak</option>
+                  <option value="KONFTEL-AB">KONFTEL-AB</option>
+                  <option value="KONICA-MINOLTA">KONICA-MINOLTA</option>
+                  <option value="KRAMER">KRAMER</option>
+                  <option value="KYOCERA">KYOCERA</option>
+                  <option value="LACIE">LACIE</option>
+                  <option value="LANBERG">LANBERG</option>
+                  <option value="LANCOM">LANCOM</option>
+                  <option value="LastPass">LastPass</option>
+                  <option value="LEITZ-ACCO-BRANDS">LEITZ-ACCO-BRANDS</option>
+                  <option value="LENOVO">LENOVO</option>
+                  <option value="LENOVO-IDG">LENOVO-IDG</option>
+                  <option value="LENOVO-ISG">LENOVO-ISG</option>
+                  <option value="LETSIGNIT">LETSIGNIT</option>
+                  <option value="LEXMARK">LEXMARK</option>
+                  <option value="LEXWARE">LEXWARE</option>
+                  <option value="LG-DISPLAYS">LG-DISPLAYS</option>
+                  <option value="LG-SMART-SIGNAGE">LG-SMART-SIGNAGE</option>
+                  <option value="LINDY">LINDY</option>
+                  <option value="LINKSYS">LINKSYS</option>
+                  <option value="LISTAN">LISTAN</option>
+                  <option value="LOGILINK">LOGILINK</option>
+                  <option value="LOGITECH">LOGITECH</option>
+                  <option value="MANHATTAN">MANHATTAN</option>
+                  <option value="MATERIALISE">MATERIALISE</option>
+                  <option value="MCAFEE-IRELAND">MCAFEE-IRELAND</option>
+                  <option value="MEDIA-TECH">MEDIA-TECH</option>
+                  <option value="Mediacom">Mediacom</option>
+                  <option value="MEDION">MEDION</option>
+                  <option value="MGE-USV-SYSTEME">MGE-USV-SYSTEME</option>
+                  <option value="MICROFOCUS">MICROFOCUS</option>
+                  <option value="MICROSOFT">MICROSOFT</option>
+                  <option value="MICROSOFT-CSP">MICROSOFT-CSP</option>
+                  <option value="MICROSOFT-OEM">MICROSOFT-OEM</option>
+                  <option value="MICROSOFT-SURFACE">MICROSOFT-SURFACE</option>
+                  <option value="MICROSOFT-SURFACEHUB">MICROSOFT-SURFACEHUB</option>
+                  <option value="MIKROTIK">MIKROTIK</option>
+                  <option value="MILESTONES-SYSTEMS-A/S">MILESTONES-SYSTEMS-A/S</option>
+                  <option value="MITEL">MITEL</option>
+                  <option value="MMD-MONITORS-DISPLAYS">MMD-MONITORS-DISPLAYS</option>
+                  <option value="MOTORLA">MOTORLA</option>
+                  <option value="MSI">MSI</option>
+                  <option value="MULTIVENDOR">MULTIVENDOR</option>
+                  <option value="MW">MW</option>
+                  <option value="N-ABLE">N-ABLE</option>
+                  <option value="NATEC">NATEC</option>
+                  <option value="NCP">NCP</option>
+                  <option value="NEC-DISPLAY-SOLUTIONS">NEC-DISPLAY-SOLUTIONS</option>
+                  <option value="NEOLT-FACTORY">NEOLT-FACTORY</option>
+                  <option value="NEOMOUNTS">NEOMOUNTS</option>
+                  <option value="NET-AT-WORK">NET-AT-WORK</option>
+                  <option value="NETAPP">NETAPP</option>
+                  <option value="NETGEAR">NETGEAR</option>
+                  <option value="NETRACK">NETRACK</option>
+                  <option value="NEWSTAR">NEWSTAR</option>
+                  <option value="NEXT-CONCEPT">NEXT-CONCEPT</option>
+                  <option value="NORTONLIFELOCK">NORTONLIFELOCK</option>
+                  <option value="NUTANIX">NUTANIX</option>
+                  <option value="NVIDIA">NVIDIA</option>
+                  <option value="OCTOGATE">OCTOGATE</option>
+                  <option value="OKI">OKI</option>
+                  <option value="OPTOMA">OPTOMA</option>
+                  <option value="ORVALDI">ORVALDI</option>
+                  <option value="OTTER-PRODUCTS">OTTER-PRODUCTS</option>
+                  <option value="PALIT">PALIT</option>
+                  <option value="PANASONIC">PANASONIC</option>
+                  <option value="PANDUIT">PANDUIT</option>
+                  <option value="PARAT">PARAT</option>
+                  <option value="PARTNER-CARE-EUROPE">PARTNER-CARE-EUROPE</option>
+                  <option value="PATRIOT-MEMORY">PATRIOT-MEMORY</option>
+                  <option value="PATRONICS">PATRONICS</option>
+                  <option value="PEACOCK">PEACOCK</option>
+                  <option value="PEERLESS-AV">PEERLESS-AV</option>
+                  <option value="PELCO">PELCO</option>
+                  <option value="PERSONDATASUPPORT">PERSONDATASUPPORT</option>
+                  <option value="PHILIPS">PHILIPS</option>
+                  <option value="PIXMINDS">PIXMINDS</option>
+                  <option value="PLENOM">PLENOM</option>
+                  <option value="PNY">PNY</option>
+                  <option value="Poly">Poly</option>
+                  <option value="POLYCOM">POLYCOM</option>
+                  <option value="PORT-DESIGNS">PORT-DESIGNS</option>
+                  <option value="POWERCOLOR-TUL">POWERCOLOR-TUL</option>
+                  <option value="PRICE-INTERNATIONAL">PRICE-INTERNATIONAL</option>
+                  <option value="PRINTRONIX">PRINTRONIX</option>
+                  <option value="PROMETHEAN">PROMETHEAN</option>
+                  <option value="QNAP-SYSTEMS">QNAP-SYSTEMS</option>
+                  <option value="QOLTEC">QOLTEC</option>
+                  <option value="QS-SOLUTIONS">QS-SOLUTIONS</option>
+                  <option value="Qualcomm">Qualcomm</option>
+                  <option value="QUANTUM">QUANTUM</option>
+                  <option value="RAIDSONIC">RAIDSONIC</option>
+                  <option value="RAZER">RAZER</option>
+                  <option value="REALME">REALME</option>
+                  <option value="REALWEAR">REALWEAR</option>
+                  <option value="REFURB">REFURB</option>
+                  <option value="REINER-KARTENGERÄTE">REINER-KARTENGERÄTE</option>
+                  <option value="RICOH">RICOH</option>
+                  <option value="Rinovo">Rinovo</option>
+                  <option value="RITTAL">RITTAL</option>
+                  <option value="ROOMZ">ROOMZ</option>
+                  <option value="RSA-SECURITY">RSA-SECURITY</option>
+                  <option value="SAMSUNG">SAMSUNG</option>
+                  <option value="SAMSUNG GSM">SAMSUNG GSM</option>
+                  <option value="SAMSUNG-MOBILE">SAMSUNG-MOBILE</option>
+                  <option value="SAMSUNG-STORAGE">SAMSUNG-STORAGE</option>
+                  <option value="SANDBERG">SANDBERG</option>
+                  <option value="SANDISK">SANDISK</option>
+                  <option value="SANUS">SANUS</option>
+                  <option value="SAPPHIRE">SAPPHIRE</option>
+                  <option value="SEAGATE">SEAGATE</option>
+                  <option value="SEAMCOM">SEAMCOM</option>
+                  <option value="SECOMP">SECOMP</option>
+                  <option value="SEH">SEH</option>
+                  <option value="SENNHEISER">SENNHEISER</option>
+                  <option value="SHARP">SHARP</option>
+                  <option value="SILEX-TECHNOLOGY-EUROPE">SILEX-TECHNOLOGY-EUROPE</option>
+                  <option value="SILICON-POWER-COMPUTER-COMMUNICATION">SILICON-POWER-COMPUTER-COMMUNICATION</option>
+                  <option value="SK-HYNIX-NAND-PRODUCT-SOLUTIONS">SK-HYNIX-NAND-PRODUCT-SOLUTIONS</option>
+                  <option value="SMART-TECHNOLOGIES-ULC">SMART-TECHNOLOGIES-ULC</option>
+                  <option value="SMS-EVOKO-GROUP">SMS-EVOKO-GROUP</option>
+                  <option value="SNOM-TECHNOLOGY">SNOM-TECHNOLOGY</option>
+                  <option value="SOLARWINDS">SOLARWINDS</option>
+                  <option value="SONOS">SONOS</option>
+                  <option value="SONY">SONY</option>
+                  <option value="SOPHOS">SOPHOS</option>
+                  <option value="STARTECH.COM">STARTECH.COM</option>
+                  <option value="STATIC-CONTROL">STATIC-CONTROL</option>
+                  <option value="Sum Up">Sum Up</option>
+                  <option value="SUPER-MICRO-COMPUTER">SUPER-MICRO-COMPUTER</option>
+                  <option value="SUUNTO">SUUNTO</option>
+                  <option value="SYNOLOGY">SYNOLOGY</option>
+                  <option value="TALLY-GENICOM">TALLY-GENICOM</option>
+                  <option value="TANDBERG-DATA">TANDBERG-DATA</option>
+                  <option value="TARGUS">TARGUS</option>
+                  <option value="TEAM-GROUP">TEAM-GROUP</option>
+                  <option value="TEAMVIEWER">TEAMVIEWER</option>
+                  <option value="TECHLY">TECHLY</option>
+                  <option value="TECHLY-PRO">TECHLY-PRO</option>
+                  <option value="TELEKOM-DEUTSCHLAND">TELEKOM-DEUTSCHLAND</option>
+                  <option value="TENDA-TECHNOLOGY">TENDA-TECHNOLOGY</option>
+                  <option value="Teqcycle">Teqcycle</option>
+                  <option value="Termozeta">Termozeta</option>
+                  <option value="TOSHIBA-EUROPE">TOSHIBA-EUROPE</option>
+                  <option value="TP-LINK">TP-LINK</option>
+                  <option value="TP-VISION">TP-VISION</option>
+                  <option value="TRACER">TRACER</option>
+                  <option value="TRANSCEND">TRANSCEND</option>
+                  <option value="TRUST">TRUST</option>
+                  <option value="TWELVE-SOUTH">TWELVE-SOUTH</option>
+                  <option value="UBIQUITI-NETWORKS">UBIQUITI-NETWORKS</option>
+                  <option value="UGREEN">UGREEN</option>
+                  <option value="UNIFY">UNIFY</option>
+                  <option value="URBAN-FACTORY">URBAN-FACTORY</option>
+                  <option value="VADE-SECURE">VADE-SECURE</option>
+                  <option value="VAXTOR">VAXTOR</option>
+                  <option value="VEEAM">VEEAM</option>
+                  <option value="VERBATIM">VERBATIM</option>
+                  <option value="VERTIV">VERTIV</option>
+                  <option value="VIDIS-S.A.">VIDIS-S.A.</option>
+                  <option value="VIEWSONIC">VIEWSONIC</option>
+                  <option value="VIVO-MOBILE-COMMUNICATION">VIVO-MOBILE-COMMUNICATION</option>
+                  <option value="VMWARE">VMWARE</option>
+                  <option value="WACOM">WACOM</option>
+                  <option value="WATCHGUARD">WATCHGUARD</option>
+                  <option value="WESTERN-DIGITAL">WESTERN-DIGITAL</option>
+                  <option value="WHITENERGY">WHITENERGY</option>
+                  <option value="WIKO">WIKO</option>
+                  <option value="WITHINGS">WITHINGS</option>
+                  <option value="WITHSECURE">WITHSECURE</option>
+                  <option value="XEROX">XEROX</option>
+                  <option value="XFX">XFX</option>
+                  <option value="XIAOMI">XIAOMI</option>
+                  <option value="XIAOMI-ECO">XIAOMI-ECO</option>
+                  <option value="XTON">XTON</option>
+                  <option value="Yashi">Yashi</option>
+                  <option value="YEALINK">YEALINK</option>
+                  <option value="ZALMAN">ZALMAN</option>
+                  <option value="ZEBRA">ZEBRA</option>
+                  <option value="ZEPP">ZEPP</option>
+                  <option value="ZIMBRA">ZIMBRA</option>
+                  <option value="ZOTAC">ZOTAC</option>
+                  <option value="ZYXEL">ZYXEL</option>
+                </datalist>
+                <div class="error" id="error-Vendor"></div>
+              </div>
+
+              <div class="field">
+                <label for="Language">Language <span class="hint">*</span></label>
+                <select id="Language" required>
+                  <option value="">Please select</option>
+                  <option value="DE">DE</option>
+<option value="EN">EN</option>
+<option value="FR">FR</option>
+<option value="AT">AT</option>
+<option value="BE">BE</option>
+<option value="NL">NL</option>
+<option value="UK">UK</option>
+<option value="ES">ES</option>
+<option value="PT">PT</option>
+<option value="IT">IT</option>
+<option value="DK">DK</option>
+<option value="NO">NO</option>
+<option value="SE">SE</option>
+<option value="EE">EE</option>
+<option value="LV">LV</option>
+<option value="LT">LT</option>
+<option value="PL">PL</option>
+<option value="FI">FI</option>
+<option value="SI">SI</option>
+<option value="HR">HR</option>
+<option value="SK">SK</option>
+<option value="CZ">CZ</option>
+<option value="HU">HU</option>
+<option value="RO">RO</option>
+<option value="BG">BG</option>
+<option value="RS">RS</option>
+<option value="ME">ME</option>
+<option value="CH">CH</option>
+<option value="UZ">UZ</option>
+<option value="KZ">KZ</option>
+<option value="AZ">AZ</option>
+                </select>
+                <div class="error" id="error-Language"></div>
+              </div>
+
+              <div class="field">
+                <label for="campaignDate">
+                  Campaign Date
+                  <span class="hint">* Select date</span>
+                </label>
+                <input type="date" id="campaignDate" required />
+                <div class="error" id="error-campaignDate"></div>
+              </div>
+
+              <div class="field">
+                <label for="calendarWeek">
+                  Calendar Week
+                  <span class="hint">ISO Week · Auto</span>
+                </label>
+                <input type="text" id="calendarWeek" placeholder="YYCWXX" readonly />
+                <div class="error" id="error-calendarWeek"></div>
+              </div>
+
+              <div class="field">
+                <label for="CampaignName">Campaign Name <span class="hint">*</span></label>
+                <input type="text" id="CampaignName" placeholder="e.g. spring sale" required />
+                <div class="error" id="error-CampaignName"></div>
+              </div>
+
+              <div class="field">
+                <label for="CampaignID">Project ID / Project Number <span class="hint">*</span></label>
+                <input type="text" id="CampaignID" placeholder="e.g. IS200401" required />
+                <div class="error" id="error-CampaignID"></div>
+              </div>
+
+              <div class="field full">
+                <div class="actions">
+                  <button class="primary" type="submit">Generate Program Name</button>
+                  <button class="secondary" type="button" id="resetButton">Reset</button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <div class="notes">
+            <strong>Format:</strong>
+            [Sales Org]-[Program Code]-[Calendar Week]-[MMDD]-[vendor]-[language][campaign]-[campaign ID]
+            <br />
+            Vendor names are converted to lowercase and spaces are removed from the campaign name.
+          </div>
+        </section>
+
+        <aside class="card result-card">
+          <h2 class="section-title">Generated code</h2>
+          <p class="section-help">Only the code for the selected country is shown.</p>
+
+          <div id="emptyResult" class="result-empty">
+            Select a country and complete the form.<br />
+            Your single program name will appear here.
+          </div>
+
+          <div id="result" class="result" aria-live="polite">
+            <span class="result-badge">Generated</span>
+            <div id="resultCountry" class="result-country"></div>
+            <div id="resultMeta" class="result-meta"></div>
+            <div id="resultCode" class="code-box"></div>
+            <button class="copy" type="button" id="copyButton">Copy Program Name</button>
+          </div>
+
+          <div class="lookup-container">
+            <label for="countryInput">Country / Sales Org</label>
+
+            <div class="input-wrapper">
+              <input type="text" id="countryInput" placeholder="Search country code (e.g. DE)" autocomplete="off" />
+              <span class="dropdown-icon">⌄</span>
+            </div>
+
+            <div id="suggestions" class="suggestions"></div>
+
+            <div id="emailResult" class="email-result">
+              <span class="result-label">EMAIL PROOFS</span>
+              <div id="emailValue">Select a country to view email</div>
+              <button id="copyEmail" type="button" style="display: none">Copy Email</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <footer class="footer">Marketo Program Name Generator v2.0 · Based on the original ALSO naming logic</footer>
+    </main>
+
+    <script>
+      const SALES_ORGS = [
+        { org: "1010", code: "DE", name: "Germany" },
+        { org: "1550", code: "EN", name: "International" },
+        { org: "2000", code: "FR", name: "France" },
+        { org: "2200", code: "AT", name: "Austria" },
+        { org: "2320", code: "BE", name: "Belgium" },
+        { org: "2420", code: "NL", name: "Netherlands" },
+        { org: "2510", code: "UK", name: "United Kingdom" },
+        { org: "2610", code: "ES", name: "Spain" },
+        { org: "2640", code: "PT", name: "Portugal" },
+        { org: "2710", code: "IT", name: "Italy" },
+        { org: "2800", code: "DK", name: "Denmark" },
+        { org: "2900", code: "NO", name: "Norway" },
+        { org: "3100", code: "SE", name: "Sweden" },
+        { org: "5110", code: "EE", name: "Estonia" },
+        { org: "5210", code: "LV", name: "Latvia" },
+        { org: "5310", code: "LT", name: "Lithuania" },
+        { org: "5410", code: "PL", name: "Poland" },
+        { org: "5710", code: "FI", name: "Finland" },
+        { org: "5820", code: "SI", name: "Slovenia" },
+        { org: "5830", code: "HR", name: "Croatia" },
+        { org: "5840", code: "SK", name: "Slovakia" },
+        { org: "5845", code: "CZ", name: "Czech Republic" },
+        { org: "5850", code: "HU", name: "Hungary" },
+        { org: "5860", code: "RO", name: "Romania" },
+        { org: "5870", code: "BG", name: "Bulgaria" },
+        { org: "5881", code: "RS", name: "Serbia" },
+        { org: "5895", code: "ME", name: "Montenegro" },
+        { org: "6000", code: "EN", name: "International" },
+        { org: "6110", code: "CH", name: "Switzerland" },
+        { org: "7210", code: "UZ", name: "Uzbekistan" },
+        { org: "7220", code: "KZ", name: "Kazakhastan" },
+        { org: "7230", code: "AZ", name: "Azerbaijan" },
+      ];
+
+      const $ = (id) => document.getElementById(id);
+const countrySelect = document.getElementById("Country");
+const languageSelect = document.getElementById("Language");
+
+function updateLanguages() {
+  const selectedCountry = countrySelect.value;
+
+  languageSelect.innerHTML =
+    '<option value="">Please select</option>';
+
+  if (!selectedCountry) return;
+
+  const languageMap = {
+    DE: ["DE"],
+    EN: ["EN"],
+    FR: ["FR"],
+    AT: ["DE"],
+    BE: ["NL", "FR", "EN"],
+    NL: ["NL"],
+    UK: ["EN"],
+    ES: ["ES"],
+    PT: ["PT"],
+    IT: ["IT"],
+    DK: ["DA"],
+    NO: ["NO"],
+    SE: ["SV"],
+    EE: ["ET"],
+    LV: ["LV"],
+    LT: ["LT"],
+    PL: ["PL"],
+    FI: ["FI"],
+    SI: ["SL"],
+    HR: ["HR"],
+    SK: ["SK"],
+    CZ: ["CZ"],
+    HU: ["HU"],
+    RO: ["RO"],
+    BG: ["BG"],
+    RS: ["SR"],
+    ME: ["ME"],
+    CH: ["DE", "FR", "IT"],
+    UZ: ["UZ"],
+    KZ: ["KK", "RU"],
+    AZ: ["AZ"]
+  };
+
+  const availableLanguages = languageMap[selectedCountry] || [];
+
+  availableLanguages.forEach(language => {
+    const option = document.createElement("option");
+    option.value = language;
+    option.textContent = language;
+    languageSelect.appendChild(option);
+  });
+
+  if (availableLanguages.length === 1) {
+    languageSelect.value = availableLanguages[0];
+  }
+}
+
+countrySelect.addEventListener("change", updateLanguages);
+
+// Listen for Country changes
+countrySelect.addEventListener("change", updateLanguages);
+
+      // Get today's date in local timezone
+      function getTodayDate() {
+        const date = new Date();
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+      }
+
+      // Calculate ISO Calendar Week from selected date
+      function getCalendarWeek(dateString) {
+        if (!dateString) return "";
+
+        const [year, month, day] = dateString.split("-").map(Number);
+
+        const date = new Date(Date.UTC(year, month - 1, day));
+
+        // ISO week: Monday = 1, Sunday = 7
+        const dayOfWeek = date.getUTCDay() || 7;
+
+        // Move to Thursday of the current ISO week
+        date.setUTCDate(date.getUTCDate() + 4 - dayOfWeek);
+
+        const isoYear = date.getUTCFullYear();
+
+        const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+
+        const weekNumber = Math.ceil(((date - yearStart) / 86400000 + 1) / 7);
+
+        return `${String(isoYear).slice(-2)}CW${String(weekNumber).padStart(2, "0")}`;
+      }
+
+      // Get MMDD from selected date
+      function getMonthDay(dateString) {
+        if (!dateString) return "";
+
+        const [, month, day] = dateString.split("-");
+
+        return `${month}${day}`;
+      }
+
+      // Automatically update Calendar Week
+      function updateCalendar() {
+        const selectedDate = $("campaignDate").value;
+
+        $("calendarWeek").value = getCalendarWeek(selectedDate);
+
+        setError("error-campaignDate", "");
+        setError("error-calendarWeek", "");
+      }
+
+      // Initialize date fields
+      function initializeDate() {
+        $("campaignDate").value = getTodayDate();
+        updateCalendar();
+      }
+
+      // Error handling
+      function setError(id, message) {
+        $(id).textContent = message || "";
+      }
+
+      function clearErrors() {
+        ["ProgramCode", "Country", "Vendor", "Language", "calendarWeek", "campaignDate", "CampaignName", "CampaignID"].forEach((id) => setError(`error-${id}`, ""));
+      }
+
+      // Validate form
+      function validate() {
+        clearErrors();
+
+        let valid = true;
+
+        if (!$("ProgramCode").value) {
+          setError("error-ProgramCode", "Please select a Program Code.");
+          valid = false;
+        }
+
+        if (!$("Country").value) {
+          setError("error-Country", "Please select one country.");
+          valid = false;
+        }
+
+        const vendor = $("Vendor").value.trim();
+
+        const vendorValues = [...document.querySelectorAll("#vendor-list option")].map((option) => option.value.toUpperCase());
+
+        if (!vendor) {
+          setError("error-Vendor", "Please select a Vendor.");
+          valid = false;
+        } else if (!vendorValues.includes(vendor.toUpperCase())) {
+          setError("error-Vendor", "Invalid Vendor. Please select from the list.");
+          valid = false;
+        }
+
+        if (!$("Language").value) {
+          setError("error-Language", "Please select a Language.");
+          valid = false;
+        }
+
+        if (!$("campaignDate").value) {
+          setError("error-campaignDate", "Please select a campaign date.");
+          valid = false;
+        }
+
+        if (!/^\d{2}CW\d{2}$/.test($("calendarWeek").value)) {
+          setError("error-calendarWeek", "Invalid Calendar Week.");
+          valid = false;
+        }
+
+        if (!$("CampaignName").value.trim()) {
+          setError("error-CampaignName", "Campaign name is required.");
+          valid = false;
+        }
+
+        if (!$("CampaignID").value.trim()) {
+          setError("error-CampaignID", "Project ID / Project Number is required.");
+          valid = false;
+        }
+
+        return valid;
+      }
+
+      // Generate Marketo Program Name
+      function generateCode() {
+        const selectedCountry = $("Country").value;
+
+        const org = SALES_ORGS.find((item) => item.code === selectedCountry);
+
+        if (!org) return;
+
+        const vendor = $("Vendor").value.trim().toLowerCase();
+
+        const campaign = $("CampaignName").value.trim().replace(/\s+/g, "");
+
+        const campaignId = $("CampaignID").value.trim();
+
+        const programCode = $("ProgramCode").value;
+
+        const selectedDate = $("campaignDate").value;
+
+        // Automatically calculate MMDD and Calendar Week
+        const monthDay = getMonthDay(selectedDate);
+
+        const language = $("Language").value;
+
+        const calendarWeek = getCalendarWeek(selectedDate);
+
+        const code = `${org.org}-${programCode}-${calendarWeek}-${monthDay}-${vendor}-${language}${campaign}-${campaignId}`;
+
+        $("resultCountry").textContent = org.name;
+
+        $("resultMeta").textContent = `${org.code} · Sales Org ${org.org} · Language ${language}`;
+
+        $("resultCode").textContent = code;
+
+        $("emptyResult").style.display = "none";
+
+        $("result").classList.add("visible");
+      }
+
+      // Date selection event
+      $("campaignDate").addEventListener("change", () => {
+        updateCalendar();
+
+        // Hide old result when date changes
+        $("result").classList.remove("visible");
+        $("emptyResult").style.display = "flex";
+      });
+
+      // Form submission
+      $("generatorForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        if (validate()) {
+          generateCode();
+        }
+      });
+
+      // Copy generated code
+      $("copyButton").addEventListener("click", async () => {
+        const code = $("resultCode").textContent;
+
+        if (!code) return;
+
+        const button = $("copyButton");
+
+        try {
+          await navigator.clipboard.writeText(code);
+
+          button.textContent = "✓ Copied Successfully!";
+          button.style.background = "#198754";
+
+          setTimeout(() => {
+            button.textContent = "Copy Program Name";
+            button.style.background = "";
+          }, 1800);
+        } catch (error) {
+          // Fallback for browsers without Clipboard API access
+          const textarea = document.createElement("textarea");
+          textarea.value = code;
+          document.body.appendChild(textarea);
+          textarea.select();
+
+          const copied = document.execCommand("copy");
+          textarea.remove();
+
+          if (copied) {
+            button.textContent = "✓ Copied Successfully!";
+            button.style.background = "#198754";
+
+            setTimeout(() => {
+              button.textContent = "Copy Program Name";
+              button.style.background = "";
+            }, 1800);
+          } else {
+            alert("Unable to copy. Please copy the code manually.");
+          }
+        }
+      });
+
+      // Reset form
+      $("resetButton").addEventListener("click", () => {
+        $("generatorForm").reset();
+
+        initializeDate();
+
+        clearErrors();
+
+        $("result").classList.remove("visible");
+
+        $("emptyResult").style.display = "flex";
+
+        $("copyButton").textContent = "Copy Program Name";
+        $("copyButton").style.background = "";
+      });
+
+      const dataMap = {
+        DE: {
+          1010: {
+            email: "germany-proofs@also.com",
+          },
+          2200: {
+            email: "austria-proofs@also.com",
+          },
+          6110: {
+            email: "switzerland-proofs@also.com",
+          },
+        },
+        FR: {
+          2000: {
+            email: "france-proofs@also.com",
+          },
+          2320: {
+            email: "belgiumFR-proofs@also.com",
+          },
+          6110: {
+            email: "switzerlandFR-proofs@also.com",
+          },
+        },
+        NL: {
+          2320: {
+            email: "belgium-proofs@also.com",
+          },
+          2420: {
+            email: "netherlands-proofs@also.com",
+          },
+        },
+        EN: {
+          1550: {
+            email: "europe-proofs@also.com",
+          },
+          2510: {
+            email: "uk-proofs@also.com",
+          },
+        },
+        ES: {
+          2610: {
+            email: "spain-proofs@also.com",
+          },
+        },
+        IT: {
+          2710: {
+            email: "italy-proofs@also.com",
+          },
+        },
+        DK: {
+          2800: {
+            email: "denmark-proofs@also.com",
+          },
+        },
+        NO: {
+          2900: {
+            email: "norway-proofs@also.com",
+          },
+        },
+        SE: {
+          3100: {
+            email: "sweden-proofs@also.com",
+          },
+        },
+        EE: {
+          5110: {
+            email: "estonia-proofs@also.com",
+          },
+        },
+        LV: {
+          5210: {
+            email: "latvia-proofs@also.com",
+          },
+        },
+        LT: {
+          5310: {
+            email: "lithuania-proofs@also.com",
+          },
+        },
+        PL: {
+          5410: {
+            email: "poland-proofs@also.com",
+          },
+        },
+        FI: {
+          5710: {
+            email: "finland-proofs@also.com",
+          },
+        },
+        SI: {
+          5820: {
+            email: "slovenia-proofs@also.com",
+          },
+        },
+        HR: {
+          5830: {
+            email: "croatia-proofs@also.com",
+          },
+        },
+        SK: {
+          5840: {
+            email: "slovakia-proofs@also.com",
+          },
+        },
+        CZ: {
+          5845: {
+            email: "czechia-proofs@also.com",
+          },
+        },
+        HU: {
+          5850: {
+            email: "hungary-proofs@also.com",
+          },
+        },
+        RO: {
+          5860: {
+            email: "romania-proofs@also.com",
+          },
+        },
+        BG: {
+          5870: {
+            email: "bulgaria-proofs@also.com",
+          },
+        },
+        SER: {
+          5881: {
+            email: "info@also.com",
+          },
+        },
+        ME: {
+          5895: {
+            email: "info@also.com",
+          },
+        },
+        PT: {
+          2640: {
+            email: "portugal-proofs@also.com",
+          },
+        },
+      };
+      const countryInput = document.getElementById("countryInput");
+      const suggestions = document.getElementById("suggestions");
+      const emailValue = document.getElementById("emailValue");
+      const copyEmail = document.getElementById("copyEmail");
+
+      let selectedKey = "";
+
+      // Build all available country options
+      const countryOptions = [];
+
+      Object.entries(dataMap).forEach(([country, orgs]) => {
+        Object.keys(orgs).forEach((org) => {
+          countryOptions.push({
+            key: `${country}-${org}`,
+            country,
+            org,
+            email: orgs[org].email,
+          });
+        });
+      });
+
+      // Sort by Sales Org number ascending
+      countryOptions.sort((a, b) => Number(a.org) - Number(b.org));
+
+      // Display suggestions
+      function showSuggestions(keyword = "", excludeSelected = false) {
+        suggestions.innerHTML = "";
+
+        const search = keyword.trim().toUpperCase();
+
+        const filtered = countryOptions.filter((item) => {
+          const matches = item.key.includes(search);
+
+          const notSelected = !excludeSelected || item.key !== selectedKey;
+
+          return matches && notSelected;
+        });
+
+        if (!filtered.length) {
+          suggestions.style.display = "none";
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const option = document.createElement("div");
+
+          option.className = "suggestion-item";
+          option.textContent = item.key;
+
+          option.addEventListener("mousedown", (event) => {
+            event.preventDefault();
+            selectCountry(item);
+          });
+
+          suggestions.appendChild(option);
+        });
+
+        suggestions.style.display = "block";
+      }
+
+      // Select country
+      function selectCountry(item) {
+        selectedKey = item.key;
+
+        countryInput.value = item.key;
+
+        emailValue.textContent = item.email;
+
+        copyEmail.style.display = "inline-block";
+
+        suggestions.style.display = "none";
+      }
+
+      // Click input: always show remaining options
+      countryInput.addEventListener("click", () => {
+        showSuggestions("", true);
+      });
+
+      // Typing: filter suggestions
+      countryInput.addEventListener("input", () => {
+        selectedKey = "";
+
+        emailValue.textContent = "Select a country to view email";
+        copyEmail.style.display = "none";
+
+        showSuggestions(countryInput.value);
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".lookup-container")) {
+          suggestions.style.display = "none";
+        }
+      });
+
+      // Copy email
+      copyEmail.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(emailValue.textContent);
+
+        copyEmail.textContent = "✓ Copied!";
+
+        setTimeout(() => {
+          copyEmail.textContent = "Copy Email";
+        }, 1500);
+      });
+      // Initialize application
+      initializeDate();
+    </script>
+  </body>
+</html>
