@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Marketo Program Name Generator v2.0</title>
+    <title>Naming Convention Generator v2.0</title>
     <style>
       :root {
         --bg: #0b1220;
@@ -701,12 +701,12 @@
   <body>
     <main class="page">
       <header class="hero">
-        <span class="eyebrow">ALSO · Marketing Tools</span>
-        <h1>Marketo Program Name Generator</h1>
+        <span class="eyebrow">ALSO · MARKETING TOOLS</span>
+        <h1>Naming Convention Generator</h1>
         <p class="subtitle">
-          Generate one Marketo program name for the selected country. Calendar
-          Week and MMDD are filled automatically from today's date, but remain
-          editable.
+          Generate naming conventions for Marketo and FirstSpirit. Each
+          generator follows its own naming format and keeps its settings
+          independent.
         </p>
       </header>
 
@@ -723,10 +723,10 @@
               class="generator-tab active"
               data-mode="marketo"
             >
-              Marketo
+              Marketo Program
             </button>
             <button type="button" class="generator-tab" data-mode="firstspirit">
-              FirstSpirit
+              FirstSpirit Content
             </button>
           </div>
 
@@ -1412,25 +1412,32 @@
               </div>
             </div>
           </div>
-          <div class="notes">
-            <strong>Format:</strong>
+          <div class="notes" id="marketoNotes">
+            <strong>Marketo Naming Convention:</strong><br />
             [Sales Org]-[Program Code]-[Calendar
             Week]-[MMDD]-[vendor]-[language][campaign]-[campaign ID]
             <br />
             Vendor names are converted to lowercase and spaces are removed from
             the campaign name.
           </div>
+
+          <div class="notes" id="firstSpiritNotes" style="display: none">
+            <strong>FirstSpirit Naming Convention:</strong><br />
+            [vendor]_[Calendar Week]_[campaign]_[Project ID]_[Sub Page]
+            <br />
+            Vendor names are converted to lowercase, spaces are removed from the
+            campaign name, and Sub Page is optional.
+          </div>
         </section>
 
         <aside class="card result-card">
-          <h2 class="section-title">Generated code</h2>
+          <h2 class="section-title">Generated Result</h2>
           <p class="section-help">
-            Only the code for the selected country is shown.
+            Your generated naming convention will be displayed below.
           </p>
-
           <div id="emptyResult" class="result-empty">
-            Select a country and complete the form.<br />
-            Your single program name will appear here.
+            Complete the required fields and generate your result.<br />
+            Your generated result will appear here.
           </div>
 
           <div id="result" class="result" aria-live="polite">
@@ -1480,8 +1487,7 @@
         </aside>
       </div>
       <footer class="footer">
-        Marketo Program Name Generator v2.0 · Based on the original ALSO naming
-        logic
+        Naming Convention Generator v2.0 · Based on ALSO naming conventions
       </footer>
     </main>
 
@@ -2131,7 +2137,13 @@
         });
 
         const isMarketo = mode === "marketo";
+        document.getElementById("marketoNotes").style.display = isMarketo
+          ? ""
+          : "none";
 
+        document.getElementById("firstSpiritNotes").style.display = isMarketo
+          ? "none"
+          : "";
         // Toggle forms without moving or sharing their inputs.
         marketoForm.style.display = isMarketo ? "" : "none";
         firstSpiritPanel.hidden = isMarketo;
