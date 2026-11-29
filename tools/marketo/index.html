@@ -5,648 +5,697 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Marketo Program Name Generator v2.0</title>
     <style>
-      
-:root {
-  --bg: #0b1220;
-  --card: #111e32;
-  --text: #e2eaf8;
-  --muted: #91a4c0;
-  --border: #243653;
-
-  --accent: #3b82f6;
-  --accent-dark: #60a5fa;
-  --accent-soft: #172d4b;
-
-  --success: #34d399;
-  --danger: #f87171;
-
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
-  --shadow-hover: 0 12px 36px rgba(0, 0, 0, 0.25);
-
-  --radius: 14px;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
-  color: var(--text);
-
-  background:
-    radial-gradient(
-      circle at 10% 0%,
-      rgba(37, 99, 235, 0.14),
-      transparent 30%
-    ),
-    var(--bg);
-
-  -webkit-font-smoothing: antialiased;
-}
-
-/* PAGE */
-
-.page {
-  width: min(1240px, calc(100% - 48px));
-  margin: auto;
-  padding: 48px 0 36px;
-}
-
-/* HEADER */
-
-.hero {
-  margin-bottom: 34px;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-
-  border: 1px solid #345078;
-  border-radius: 6px;
-
-  background: var(--accent-soft);
-  color: #93c5fd;
-
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.1px;
-}
-
-h1 {
-  margin: 18px 0 10px;
-  font-size: clamp(28px, 4vw, 38px);
-  line-height: 1.2;
-  font-weight: 750;
-  letter-spacing: -1.1px;
-  color: #f1f6ff;
-}
-
-.subtitle {
-  max-width: 760px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-/* MAIN LAYOUT */
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(310px, 0.8fr);
-  gap: 24px;
-  align-items: start;
-}
-
-/* CARDS */
-
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  transition: box-shadow 0.25s ease;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-hover);
-}
-
-.form-card {
-  padding: 30px;
-}
-
-.section-title {
-  margin: 0 0 8px;
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -0.35px;
-  color: #edf4ff;
-}
-
-.section-help {
-  margin: 0 0 28px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-/* FORM GRID */
-
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px 22px;
-}
-
-.field {
-  min-width: 0;
-}
-
-.field.full {
-  grid-column: 1 / -1;
-}
-
-/* LABELS */
-
-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 9px;
-  color: #c5d7ef;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.hint {
-  color: #7185a3;
-  font-size: 10px;
-  font-weight: 500;
-}
-
-/* INPUTS */
-
-input,
-select {
-  width: 100%;
-  height: 46px;
-  padding: 0 14px;
-
-  border: 1px solid #345078;
-  border-radius: 8px;
-
-  background: #0d192b;
-  color: var(--text);
-
-  font-family: inherit;
-  font-size: 13px;
-
-  outline: none;
-  transition: all 0.2s ease;
-}
-
-input:hover,
-select:hover {
-  border-color: #5276a6;
-}
-
-input:focus,
-select:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
-}
-
-input::placeholder {
-  color: #7185a3;
-}
-
-input[readonly] {
-  background: #172d4b;
-  color: #93c5fd;
-  border-color: #345078;
-  font-weight: 750;
-  cursor: default;
-}
-
-/* COUNTRY FIELD */
-
-.country-field {
-  padding: 17px;
-  border: 1px solid #345078;
-  border-radius: 11px;
-
-  background: linear-gradient(
-    135deg,
-    #172d4b,
-    #13243c
-  );
-}
-
-.country-field label {
-  color: #93c5fd;
-}
-
-.country-field select {
-  border-color: #345078;
-  background-color: #0d192b;
-}
-
-/* VALIDATION */
-
-.error {
-  min-height: 15px;
-  margin-top: 6px;
-  color: var(--danger);
-  font-size: 10px;
-  font-weight: 500;
-}
-
-/* BUTTONS */
-
-.actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-button {
-  min-height: 46px;
-  padding: 0 20px;
-  border: none;
-  border-radius: 8px;
-
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 750;
-
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-button:hover {
-  transform: translateY(-2px);
-}
-
-button:active {
-  transform: translateY(0);
-}
-
-.primary {
-  flex: 1;
-
-  background: linear-gradient(
-    135deg,
-    #2563eb,
-    #1d4ed8
-  );
-
-  color: #fff;
-
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-}
-
-.primary:hover {
-  background: linear-gradient(
-    135deg,
-    #3b82f6,
-    #2563eb
-  );
-
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
-}
-
-.secondary {
-  min-width: 105px;
-  background: #203b60;
-  color: #c5d7ef;
-}
-
-.secondary:hover {
-  background: #294c78;
-}
-
-/* FORMAT NOTES */
-
-.notes {
-  margin-top: 25px;
-  padding: 17px 18px;
-
-  border: 1px solid #294568;
-  border-left: 3px solid var(--accent);
-  border-radius: 8px;
-
-  background: #14243b;
-  color: #91a4c0;
-
-  font-size: 11px;
-  line-height: 1.9;
-}
-
-.notes strong {
-  color: #d5e4f8;
-}
-
-/* RESULT CARD */
-
-.result-card {
-  position: sticky;
-  top: 22px;
-  padding: 25px;
-}
-
-.result-empty {
-  display: flex;
-  min-height: 280px;
-  align-items: center;
-  justify-content: center;
-
-  padding: 25px;
-
-  border: 1.5px dashed #345078;
-  border-radius: 10px;
-
-  background: #14243b;
-  color: #91a4c0;
-
-  font-size: 12px;
-  line-height: 1.9;
-  text-align: center;
-}
-
-.result {
-  display: none;
-}
-
-.result.visible {
-  display: block;
-  animation: resultFade 0.3s ease;
-}
-
-@keyframes resultFade {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* RESULT BADGE */
-
-.result-badge {
-  display: inline-flex;
-  align-items: center;
-
-  padding: 7px 11px;
-  border-radius: 6px;
-
-  background: #103b36;
-  color: #34d399;
-
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.7px;
-}
-
-/* RESULT DETAILS */
-
-.result-country {
-  margin: 17px 0 6px;
-  font-size: 21px;
-  font-weight: 750;
-  letter-spacing: -0.4px;
-  color: #edf4ff;
-}
-
-.result-meta {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.7;
-}
-
-/* GENERATED CODE */
-
-.code-box {
-  margin: 22px 0 14px;
-  padding: 19px;
-
-  border: 1px solid #294568;
-  border-radius: 10px;
-
-  background: #091323;
-  color: #93c5fd;
-
-  word-break: break-all;
-  overflow-wrap: anywhere;
-
-  font-family: "Consolas", "Courier New", monospace;
-  font-size: 12px;
-  line-height: 2;
-  letter-spacing: 0.2px;
-}
-
-/* COPY BUTTON */
-
-.copy {
-  width: 100%;
-  background: #2563eb;
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-}
-
-.copy:hover {
-  background: #3b82f6;
-}
-
-/* FOOTER */
-
-.footer {
-  margin-top: 32px;
-  padding-top: 20px;
-
-  border-top: 1px solid var(--border);
-
-  color: #7185a3;
-  font-size: 10px;
-  text-align: center;
-  letter-spacing: 0.2px;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 900px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-
-  .result-card {
-    position: static;
-  }
-
-  .result-empty {
-    min-height: 200px;
-  }
-}
-
-@media (max-width: 600px) {
-  .page {
-    width: calc(100% - 28px);
-    padding: 28px 0;
-  }
-
-  .hero {
-    margin-bottom: 24px;
-  }
-
-  h1 {
-    font-size: 27px;
-  }
-
-  .subtitle {
-    font-size: 13px;
-  }
-
-  .form-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  .field.full {
-    grid-column: auto;
-  }
-
-  .form-card,
-  .result-card {
-    padding: 19px;
-  }
-
-  .actions {
-    flex-direction: column;
-  }
-
-  .actions button {
-    width: 100%;
-  }
-
-  .result-country {
-    font-size: 19px;
-  }
-}
-
-/* =========================================================
+      :root {
+        --bg: #0b1220;
+        --card: #111e32;
+        --text: #e2eaf8;
+        --muted: #91a4c0;
+        --border: #243653;
+
+        --accent: #3b82f6;
+        --accent-dark: #60a5fa;
+        --accent-soft: #172d4b;
+
+        --success: #34d399;
+        --danger: #f87171;
+
+        --shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 12px 36px rgba(0, 0, 0, 0.25);
+
+        --radius: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        color: var(--text);
+
+        background:
+          radial-gradient(
+            circle at 10% 0%,
+            rgba(37, 99, 235, 0.14),
+            transparent 30%
+          ),
+          var(--bg);
+
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* PAGE */
+
+      .page {
+        width: min(1240px, calc(100% - 48px));
+        margin: auto;
+        padding: 48px 0 36px;
+      }
+
+      /* HEADER */
+
+      .hero {
+        margin-bottom: 34px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+
+        border: 1px solid #345078;
+        border-radius: 6px;
+
+        background: var(--accent-soft);
+        color: #93c5fd;
+
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.1px;
+      }
+
+      h1 {
+        margin: 18px 0 10px;
+        font-size: clamp(28px, 4vw, 38px);
+        line-height: 1.2;
+        font-weight: 750;
+        letter-spacing: -1.1px;
+        color: #f1f6ff;
+      }
+
+      .subtitle {
+        max-width: 760px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.8;
+      }
+
+      /* MAIN LAYOUT */
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(310px, 0.8fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      /* CARDS */
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        transition: box-shadow 0.25s ease;
+      }
+
+      .card:hover {
+        box-shadow: var(--shadow-hover);
+      }
+
+      .form-card {
+        padding: 30px;
+      }
+
+      .section-title {
+        margin: 0 0 8px;
+        font-size: 19px;
+        font-weight: 750;
+        letter-spacing: -0.35px;
+        color: #edf4ff;
+      }
+
+      .section-help {
+        margin: 0 0 28px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.7;
+      }
+
+      /* FORM GRID */
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px 22px;
+      }
+
+      .field {
+        min-width: 0;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      /* LABELS */
+
+      label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 9px;
+        color: #c5d7ef;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .hint {
+        color: #7185a3;
+        font-size: 10px;
+        font-weight: 500;
+      }
+
+      /* INPUTS */
+
+      input,
+      select {
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+
+        border: 1px solid #345078;
+        border-radius: 8px;
+
+        background: #0d192b;
+        color: var(--text);
+
+        font-family: inherit;
+        font-size: 13px;
+
+        outline: none;
+        transition: all 0.2s ease;
+      }
+
+      input:hover,
+      select:hover {
+        border-color: #5276a6;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+      }
+
+      input::placeholder {
+        color: #7185a3;
+      }
+
+      input[readonly] {
+        background: #172d4b;
+        color: #93c5fd;
+        border-color: #345078;
+        font-weight: 750;
+        cursor: default;
+      }
+
+      /* COUNTRY FIELD */
+
+      .country-field {
+        padding: 17px;
+        border: 1px solid #345078;
+        border-radius: 11px;
+
+        background: linear-gradient(135deg, #172d4b, #13243c);
+      }
+
+      .country-field label {
+        color: #93c5fd;
+      }
+
+      .country-field select {
+        border-color: #345078;
+        background-color: #0d192b;
+      }
+
+      /* VALIDATION */
+
+      .error {
+        min-height: 15px;
+        margin-top: 6px;
+        color: var(--danger);
+        font-size: 10px;
+        font-weight: 500;
+      }
+
+      /* BUTTONS */
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      button {
+        min-height: 46px;
+        padding: 0 20px;
+        border: none;
+        border-radius: 8px;
+
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 750;
+
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      .primary {
+        flex: 1;
+
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+
+        color: #fff;
+
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      }
+
+      .primary:hover {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
+      }
+
+      .secondary {
+        min-width: 105px;
+        background: #203b60;
+        color: #c5d7ef;
+      }
+
+      .secondary:hover {
+        background: #294c78;
+      }
+
+      /* FORMAT NOTES */
+
+      .notes {
+        margin-top: 25px;
+        padding: 17px 18px;
+
+        border: 1px solid #294568;
+        border-left: 3px solid var(--accent);
+        border-radius: 8px;
+
+        background: #14243b;
+        color: #91a4c0;
+
+        font-size: 11px;
+        line-height: 1.9;
+      }
+
+      .notes strong {
+        color: #d5e4f8;
+      }
+
+      /* RESULT CARD */
+
+      .result-card {
+        position: sticky;
+        top: 22px;
+        padding: 25px;
+      }
+
+      .result-empty {
+        display: flex;
+        min-height: 280px;
+        align-items: center;
+        justify-content: center;
+
+        padding: 25px;
+
+        border: 1.5px dashed #345078;
+        border-radius: 10px;
+
+        background: #14243b;
+        color: #91a4c0;
+
+        font-size: 12px;
+        line-height: 1.9;
+        text-align: center;
+      }
+
+      .result {
+        display: none;
+      }
+
+      .result.visible {
+        display: block;
+        animation: resultFade 0.3s ease;
+      }
+
+      @keyframes resultFade {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* RESULT BADGE */
+
+      .result-badge {
+        display: inline-flex;
+        align-items: center;
+
+        padding: 7px 11px;
+        border-radius: 6px;
+
+        background: #103b36;
+        color: #34d399;
+
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.7px;
+      }
+
+      /* RESULT DETAILS */
+
+      .result-country {
+        margin: 17px 0 6px;
+        font-size: 21px;
+        font-weight: 750;
+        letter-spacing: -0.4px;
+        color: #edf4ff;
+      }
+
+      .result-meta {
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.7;
+      }
+
+      /* GENERATED CODE */
+
+      .code-box {
+        margin: 22px 0 14px;
+        padding: 19px;
+
+        border: 1px solid #294568;
+        border-radius: 10px;
+
+        background: #091323;
+        color: #93c5fd;
+
+        word-break: break-all;
+        overflow-wrap: anywhere;
+
+        font-family: "Consolas", "Courier New", monospace;
+        font-size: 12px;
+        line-height: 2;
+        letter-spacing: 0.2px;
+      }
+
+      /* COPY BUTTON */
+
+      .copy {
+        width: 100%;
+        background: #2563eb;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+      }
+
+      .copy:hover {
+        background: #3b82f6;
+      }
+
+      /* FOOTER */
+
+      .footer {
+        margin-top: 32px;
+        padding-top: 20px;
+
+        border-top: 1px solid var(--border);
+
+        color: #7185a3;
+        font-size: 10px;
+        text-align: center;
+        letter-spacing: 0.2px;
+      }
+
+      /* RESPONSIVE */
+
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .result-card {
+          position: static;
+        }
+
+        .result-empty {
+          min-height: 200px;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .page {
+          width: calc(100% - 28px);
+          padding: 28px 0;
+        }
+
+        .hero {
+          margin-bottom: 24px;
+        }
+
+        h1 {
+          font-size: 27px;
+        }
+
+        .subtitle {
+          font-size: 13px;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+
+        .field.full {
+          grid-column: auto;
+        }
+
+        .form-card,
+        .result-card {
+          padding: 19px;
+        }
+
+        .actions {
+          flex-direction: column;
+        }
+
+        .actions button {
+          width: 100%;
+        }
+
+        .result-country {
+          font-size: 19px;
+        }
+      }
+
+      /* =========================================================
    COUNTRY LOOKUP
 ========================================================= */
 
-.lookup-container {
-  position: relative;
-  max-width: 450px;
-  margin-top: 20px;
-  font-family: Inter, Arial, sans-serif;
-}
+      .lookup-container {
+        position: relative;
+        max-width: 450px;
+        margin-top: 20px;
+        font-family: Inter, Arial, sans-serif;
+      }
 
-.lookup-container label {
-  display: block;
-  margin-bottom: 9px;
-  font-size: 13px;
-  font-weight: 650;
-  color: #c5d7ef;
-}
+      .lookup-container label {
+        display: block;
+        margin-bottom: 9px;
+        font-size: 13px;
+        font-weight: 650;
+        color: #c5d7ef;
+      }
 
-.input-wrapper {
-  position: relative;
-}
+      .input-wrapper {
+        position: relative;
+      }
 
-#countryInput {
-  width: 100%;
-  height: 46px;
-  padding: 0 40px 0 14px;
+      #countryInput {
+        width: 100%;
+        height: 46px;
+        padding: 0 40px 0 14px;
 
-  border: 1px solid #345078;
-  border-radius: 8px;
+        border: 1px solid #345078;
+        border-radius: 8px;
 
-  font-size: 14px;
-  outline: none;
+        font-size: 14px;
+        outline: none;
 
-  background: #0d192b;
-  color: var(--text);
+        background: #0d192b;
+        color: var(--text);
 
-  box-sizing: border-box;
-}
+        box-sizing: border-box;
+      }
 
-#countryInput:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
-}
+      #countryInput:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+      }
 
-.dropdown-icon {
-  position: absolute;
-  right: 14px;
-  top: 12px;
-  color: #91a4c0;
-  pointer-events: none;
-}
+      .dropdown-icon {
+        position: absolute;
+        right: 14px;
+        top: 12px;
+        color: #91a4c0;
+        pointer-events: none;
+      }
 
-.suggestions {
-  display: none;
-  position: absolute;
-  top: 75px;
-  left: 0;
-  width: 100%;
-  max-height: 320px;
-  overflow-y: auto;
+      .suggestions {
+        display: none;
+        position: absolute;
+        top: 75px;
+        left: 0;
+        width: 100%;
+        max-height: 320px;
+        overflow-y: auto;
 
-  background: #14243b;
-  border: 1px solid #345078;
-  border-radius: 8px;
+        background: #14243b;
+        border: 1px solid #345078;
+        border-radius: 8px;
 
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  z-index: 100;
-}
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        z-index: 100;
+      }
 
-.suggestion-item {
-  padding: 12px 14px;
-  font-size: 13px;
-  cursor: pointer;
+      .suggestion-item {
+        padding: 12px 14px;
+        font-size: 13px;
+        cursor: pointer;
 
-  color: #d5e4f8;
-  border-bottom: 1px solid #243653;
-}
+        color: #d5e4f8;
+        border-bottom: 1px solid #243653;
+      }
 
-.suggestion-item:hover {
-  background: #1b3557;
-  color: #93c5fd;
-}
+      .suggestion-item:hover {
+        background: #1b3557;
+        color: #93c5fd;
+      }
 
-.email-result {
-  margin-top: 20px;
-  padding: 18px;
+      .email-result {
+        margin-top: 20px;
+        padding: 18px;
 
-  background: #142d4a;
-  border: 1px solid #345078;
-  border-radius: 9px;
-}
+        background: #142d4a;
+        border: 1px solid #345078;
+        border-radius: 9px;
+      }
 
-.result-label {
-  font-size: 10px;
-  font-weight: 700;
-  color: #91a4c0;
-  letter-spacing: 0.08em;
-}
+      .result-label {
+        font-size: 10px;
+        font-weight: 700;
+        color: #91a4c0;
+        letter-spacing: 0.08em;
+      }
 
-#emailValue {
-  margin-top: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #93c5fd;
-  word-break: break-all;
-}
+      #emailValue {
+        margin-top: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #93c5fd;
+        word-break: break-all;
+      }
 
-#copyEmail {
-  margin-top: 14px;
-  padding: 9px 16px;
+      #copyEmail {
+        margin-top: 14px;
+        padding: 9px 16px;
 
-  background: #2563eb;
-  color: white;
+        background: #2563eb;
+        color: white;
 
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
+        border: 0;
+        border-radius: 6px;
+        cursor: pointer;
+      }
 
-#copyEmail:hover {
-  background: #3b82f6;
-}
+      #copyEmail:hover {
+        background: #3b82f6;
+      }
+      /* GENERATOR MODE TABS */
+      .generator-tabs {
+        display: flex;
+        gap: 10px;
+        margin: 22px 0;
+        padding: 5px;
+        border: 1px solid #294568;
+        border-radius: 10px;
+        background: #091323;
+      }
 
+      .generator-tab {
+        flex: 1;
+        padding: 11px 16px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: #91a4c0;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .generator-tab:hover {
+        color: #edf4ff;
+        background: #14243b;
+      }
+
+      .generator-tab.active {
+        color: #ffffff;
+        background: #2563eb;
+      }
+
+      .shared-fields {
+        margin-bottom: 25px;
+        padding: 18px;
+        border: 1px solid #294568;
+        border-radius: 10px;
+        background: #0d1a2c;
+      }
+
+      .shared-fields-heading {
+        margin-bottom: 16px;
+        color: #93c5fd;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+      }
+
+      .shared-fields .form-grid {
+        margin: 0;
+      }
+
+      .mode-panel[hidden],
+      .result[hidden] {
+        display: none !important;
+      }
+
+      #fsOtherSubPage {
+        width: 100%;
+      }
     </style>
   </head>
   <body>
@@ -654,25 +703,48 @@ button:active {
       <header class="hero">
         <span class="eyebrow">ALSO · Marketing Tools</span>
         <h1>Marketo Program Name Generator</h1>
-        <p class="subtitle">Generate one Marketo program name for the selected country. Calendar Week and MMDD are filled automatically from today's date, but remain editable.</p>
+        <p class="subtitle">
+          Generate one Marketo program name for the selected country. Calendar
+          Week and MMDD are filled automatically from today's date, but remain
+          editable.
+        </p>
       </header>
 
       <div class="layout">
         <section class="card form-card">
-          <h2 class="section-title">Program details</h2>
-          <p class="section-help">Fields marked with * are required.</p>
+          <h2 class="section-title">Generator details</h2>
+          <p class="section-help">
+            Choose a generator. Each generator keeps its own information and
+            settings.
+          </p>
+          <div class="generator-tabs">
+            <button
+              type="button"
+              class="generator-tab active"
+              data-mode="marketo"
+            >
+              Marketo
+            </button>
+            <button type="button" class="generator-tab" data-mode="firstspirit">
+              FirstSpirit
+            </button>
+          </div>
 
           <form id="generatorForm" novalidate>
             <div class="form-grid">
               <div class="field">
-                <label for="ProgramCode">Program Code <span class="hint">*</span></label>
+                <label for="ProgramCode"
+                  >Program Code <span class="hint">*</span></label
+                >
                 <select id="ProgramCode" required>
                   <option value="">Please select</option>
                   <option value="ES">ES — Email Send (Email Program)</option>
                   <option value="LE">LE — Live Event (Roadshow)</option>
                   <option value="LI">LI — List Import</option>
                   <option value="NL">NL — Newsletter</option>
-                  <option value="NUR">NUR — Nurture (Engagement Program)</option>
+                  <option value="NUR">
+                    NUR — Nurture (Engagement Program)
+                  </option>
                   <option value="OA">OA — Online Advertising</option>
                   <option value="PPC">PPC — Pay Per Click</option>
                   <option value="TS">TS — Tradeshow</option>
@@ -684,7 +756,9 @@ button:active {
               </div>
 
               <div class="field">
-                <label for="Country">Country <span class="hint">* Select one</span></label>
+                <label for="Country"
+                  >Country <span class="hint">* Select one</span></label
+                >
                 <select id="Country" required>
                   <option value="">Please select a country</option>
                   <option value="DE">Germany (1010)</option>
@@ -725,7 +799,14 @@ button:active {
 
               <div class="field">
                 <label for="Vendor">Vendor <span class="hint">*</span></label>
-                <input type="text" id="Vendor" list="vendor-list" autocomplete="off" placeholder="e.g. microsoft-csp" required />
+                <input
+                  type="text"
+                  id="Vendor"
+                  list="vendor-list"
+                  autocomplete="off"
+                  placeholder="e.g. microsoft-csp"
+                  required
+                />
                 <datalist id="vendor-list">
                   <option value="1&amp;1-IONOS">1&amp;1-IONOS</option>
                   <option value="3DCONNEXION">3DCONNEXION</option>
@@ -766,7 +847,9 @@ button:active {
                   <option value="AVER-INDORMATION">AVER-INDORMATION</option>
                   <option value="AVERPOINT">AVERPOINT</option>
                   <option value="AVM">AVM</option>
-                  <option value="AXIS-COMMUNICATIONS">AXIS-COMMUNICATIONS</option>
+                  <option value="AXIS-COMMUNICATIONS">
+                    AXIS-COMMUNICATIONS
+                  </option>
                   <option value="AZON">AZON</option>
                   <option value="BARCO">BARCO</option>
                   <option value="BARRACUDA">BARRACUDA</option>
@@ -775,7 +858,9 @@ button:active {
                   <option value="BENQ">BENQ</option>
                   <option value="BINTEC-ELMEG">BINTEC-ELMEG</option>
                   <option value="BLAUPUNKT">BLAUPUNKT</option>
-                  <option value="BLIZZARD-ENTERTAINMENT">BLIZZARD-ENTERTAINMENT</option>
+                  <option value="BLIZZARD-ENTERTAINMENT">
+                    BLIZZARD-ENTERTAINMENT
+                  </option>
                   <option value="BLUEWALKER">BLUEWALKER</option>
                   <option value="BMG">BMG</option>
                   <option value="BOSE">BOSE</option>
@@ -794,7 +879,9 @@ button:active {
                   <option value="CHIEFTEC">CHIEFTEC</option>
                   <option value="CIRTRIX">CIRTRIX</option>
                   <option value="CISCO">CISCO</option>
-                  <option value="CLOUD-TECHNOLOGY-SOLUTIONS">CLOUD-TECHNOLOGY-SOLUTIONS</option>
+                  <option value="CLOUD-TECHNOLOGY-SOLUTIONS">
+                    CLOUD-TECHNOLOGY-SOLUTIONS
+                  </option>
                   <option value="Club-3D-BV">Club-3D-BV</option>
                   <option value="COMDIS">COMDIS</option>
                   <option value="CONGSTAR">CONGSTAR</option>
@@ -831,7 +918,9 @@ button:active {
                   <option value="ELECTRONIC-ARTS">ELECTRONIC-ARTS</option>
                   <option value="ELITE-SCREENS">ELITE-SCREENS</option>
                   <option value="EMC">EMC</option>
-                  <option value="ENERGENIE-BY-GEMBIRD">ENERGENIE-BY-GEMBIRD</option>
+                  <option value="ENERGENIE-BY-GEMBIRD">
+                    ENERGENIE-BY-GEMBIRD
+                  </option>
                   <option value="EPSON">EPSON</option>
                   <option value="ERGOTRON">ERGOTRON</option>
                   <option value="ESET">ESET</option>
@@ -889,7 +978,9 @@ button:active {
                   <option value="INNOFIL3D">INNOFIL3D</option>
                   <option value="INNOVISION">INNOVISION</option>
                   <option value="INSYS">INSYS</option>
-                  <option value="INTEGRAL-MEMORY-PLC">INTEGRAL-MEMORY-PLC</option>
+                  <option value="INTEGRAL-MEMORY-PLC">
+                    INTEGRAL-MEMORY-PLC
+                  </option>
                   <option value="INTEL">INTEL</option>
                   <option value="INTER-TECH">INTER-TECH</option>
                   <option value="INTRA2NET">INTRA2NET</option>
@@ -935,11 +1026,17 @@ button:active {
                   <option value="MICROSOFT-CSP">MICROSOFT-CSP</option>
                   <option value="MICROSOFT-OEM">MICROSOFT-OEM</option>
                   <option value="MICROSOFT-SURFACE">MICROSOFT-SURFACE</option>
-                  <option value="MICROSOFT-SURFACEHUB">MICROSOFT-SURFACEHUB</option>
+                  <option value="MICROSOFT-SURFACEHUB">
+                    MICROSOFT-SURFACEHUB
+                  </option>
                   <option value="MIKROTIK">MIKROTIK</option>
-                  <option value="MILESTONES-SYSTEMS-A/S">MILESTONES-SYSTEMS-A/S</option>
+                  <option value="MILESTONES-SYSTEMS-A/S">
+                    MILESTONES-SYSTEMS-A/S
+                  </option>
                   <option value="MITEL">MITEL</option>
-                  <option value="MMD-MONITORS-DISPLAYS">MMD-MONITORS-DISPLAYS</option>
+                  <option value="MMD-MONITORS-DISPLAYS">
+                    MMD-MONITORS-DISPLAYS
+                  </option>
                   <option value="MOTORLA">MOTORLA</option>
                   <option value="MSI">MSI</option>
                   <option value="MULTIVENDOR">MULTIVENDOR</option>
@@ -947,7 +1044,9 @@ button:active {
                   <option value="N-ABLE">N-ABLE</option>
                   <option value="NATEC">NATEC</option>
                   <option value="NCP">NCP</option>
-                  <option value="NEC-DISPLAY-SOLUTIONS">NEC-DISPLAY-SOLUTIONS</option>
+                  <option value="NEC-DISPLAY-SOLUTIONS">
+                    NEC-DISPLAY-SOLUTIONS
+                  </option>
                   <option value="NEOLT-FACTORY">NEOLT-FACTORY</option>
                   <option value="NEOMOUNTS">NEOMOUNTS</option>
                   <option value="NET-AT-WORK">NET-AT-WORK</option>
@@ -968,7 +1067,9 @@ button:active {
                   <option value="PANASONIC">PANASONIC</option>
                   <option value="PANDUIT">PANDUIT</option>
                   <option value="PARAT">PARAT</option>
-                  <option value="PARTNER-CARE-EUROPE">PARTNER-CARE-EUROPE</option>
+                  <option value="PARTNER-CARE-EUROPE">
+                    PARTNER-CARE-EUROPE
+                  </option>
                   <option value="PATRIOT-MEMORY">PATRIOT-MEMORY</option>
                   <option value="PATRONICS">PATRONICS</option>
                   <option value="PEACOCK">PEACOCK</option>
@@ -983,7 +1084,9 @@ button:active {
                   <option value="POLYCOM">POLYCOM</option>
                   <option value="PORT-DESIGNS">PORT-DESIGNS</option>
                   <option value="POWERCOLOR-TUL">POWERCOLOR-TUL</option>
-                  <option value="PRICE-INTERNATIONAL">PRICE-INTERNATIONAL</option>
+                  <option value="PRICE-INTERNATIONAL">
+                    PRICE-INTERNATIONAL
+                  </option>
                   <option value="PRINTRONIX">PRINTRONIX</option>
                   <option value="PROMETHEAN">PROMETHEAN</option>
                   <option value="QNAP-SYSTEMS">QNAP-SYSTEMS</option>
@@ -996,7 +1099,9 @@ button:active {
                   <option value="REALME">REALME</option>
                   <option value="REALWEAR">REALWEAR</option>
                   <option value="REFURB">REFURB</option>
-                  <option value="REINER-KARTENGERÄTE">REINER-KARTENGERÄTE</option>
+                  <option value="REINER-KARTENGERÄTE">
+                    REINER-KARTENGERÄTE
+                  </option>
                   <option value="RICOH">RICOH</option>
                   <option value="Rinovo">Rinovo</option>
                   <option value="RITTAL">RITTAL</option>
@@ -1016,10 +1121,18 @@ button:active {
                   <option value="SEH">SEH</option>
                   <option value="SENNHEISER">SENNHEISER</option>
                   <option value="SHARP">SHARP</option>
-                  <option value="SILEX-TECHNOLOGY-EUROPE">SILEX-TECHNOLOGY-EUROPE</option>
-                  <option value="SILICON-POWER-COMPUTER-COMMUNICATION">SILICON-POWER-COMPUTER-COMMUNICATION</option>
-                  <option value="SK-HYNIX-NAND-PRODUCT-SOLUTIONS">SK-HYNIX-NAND-PRODUCT-SOLUTIONS</option>
-                  <option value="SMART-TECHNOLOGIES-ULC">SMART-TECHNOLOGIES-ULC</option>
+                  <option value="SILEX-TECHNOLOGY-EUROPE">
+                    SILEX-TECHNOLOGY-EUROPE
+                  </option>
+                  <option value="SILICON-POWER-COMPUTER-COMMUNICATION">
+                    SILICON-POWER-COMPUTER-COMMUNICATION
+                  </option>
+                  <option value="SK-HYNIX-NAND-PRODUCT-SOLUTIONS">
+                    SK-HYNIX-NAND-PRODUCT-SOLUTIONS
+                  </option>
+                  <option value="SMART-TECHNOLOGIES-ULC">
+                    SMART-TECHNOLOGIES-ULC
+                  </option>
                   <option value="SMS-EVOKO-GROUP">SMS-EVOKO-GROUP</option>
                   <option value="SNOM-TECHNOLOGY">SNOM-TECHNOLOGY</option>
                   <option value="SOLARWINDS">SOLARWINDS</option>
@@ -1029,7 +1142,9 @@ button:active {
                   <option value="STARTECH.COM">STARTECH.COM</option>
                   <option value="STATIC-CONTROL">STATIC-CONTROL</option>
                   <option value="Sum Up">Sum Up</option>
-                  <option value="SUPER-MICRO-COMPUTER">SUPER-MICRO-COMPUTER</option>
+                  <option value="SUPER-MICRO-COMPUTER">
+                    SUPER-MICRO-COMPUTER
+                  </option>
                   <option value="SUUNTO">SUUNTO</option>
                   <option value="SYNOLOGY">SYNOLOGY</option>
                   <option value="TALLY-GENICOM">TALLY-GENICOM</option>
@@ -1039,7 +1154,9 @@ button:active {
                   <option value="TEAMVIEWER">TEAMVIEWER</option>
                   <option value="TECHLY">TECHLY</option>
                   <option value="TECHLY-PRO">TECHLY-PRO</option>
-                  <option value="TELEKOM-DEUTSCHLAND">TELEKOM-DEUTSCHLAND</option>
+                  <option value="TELEKOM-DEUTSCHLAND">
+                    TELEKOM-DEUTSCHLAND
+                  </option>
                   <option value="TENDA-TECHNOLOGY">TENDA-TECHNOLOGY</option>
                   <option value="Teqcycle">Teqcycle</option>
                   <option value="Termozeta">Termozeta</option>
@@ -1061,7 +1178,9 @@ button:active {
                   <option value="VERTIV">VERTIV</option>
                   <option value="VIDIS-S.A.">VIDIS-S.A.</option>
                   <option value="VIEWSONIC">VIEWSONIC</option>
-                  <option value="VIVO-MOBILE-COMMUNICATION">VIVO-MOBILE-COMMUNICATION</option>
+                  <option value="VIVO-MOBILE-COMMUNICATION">
+                    VIVO-MOBILE-COMMUNICATION
+                  </option>
                   <option value="VMWARE">VMWARE</option>
                   <option value="WACOM">WACOM</option>
                   <option value="WATCHGUARD">WATCHGUARD</option>
@@ -1088,40 +1207,42 @@ button:active {
               </div>
 
               <div class="field">
-                <label for="Language">Language <span class="hint">*</span></label>
+                <label for="Language"
+                  >Language <span class="hint">*</span></label
+                >
                 <select id="Language" required>
                   <option value="">Please select</option>
                   <option value="DE">DE</option>
-<option value="EN">EN</option>
-<option value="FR">FR</option>
-<option value="AT">AT</option>
-<option value="BE">BE</option>
-<option value="NL">NL</option>
-<option value="UK">UK</option>
-<option value="ES">ES</option>
-<option value="PT">PT</option>
-<option value="IT">IT</option>
-<option value="DK">DK</option>
-<option value="NO">NO</option>
-<option value="SE">SE</option>
-<option value="EE">EE</option>
-<option value="LV">LV</option>
-<option value="LT">LT</option>
-<option value="PL">PL</option>
-<option value="FI">FI</option>
-<option value="SI">SI</option>
-<option value="HR">HR</option>
-<option value="SK">SK</option>
-<option value="CZ">CZ</option>
-<option value="HU">HU</option>
-<option value="RO">RO</option>
-<option value="BG">BG</option>
-<option value="RS">RS</option>
-<option value="ME">ME</option>
-<option value="CH">CH</option>
-<option value="UZ">UZ</option>
-<option value="KZ">KZ</option>
-<option value="AZ">AZ</option>
+                  <option value="EN">EN</option>
+                  <option value="FR">FR</option>
+                  <option value="AT">AT</option>
+                  <option value="BE">BE</option>
+                  <option value="NL">NL</option>
+                  <option value="UK">UK</option>
+                  <option value="ES">ES</option>
+                  <option value="PT">PT</option>
+                  <option value="IT">IT</option>
+                  <option value="DK">DK</option>
+                  <option value="NO">NO</option>
+                  <option value="SE">SE</option>
+                  <option value="EE">EE</option>
+                  <option value="LV">LV</option>
+                  <option value="LT">LT</option>
+                  <option value="PL">PL</option>
+                  <option value="FI">FI</option>
+                  <option value="SI">SI</option>
+                  <option value="HR">HR</option>
+                  <option value="SK">SK</option>
+                  <option value="CZ">CZ</option>
+                  <option value="HU">HU</option>
+                  <option value="RO">RO</option>
+                  <option value="BG">BG</option>
+                  <option value="RS">RS</option>
+                  <option value="ME">ME</option>
+                  <option value="CH">CH</option>
+                  <option value="UZ">UZ</option>
+                  <option value="KZ">KZ</option>
+                  <option value="AZ">AZ</option>
                 </select>
                 <div class="error" id="error-Language"></div>
               </div>
@@ -1140,42 +1261,172 @@ button:active {
                   Calendar Week
                   <span class="hint">ISO Week · Auto</span>
                 </label>
-                <input type="text" id="calendarWeek" placeholder="YYCWXX" readonly />
+                <input
+                  type="text"
+                  id="calendarWeek"
+                  placeholder="YYCWXX"
+                  readonly
+                />
                 <div class="error" id="error-calendarWeek"></div>
               </div>
 
               <div class="field">
-                <label for="CampaignName">Campaign Name <span class="hint">*</span></label>
-                <input type="text" id="CampaignName" placeholder="e.g. spring sale" required />
+                <label for="CampaignName"
+                  >Campaign Name <span class="hint">*</span></label
+                >
+                <input
+                  type="text"
+                  id="CampaignName"
+                  placeholder="e.g. spring sale"
+                  required
+                />
                 <div class="error" id="error-CampaignName"></div>
               </div>
 
               <div class="field">
-                <label for="CampaignID">Project ID / Project Number <span class="hint">*</span></label>
-                <input type="text" id="CampaignID" placeholder="e.g. IS200401" required />
+                <label for="CampaignID"
+                  >Project ID / Project Number
+                  <span class="hint">*</span></label
+                >
+                <input
+                  type="text"
+                  id="CampaignID"
+                  placeholder="e.g. IS200401"
+                  required
+                />
                 <div class="error" id="error-CampaignID"></div>
               </div>
 
               <div class="field full">
                 <div class="actions">
-                  <button class="primary" type="submit">Generate Program Name</button>
-                  <button class="secondary" type="button" id="resetButton">Reset</button>
+                  <button class="primary" type="submit">
+                    Generate Program Name
+                  </button>
+                  <button class="secondary" type="button" id="resetButton">
+                    Reset
+                  </button>
                 </div>
               </div>
             </div>
           </form>
+          <div id="firstSpiritPanel" class="mode-panel" hidden>
+            <div class="form-grid">
+              <!-- FirstSpirit Vendor -->
+              <div class="field">
+                <label for="fsVendor">
+                  Vendor <span class="hint">*</span>
+                </label>
 
+                <input
+                  type="text"
+                  id="fsVendor"
+                  list="vendor-list"
+                  autocomplete="off"
+                  placeholder="e.g. microsoft-csp"
+                />
+
+                <div class="error" id="fsErrorVendor"></div>
+              </div>
+
+              <!-- FirstSpirit Campaign Name -->
+              <div class="field">
+                <label for="fsCampaignName">
+                  Campaign Name <span class="hint">*</span>
+                </label>
+
+                <input
+                  type="text"
+                  id="fsCampaignName"
+                  placeholder="e.g. spring sale"
+                />
+
+                <div class="error" id="fsErrorCampaignName"></div>
+              </div>
+
+              <!-- FirstSpirit Project ID -->
+              <div class="field">
+                <label for="fsCampaignID">
+                  Project ID / Project Number <span class="hint">*</span>
+                </label>
+
+                <input
+                  type="text"
+                  id="fsCampaignID"
+                  placeholder="e.g. IS200401"
+                />
+
+                <div class="error" id="fsErrorCampaignID"></div>
+              </div>
+              <div class="field">
+                <label for="fsCalendarWeek">
+                  Calendar Week <span class="hint">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="fsCalendarWeek"
+                  placeholder="e.g. 26CW48"
+                  required
+                />
+                <div class="error" id="fsErrorCalendarWeek"></div>
+              </div>
+
+              <div class="field">
+                <label for="fsSubPage">Sub Page</label>
+                <select id="fsSubPage">
+                  <option value="">Please select</option>
+                  <option value="subpage.1">subpage.1</option>
+                  <option value="subpage.2">subpage.2</option>
+                  <option value="subpage.3">subpage.3</option>
+                  <option value="subpage.4">subpage.4</option>
+                  <option value="subpage.5">subpage.5</option>
+                  <option value="subpage.6">subpage.6</option>
+                  <option value="subpage.7">subpage.7</option>
+                  <option value="subpage.8">subpage.8</option>
+                  <option value="subpage.9">subpage.9</option>
+                  <option value="subpage.10">subpage.10</option>
+                  <option value="Others">Other</option>
+                </select>
+                <div class="error" id="fsErrorSubPage"></div>
+
+                <input
+                  type="text"
+                  id="fsOtherSubPage"
+                  placeholder="Please specify your subpage here"
+                  style="display: none; margin-top: 10px"
+                />
+              </div>
+
+              <div class="field full">
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="primary"
+                    id="generateFirstSpirit"
+                  >
+                    Generate Content ID
+                  </button>
+                  <button type="button" class="secondary" id="resetFirstSpirit">
+                    Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="notes">
             <strong>Format:</strong>
-            [Sales Org]-[Program Code]-[Calendar Week]-[MMDD]-[vendor]-[language][campaign]-[campaign ID]
+            [Sales Org]-[Program Code]-[Calendar
+            Week]-[MMDD]-[vendor]-[language][campaign]-[campaign ID]
             <br />
-            Vendor names are converted to lowercase and spaces are removed from the campaign name.
+            Vendor names are converted to lowercase and spaces are removed from
+            the campaign name.
           </div>
         </section>
 
         <aside class="card result-card">
           <h2 class="section-title">Generated code</h2>
-          <p class="section-help">Only the code for the selected country is shown.</p>
+          <p class="section-help">
+            Only the code for the selected country is shown.
+          </p>
 
           <div id="emptyResult" class="result-empty">
             Select a country and complete the form.<br />
@@ -1187,14 +1438,32 @@ button:active {
             <div id="resultCountry" class="result-country"></div>
             <div id="resultMeta" class="result-meta"></div>
             <div id="resultCode" class="code-box"></div>
-            <button class="copy" type="button" id="copyButton">Copy Program Name</button>
+            <button class="copy" type="button" id="copyButton">
+              Copy Program Name
+            </button>
+          </div>
+          <div id="firstSpiritResult" class="result" aria-live="polite" hidden>
+            <span class="result-badge">Generated</span>
+
+            <div class="result-country">FirstSpirit Content ID</div>
+
+            <div id="firstSpiritResultCode" class="code-box"></div>
+
+            <button type="button" class="copy" id="copyFirstSpirit">
+              Copy Content ID
+            </button>
           </div>
 
           <div class="lookup-container">
             <label for="countryInput">Country / Sales Org</label>
 
             <div class="input-wrapper">
-              <input type="text" id="countryInput" placeholder="Search country code (e.g. DE)" autocomplete="off" />
+              <input
+                type="text"
+                id="countryInput"
+                placeholder="Search country code (e.g. DE)"
+                autocomplete="off"
+              />
               <span class="dropdown-icon">⌄</span>
             </div>
 
@@ -1203,12 +1472,17 @@ button:active {
             <div id="emailResult" class="email-result">
               <span class="result-label">EMAIL PROOFS</span>
               <div id="emailValue">Select a country to view email</div>
-              <button id="copyEmail" type="button" style="display: none">Copy Email</button>
+              <button id="copyEmail" type="button" style="display: none">
+                Copy Email
+              </button>
             </div>
           </div>
         </aside>
       </div>
-      <footer class="footer">Marketo Program Name Generator v2.0 · Based on the original ALSO naming logic</footer>
+      <footer class="footer">
+        Marketo Program Name Generator v2.0 · Based on the original ALSO naming
+        logic
+      </footer>
     </main>
 
     <script>
@@ -1248,69 +1522,68 @@ button:active {
       ];
 
       const $ = (id) => document.getElementById(id);
-const countrySelect = document.getElementById("Country");
-const languageSelect = document.getElementById("Language");
+      const countrySelect = document.getElementById("Country");
+      const languageSelect = document.getElementById("Language");
 
-function updateLanguages() {
-  const selectedCountry = countrySelect.value;
+      function updateLanguages() {
+        const selectedCountry = countrySelect.value;
 
-  languageSelect.innerHTML =
-    '<option value="">Please select</option>';
+        languageSelect.innerHTML = '<option value="">Please select</option>';
 
-  if (!selectedCountry) return;
+        if (!selectedCountry) return;
 
-  const languageMap = {
-    DE: ["DE"],
-    EN: ["EN"],
-    FR: ["FR"],
-    AT: ["DE"],
-    BE: ["NL", "FR", "EN"],
-    NL: ["NL"],
-    UK: ["EN"],
-    ES: ["ES"],
-    PT: ["PT"],
-    IT: ["IT"],
-    DK: ["DA"],
-    NO: ["NO"],
-    SE: ["SV"],
-    EE: ["ET"],
-    LV: ["LV"],
-    LT: ["LT"],
-    PL: ["PL"],
-    FI: ["FI"],
-    SI: ["SL"],
-    HR: ["HR"],
-    SK: ["SK"],
-    CZ: ["CZ"],
-    HU: ["HU"],
-    RO: ["RO"],
-    BG: ["BG"],
-    RS: ["SR"],
-    ME: ["ME"],
-    CH: ["DE", "FR", "IT"],
-    UZ: ["UZ"],
-    KZ: ["KK", "RU"],
-    AZ: ["AZ"]
-  };
+        const languageMap = {
+          DE: ["DE"],
+          EN: ["EN"],
+          FR: ["FR"],
+          AT: ["DE"],
+          BE: ["NL", "FR", "EN"],
+          NL: ["NL"],
+          UK: ["EN"],
+          ES: ["ES"],
+          PT: ["PT"],
+          IT: ["IT"],
+          DK: ["DA"],
+          NO: ["NO"],
+          SE: ["SV"],
+          EE: ["ET"],
+          LV: ["LV"],
+          LT: ["LT"],
+          PL: ["PL"],
+          FI: ["FI"],
+          SI: ["SL"],
+          HR: ["HR"],
+          SK: ["SK"],
+          CZ: ["CZ"],
+          HU: ["HU"],
+          RO: ["RO"],
+          BG: ["BG"],
+          RS: ["SR"],
+          ME: ["ME"],
+          CH: ["DE", "FR", "IT"],
+          UZ: ["UZ"],
+          KZ: ["KK", "RU"],
+          AZ: ["AZ"],
+        };
 
-  const availableLanguages = languageMap[selectedCountry] || [];
+        const availableLanguages = languageMap[selectedCountry] || [];
 
-  availableLanguages.forEach(language => {
-    const option = document.createElement("option");
-    option.value = language;
-    option.textContent = language;
-    languageSelect.appendChild(option);
-  });
+        availableLanguages.forEach((language) => {
+          const option = document.createElement("option");
+          option.value = language;
+          option.textContent = language;
+          languageSelect.appendChild(option);
+        });
 
-  if (availableLanguages.length === 1) {
-    languageSelect.value = availableLanguages[0];
-  }
-}
+        if (availableLanguages.length === 1) {
+          languageSelect.value = availableLanguages[0];
+        }
+      }
 
-countrySelect.addEventListener("change", updateLanguages);
+      countrySelect.addEventListener("change", updateLanguages);
 
-// Listen for Country changes
-countrySelect.addEventListener("change", updateLanguages);
+      // Listen for Country changes
+      countrySelect.addEventListener("change", updateLanguages);
 
       // Get today's date in local timezone
       function getTodayDate() {
@@ -1376,7 +1649,16 @@ countrySelect.addEventListener("change", updateLanguages);
       }
 
       function clearErrors() {
-        ["ProgramCode", "Country", "Vendor", "Language", "calendarWeek", "campaignDate", "CampaignName", "CampaignID"].forEach((id) => setError(`error-${id}`, ""));
+        [
+          "ProgramCode",
+          "Country",
+          "Vendor",
+          "Language",
+          "calendarWeek",
+          "campaignDate",
+          "CampaignName",
+          "CampaignID",
+        ].forEach((id) => setError(`error-${id}`, ""));
       }
 
       // Validate form
@@ -1397,13 +1679,18 @@ countrySelect.addEventListener("change", updateLanguages);
 
         const vendor = $("Vendor").value.trim();
 
-        const vendorValues = [...document.querySelectorAll("#vendor-list option")].map((option) => option.value.toUpperCase());
+        const vendorValues = [
+          ...document.querySelectorAll("#vendor-list option"),
+        ].map((option) => option.value.toUpperCase());
 
         if (!vendor) {
           setError("error-Vendor", "Please select a Vendor.");
           valid = false;
         } else if (!vendorValues.includes(vendor.toUpperCase())) {
-          setError("error-Vendor", "Invalid Vendor. Please select from the list.");
+          setError(
+            "error-Vendor",
+            "Invalid Vendor. Please select from the list.",
+          );
           valid = false;
         }
 
@@ -1428,7 +1715,10 @@ countrySelect.addEventListener("change", updateLanguages);
         }
 
         if (!$("CampaignID").value.trim()) {
-          setError("error-CampaignID", "Project ID / Project Number is required.");
+          setError(
+            "error-CampaignID",
+            "Project ID / Project Number is required.",
+          );
           valid = false;
         }
 
@@ -1464,7 +1754,8 @@ countrySelect.addEventListener("change", updateLanguages);
 
         $("resultCountry").textContent = org.name;
 
-        $("resultMeta").textContent = `${org.code} · Sales Org ${org.org} · Language ${language}`;
+        $("resultMeta").textContent =
+          `${org.code} · Sales Org ${org.org} · Language ${language}`;
 
         $("resultCode").textContent = code;
 
@@ -1794,6 +2085,363 @@ countrySelect.addEventListener("change", updateLanguages);
           copyEmail.textContent = "Copy Email";
         }, 1500);
       });
+
+      // ============================================
+      // GENERATOR MODE INTEGRATION
+      // ============================================
+
+      const marketoForm = document.getElementById("generatorForm");
+      const firstSpiritPanel = document.getElementById("firstSpiritPanel");
+
+      let activeGeneratorMode = "marketo";
+
+      // ============================================
+      // FIRSTSPIRIT CALENDAR WEEK
+      // ============================================
+
+      function getFirstSpiritCalendarWeek() {
+        const today = new Date();
+
+        const dayOfWeek = today.getDay() || 7;
+
+        today.setDate(today.getDate() + 4 - dayOfWeek);
+
+        const yearStart = new Date(today.getFullYear(), 0, 1);
+
+        const weekNumber = Math.ceil(((today - yearStart) / 86400000 + 1) / 7);
+
+        const yearLastTwoDigits = today.getFullYear().toString().slice(-2);
+
+        return `${yearLastTwoDigits}CW${String(weekNumber).padStart(2, "0")}`;
+      }
+
+      // Initialize FirstSpirit Calendar Week.
+      document.getElementById("fsCalendarWeek").value =
+        getFirstSpiritCalendarWeek();
+
+      // ============================================
+      // SWITCH GENERATOR MODE
+      // ============================================
+
+      function switchGeneratorMode(mode) {
+        activeGeneratorMode = mode;
+
+        document.querySelectorAll(".generator-tab").forEach((tab) => {
+          tab.classList.toggle("active", tab.dataset.mode === mode);
+        });
+
+        const isMarketo = mode === "marketo";
+
+        // Toggle forms without moving or sharing their inputs.
+        marketoForm.style.display = isMarketo ? "" : "none";
+        firstSpiritPanel.hidden = isMarketo;
+
+        // Keep each generator's result independent.
+        const marketoResult = document.getElementById("result");
+        const firstSpiritResult = document.getElementById("firstSpiritResult");
+
+        const hasMarketoResult =
+          document.getElementById("resultCode").textContent.trim() !== "";
+
+        const hasFirstSpiritResult =
+          document
+            .getElementById("firstSpiritResultCode")
+            .textContent.trim() !== "";
+
+        marketoResult.classList.toggle(
+          "visible",
+          isMarketo && hasMarketoResult,
+        );
+
+        firstSpiritResult.hidden = isMarketo || !hasFirstSpiritResult;
+
+        firstSpiritResult.classList.toggle(
+          "visible",
+          !isMarketo && hasFirstSpiritResult,
+        );
+
+        const hasCurrentResult = isMarketo
+          ? hasMarketoResult
+          : hasFirstSpiritResult;
+
+        document.getElementById("emptyResult").style.display = hasCurrentResult
+          ? "none"
+          : "flex";
+      }
+
+      // Tab events.
+      document.querySelectorAll(".generator-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          switchGeneratorMode(tab.dataset.mode);
+        });
+      });
+
+      // ============================================
+      // FIRSTSPIRIT SUB PAGE
+      // ============================================
+
+      document
+        .getElementById("fsSubPage")
+        .addEventListener("change", (event) => {
+          const otherInput = document.getElementById("fsOtherSubPage");
+
+          if (event.target.value === "Others") {
+            otherInput.style.display = "block";
+          } else {
+            otherInput.style.display = "none";
+            otherInput.value = "";
+          }
+
+          document.getElementById("fsErrorSubPage").textContent = "";
+        });
+
+      // ============================================
+      // FIRSTSPIRIT VALIDATION
+      // ============================================
+
+      function validateFirstSpiritVendor() {
+        const vendorInput = document.getElementById("fsVendor");
+        const vendorValue = vendorInput.value.trim().toUpperCase();
+
+        const vendorOptions = [
+          ...document.querySelectorAll("#vendor-list option"),
+        ].map((option) => option.value.toUpperCase());
+
+        const errorElement = document.getElementById("fsErrorVendor");
+
+        if (!vendorValue) {
+          errorElement.textContent = "Please select a Vendor.";
+          return false;
+        }
+
+        if (!vendorOptions.includes(vendorValue)) {
+          errorElement.textContent =
+            "Invalid Vendor. Please select from the list.";
+          return false;
+        }
+
+        errorElement.textContent = "";
+        return true;
+      }
+
+      function validateFirstSpirit() {
+        let isValid = true;
+
+        // Vendor
+        if (!validateFirstSpiritVendor()) {
+          isValid = false;
+        }
+
+        // Campaign Name
+        const campaignName = document.getElementById("fsCampaignName");
+
+        const campaignNameError = document.getElementById(
+          "fsErrorCampaignName",
+        );
+
+        if (!campaignName.value.trim()) {
+          campaignNameError.textContent = "Campaign name is required.";
+          isValid = false;
+        } else {
+          campaignNameError.textContent = "";
+        }
+
+        // Project ID
+        const campaignId = document.getElementById("fsCampaignID");
+
+        const campaignIdError = document.getElementById("fsErrorCampaignID");
+
+        if (!campaignId.value.trim()) {
+          campaignIdError.textContent =
+            "Project ID / Project Number is required.";
+          isValid = false;
+        } else {
+          campaignIdError.textContent = "";
+        }
+
+        // Calendar Week
+        const calendarWeek = document.getElementById("fsCalendarWeek");
+
+        const calendarWeekError = document.getElementById(
+          "fsErrorCalendarWeek",
+        );
+
+        if (!/^\d{2}CW\d{2}$/.test(calendarWeek.value.trim())) {
+          calendarWeekError.textContent =
+            "Invalid Calendar Week. Use YYCWXX format.";
+          isValid = false;
+        } else {
+          calendarWeekError.textContent = "";
+        }
+
+        // Other Sub Page
+        const subPage = document.getElementById("fsSubPage").value;
+
+        const otherSubPage = document.getElementById("fsOtherSubPage");
+
+        const subPageError = document.getElementById("fsErrorSubPage");
+
+        if (subPage === "Others" && !otherSubPage.value.trim()) {
+          subPageError.textContent = "Please specify your Sub Page.";
+          otherSubPage.focus();
+          isValid = false;
+        } else {
+          subPageError.textContent = "";
+        }
+
+        return isValid;
+      }
+
+      // ============================================
+      // GENERATE FIRSTSPIRIT CONTENT ID
+      // ============================================
+
+      function generateFirstSpiritContentId() {
+        if (!validateFirstSpirit()) return;
+
+        const vendor = document
+          .getElementById("fsVendor")
+          .value.trim()
+          .toLowerCase();
+
+        const campaign = document
+          .getElementById("fsCampaignName")
+          .value.trim()
+          .replace(/\s+/g, "");
+
+        const campaignId = document.getElementById("fsCampaignID").value.trim();
+
+        const calendarWeek = document
+          .getElementById("fsCalendarWeek")
+          .value.trim();
+
+        let subPage = document.getElementById("fsSubPage").value;
+
+        if (subPage === "Others") {
+          subPage = document.getElementById("fsOtherSubPage").value.trim();
+        }
+
+        // Original FirstSpirit naming order.
+        const idParts = [vendor, calendarWeek, campaign, campaignId];
+
+        if (subPage) {
+          idParts.push(subPage);
+        }
+
+        const contentId = idParts.join("_");
+
+        document.getElementById("firstSpiritResultCode").textContent =
+          contentId;
+
+        const result = document.getElementById("firstSpiritResult");
+
+        result.hidden = false;
+        result.classList.add("visible");
+
+        document.getElementById("result").classList.remove("visible");
+
+        document.getElementById("emptyResult").style.display = "none";
+      }
+
+      document
+        .getElementById("generateFirstSpirit")
+        .addEventListener("click", generateFirstSpiritContentId);
+
+      // ============================================
+      // COPY FIRSTSPIRIT CONTENT ID
+      // ============================================
+
+      document
+        .getElementById("copyFirstSpirit")
+        .addEventListener("click", async () => {
+          const code = document.getElementById(
+            "firstSpiritResultCode",
+          ).textContent;
+
+          if (!code) return;
+
+          const button = document.getElementById("copyFirstSpirit");
+
+          try {
+            await navigator.clipboard.writeText(code);
+
+            button.textContent = "✓ Copied Successfully!";
+
+            setTimeout(() => {
+              button.textContent = "Copy Content ID";
+            }, 1800);
+          } catch (error) {
+            const textarea = document.createElement("textarea");
+
+            textarea.value = code;
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            const copied = document.execCommand("copy");
+
+            textarea.remove();
+
+            if (copied) {
+              button.textContent = "✓ Copied Successfully!";
+
+              setTimeout(() => {
+                button.textContent = "Copy Content ID";
+              }, 1800);
+            } else {
+              alert("Unable to copy. Please copy the code manually.");
+            }
+          }
+        });
+
+      // ============================================
+      // RESET FIRSTSPIRIT ONLY
+      // ============================================
+
+      document
+        .getElementById("resetFirstSpirit")
+        .addEventListener("click", () => {
+          document.getElementById("fsVendor").value = "";
+          document.getElementById("fsCampaignName").value = "";
+          document.getElementById("fsCampaignID").value = "";
+
+          document.getElementById("fsCalendarWeek").value =
+            getFirstSpiritCalendarWeek();
+
+          document.getElementById("fsSubPage").value = "";
+
+          document.getElementById("fsOtherSubPage").value = "";
+          document.getElementById("fsOtherSubPage").style.display = "none";
+
+          [
+            "fsErrorVendor",
+            "fsErrorCampaignName",
+            "fsErrorCampaignID",
+            "fsErrorCalendarWeek",
+            "fsErrorSubPage",
+          ].forEach((id) => {
+            document.getElementById(id).textContent = "";
+          });
+
+          document.getElementById("firstSpiritResultCode").textContent = "";
+
+          const result = document.getElementById("firstSpiritResult");
+
+          result.hidden = true;
+          result.classList.remove("visible");
+
+          if (activeGeneratorMode === "firstspirit") {
+            document.getElementById("emptyResult").style.display = "flex";
+          }
+        });
+
+      // ============================================
+      // START WITH MARKETO
+      // ============================================
+
+      switchGeneratorMode("marketo");
+
+      // Start with Marketo mode.
+      switchGeneratorMode("marketo");
       // Initialize application
       initializeDate();
     </script>
