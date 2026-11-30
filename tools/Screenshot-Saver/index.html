@@ -1173,9 +1173,24 @@
               <label>Screenshot Image:</label>
               <input type="file" id="screenshotInput" accept="image/*" required />
 
-              <label>Folder Name:</label>
-              <input type="text" id="folderInput" placeholder="Enter folder name..." required />
+              <div id="normalFolderContainer">
+  <label>Folder Name:</label>
+  <input
+    type="text"
+    id="folderInput"
+    placeholder="Enter folder name..."
+    required
+  />
+</div>
 
+<div id="teaserMainTaskContainer" style="display: none">
+  <label for="teaserMainTaskInput">Main Task:</label>
+  <input
+    type="text"
+    id="teaserMainTaskInput"
+    placeholder="Enter Main Task..."
+  />
+</div>
               <div id="bannerNameContainer" style="display: none">
                 <label for="bannerImageNameInput">Image Name:</label>
                 <input type="text" id="bannerImageNameInput" placeholder="Enter image name..." />
@@ -1291,6 +1306,9 @@
       const screenshotInput = document.getElementById("screenshotInput");
       const folderInput = document.getElementById("folderInput");
       const uploadTypeInput = document.getElementById("uploadType");
+      const normalFolderContainer = document.getElementById("normalFolderContainer");
+const teaserMainTaskContainer = document.getElementById("teaserMainTaskContainer");
+const teaserMainTaskInput = document.getElementById("teaserMainTaskInput");
       const bannerNameContainer = document.getElementById("bannerNameContainer");
       const bannerImageNameInput = document.getElementById("bannerImageNameInput");
 
@@ -1403,49 +1421,58 @@
       });
 
       function handleUploadTypeChange() {
-        const uploadType = uploadTypeInput.value;
+  const uploadType = uploadTypeInput.value;
 
-        localStorage.setItem("selectedUploadType", uploadType);
+  localStorage.setItem("selectedUploadType", uploadType);
 
-        // Reset conditional fields
-        bannerNameContainer.style.display = "none";
-        teaserNameContainer.style.display = "none";
+  // Reset conditional fields
+  normalFolderContainer.style.display = "block";
+  teaserMainTaskContainer.style.display = "none";
 
-        bannerImageNameInput.removeAttribute("required");
+  bannerNameContainer.style.display = "none";
+  teaserNameContainer.style.display = "none";
 
-        if (uploadType === "banners") {
-          folderInput.readOnly = false;
+  folderInput.removeAttribute("required");
+  teaserMainTaskInput.removeAttribute("required");
+  bannerImageNameInput.removeAttribute("required");
 
-          bannerNameContainer.style.display = "block";
-          bannerImageNameInput.setAttribute("required", "true");
+  if (uploadType === "banners") {
+    folderInput.readOnly = false;
 
-          const val = bannerImageNameInput.value.trim();
+    folderInput.setAttribute("required", "true");
 
-          if (val.length >= 2) {
-            folderInput.dispatchEvent(new Event("input", { bubbles: true }));
-          }
-        } else if (uploadType === "teaser") {
-          folderInput.readOnly = false;
+    bannerNameContainer.style.display = "block";
+    bannerImageNameInput.setAttribute("required", "true");
 
-          // Main Task is manually entered in Folder Name.
-          folderManuallyEdited = true;
+    const val = bannerImageNameInput.value.trim();
 
-          teaserNameContainer.style.display = "block";
-          bannerImageNameInput.setAttribute("required", "true");
+    if (val.length >= 2) {
+      folderInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
 
-          updateTeaserImageName();
-        } else {
-          folderInput.readOnly = false;
-          folderManuallyEdited = false;
+  } else if (uploadType === "teaser") {
+    // Show dedicated Main Task field
+    normalFolderContainer.style.display = "none";
+    teaserMainTaskContainer.style.display = "block";
 
-          folderInput.value = "";
+    teaserMainTaskInput.setAttribute("required", "true");
 
-          bannerImageNameInput.value = "";
+    teaserNameContainer.style.display = "block";
+    bannerImageNameInput.setAttribute("required", "true");
 
-          detectedSalesOrg = null;
-          detectedLangCode = null;
-        }
-      }
+    updateTeaserImageName();
+
+  } else {
+    folderInput.readOnly = false;
+    folderManuallyEdited = false;
+
+    folderInput.value = "";
+    bannerImageNameInput.value = "";
+
+    detectedSalesOrg = null;
+    detectedLangCode = null;
+  }
+}
       uploadTypeInput.addEventListener("change", handleUploadTypeChange);
       const savedUploadType = localStorage.getItem("selectedUploadType");
       if (savedUploadType) {
@@ -2650,7 +2677,15 @@
           throw new Error("Invalid upload type.");
         }
 
-        const folderName = validatePathPart(folderInput.value.trim(), "Folder name");
+       const rawFolderName =
+  uploadType === "teaser"
+    ? teaserMainTaskInput.value.trim()
+    : folderInput.value.trim();
+
+const folderName = validatePathPart(
+  rawFolderName,
+  uploadType === "teaser" ? "Main Task" : "Folder name"
+);
 
         let rawImageName = "Statistic";
 
