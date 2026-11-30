@@ -1315,6 +1315,8 @@ const teaserMainTaskInput = document.getElementById("teaserMainTaskInput");
       const teaserNameContainer = document.getElementById("teaserNameContainer");
       const teaserNamingOption = document.getElementById("teaserNamingOption");
       const campaignNameField = document.getElementById("campaignName");
+      // Preserve the original Campaign Name for Teaser uploads.
+let teaserOriginalCampaignName = campaignNameField.value.trim();
       let detectedSalesOrg = null;
       let detectedLangCode = null;
       window.getScreenshotNamingData = () => ({
@@ -1339,25 +1341,27 @@ const teaserMainTaskInput = document.getElementById("teaserMainTaskInput");
       const typeBannerInput = document.querySelector("#typeBanner");
       const campaignNameInput = document.querySelector("#campaignName");
       let currentWeek = "";
-      function updateTeaserImageName() {
-        const campaignName = campaignNameField.value.trim();
+    function updateTeaserImageName() {
+  const campaignName = teaserOriginalCampaignName.trim();
 
-        if (!campaignName) {
-          bannerImageNameInput.value = "";
-          return;
-        }
+  if (!campaignName) {
+    bannerImageNameInput.value = "";
+    return;
+  }
 
-        const prefix = teaserNamingOption.value === "poe" ? "POE - " : "";
+  const prefix = teaserNamingOption.value === "poe" ? "POE - " : "";
 
-        bannerImageNameInput.value = `${prefix}${campaignName}`;
-      }
+  bannerImageNameInput.value = `${prefix}${campaignName}`;
+}
 
       campaignNameField.addEventListener("input", () => {
-        if (uploadTypeInput.value === "teaser") {
-          updateTeaserImageName();
-        }
-      });
+  // Always preserve the exact text entered by the user.
+  teaserOriginalCampaignName = campaignNameField.value.trim();
 
+  if (uploadTypeInput.value === "teaser") {
+    updateTeaserImageName();
+  }
+});
       teaserNamingOption.addEventListener("change", () => {
         if (uploadTypeInput.value === "teaser") {
           updateTeaserImageName();
@@ -2753,7 +2757,10 @@ const folderName = validatePathPart(
           country,
           folderName,
 
-          campaign: campaignNameField.value.trim(),
+          campaign:
+  uploadType === "teaser"
+    ? teaserOriginalCampaignName
+    : campaignNameField.value.trim(),
 
           salesOrg: uploadType === "teaser" ? "" : namingData.salesOrg || "",
 
