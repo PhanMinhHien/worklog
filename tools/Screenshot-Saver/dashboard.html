@@ -1300,35 +1300,43 @@ input:focus-visible {
         return element;
       }
 
-      function getUploadType(file) {
-        const type = String(file.uploadType || "").toLowerCase();
+     function getUploadType(file) {
+  const type = String(file.uploadType || "").toLowerCase();
 
-        if (type === "newsletter") {
-          return "newsletter";
-        }
+  if (type === "newsletter") {
+    return "newsletter";
+  }
 
-        if (
-          type === "banners" ||
-          type === "banner" ||
-          type === "banners upload"
-        ) {
-          return "banners";
-        }
+  if (
+    type === "banners" ||
+    type === "banner" ||
+    type === "banners upload"
+  ) {
+    return "banners";
+  }
 
-        return "other";
-      }
+  if (type === "teaser") {
+    return "teaser";
+  }
+
+  return "other";
+}
 
       function getTypeLabel(type) {
-        if (type === "newsletter") {
-          return "Newsletter";
-        }
+  if (type === "newsletter") {
+    return "Newsletter";
+  }
 
-        if (type === "banners") {
-          return "Banners Upload";
-        }
+  if (type === "banners") {
+    return "Banners Upload";
+  }
 
-        return "Other uploads";
-      }
+  if (type === "teaser") {
+    return "Teaser";
+  }
+
+  return "Other uploads";
+}
 
       function getWeekLabel(file) {
         return file.week !== undefined && file.week !== null
@@ -1360,29 +1368,37 @@ input:focus-visible {
       // =====================================
 
       function groupFiles(files) {
-        const result = {
-          newsletter: {},
-          banners: {},
-          other: {},
-        };
+  const result = {
+    newsletter: {},
+    banners: {},
+    teaser: [],
+    other: {},
+  };
 
-        files.forEach((file) => {
-          const type = getUploadType(file);
+  files.forEach((file) => {
+    const type = getUploadType(file);
 
-          const weekKey =
-            file.week !== undefined && file.week !== null
-              ? String(file.week)
-              : "unknown";
+    // Teaser is grouped directly by Folder Name (Main Task).
+    // It does not use Week grouping.
+    if (type === "teaser") {
+      result.teaser.push(file);
+      return;
+    }
 
-          if (!result[type][weekKey]) {
-            result[type][weekKey] = [];
-          }
+    const weekKey =
+      file.week !== undefined && file.week !== null
+        ? String(file.week)
+        : "unknown";
 
-          result[type][weekKey].push(file);
-        });
+    if (!result[type][weekKey]) {
+      result[type][weekKey] = [];
+    }
 
-        return result;
-      }
+    result[type][weekKey].push(file);
+  });
+
+  return result;
+}
 
       // =====================================
       // RENDER DASHBOARD
@@ -1406,50 +1422,108 @@ input:focus-visible {
           return;
         }
 
-        const typeOrder = ["newsletter", "banners", "other"];
+        const typeOrder = ["newsletter", "banners", "teaser", "other"];
 
-        typeOrder.forEach((type) => {
-          const weeks = grouped[type];
+typeOrder.forEach((type) => {
+  const typeFiles = grouped[type];
 
-          const weekKeys = Object.keys(weeks);
+  // =====================================
+  // TEASER: GROUP DIRECTLY BY MAIN TASK
+  // =====================================
 
-          if (!weekKeys.length) return;
+  if (type === "teaser") {
+    if (!typeFiles.length) return;
 
-          const typeTotal = weekKeys.reduce(
-            (sum, key) => sum + weeks[key].length,
-            0,
-          );
+    const typeSection = document.createElement("details");
+    typeSection.className = "type-section";
+    typeSection.open = true;
 
-          const typeSection = document.createElement("details");
-          typeSection.className = "type-section";
-          typeSection.open = true;
+    const typeHeader = createElement("summary", "type-header");
 
-          const typeHeader = createElement("summary", "type-header");
+    typeHeader.appendChild(
+      createElement("span", "type-title", "Teaser"),
+    );
 
-          typeHeader.appendChild(
-            createElement("span", "type-title", getTypeLabel(type)),
-          );
+    typeHeader.appendChild(
+      createElement("span", "count", `${typeFiles.length} files`),
+    );
 
-          typeHeader.appendChild(
-            createElement("span", "count", `${typeTotal} files`),
-          );
+    const typeContent = createElement("div", "type-content");
 
-          const typeContent = createElement("div", "type-content");
+    // Group by Main Task / Folder Name.
+    const folderGroups = {};
 
-          typeSection.append(typeHeader, typeContent);
+    typeFiles.forEach((file) => {
+      const folder = getFolderName(file);
 
-          weekKeys.sort(sortWeeks);
+      if (!folderGroups[folder]) {
+        folderGroups[folder] = [];
+      }
 
-          weekKeys.forEach((weekKey) => {
-            const weekFiles = weeks[weekKey];
+      folderGroups[folder].push(file);
+    });
 
-            const weekSection = createWeekSection(type, weekKey, weekFiles);
+    Object.keys(folderGroups)
+      .sort((a, b) => a.localeCompare(b))
+      .forEach((folder) => {
+        const folderFiles = folderGroups[folder];
 
-            typeContent.appendChild(weekSection);
-          });
+        typeContent.appendChild(
+          createFolderSection(folder, folderFiles),
+        );
+      });
 
-          fileTree.appendChild(typeSection);
-        });
+    typeSection.append(typeHeader, typeContent);
+    fileTree.appendChild(typeSection);
+
+    return;
+  }
+
+  // =====================================
+  // NEWSLETTER / BANNERS / OTHER
+  // KEEP EXISTING WEEK GROUPING
+  // =====================================
+
+  const weeks = typeFiles;
+  const weekKeys = Object.keys(weeks);
+
+  if (!weekKeys.length) return;
+
+  const typeTotal = weekKeys.reduce(
+    (sum, key) => sum + weeks[key].length,
+    0,
+  );
+
+  const typeSection = document.createElement("details");
+  typeSection.className = "type-section";
+  typeSection.open = true;
+
+  const typeHeader = createElement("summary", "type-header");
+
+  typeHeader.appendChild(
+    createElement("span", "type-title", getTypeLabel(type)),
+  );
+
+  typeHeader.appendChild(
+    createElement("span", "count", `${typeTotal} files`),
+  );
+
+  const typeContent = createElement("div", "type-content");
+
+  typeSection.append(typeHeader, typeContent);
+
+  weekKeys.sort(sortWeeks);
+
+  weekKeys.forEach((weekKey) => {
+    const weekFiles = weeks[weekKey];
+
+    const weekSection = createWeekSection(type, weekKey, weekFiles);
+
+    typeContent.appendChild(weekSection);
+  });
+
+  fileTree.appendChild(typeSection);
+});
 
         updateSelectionBar();
       }
