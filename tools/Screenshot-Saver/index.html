@@ -1117,23 +1117,274 @@
         color: var(--muted);
         font-size: 12px;
       }
+
+     
+/* =====================================
+   ASSET LIBRARY — COMPACT LAYOUT
+===================================== */
+
+#assetLibrary .asset-library-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px auto;
+  gap: 10px;
+  align-items: center;
+  margin: 16px 0;
+}
+
+#assetLibrary .asset-library-toolbar input,
+#assetLibrary .asset-library-toolbar select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+#assetLibrary .asset-library-toolbar button {
+  white-space: nowrap;
+  margin: 0;
+}
+
+#assetLibrary .asset-library-stats {
+  margin: 10px 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#assetLibrary .asset-library-progress {
+  display: none;
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#assetLibrary .asset-library-progress.visible {
+  display: block;
+}
+
+/* Folder */
+#assetLibrary .asset-folder {
+  margin: 10px 0;
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+#assetLibrary .asset-folder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#assetLibrary .asset-folder-title {
+  flex: 1;
+  min-width: 180px;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+#assetLibrary .asset-folder-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#assetLibrary .asset-folder-actions button {
+  width: auto;
+  min-width: 0;
+  min-height: 30px;
+  margin: 0;
+  padding: 5px 9px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+#assetLibrary .asset-toggle-button {
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* File list */
+#assetLibrary .asset-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+#assetLibrary .asset-file-list[hidden] {
+  display: none !important;
+}
+
+#assetLibrary .asset-file-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 6px 4px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+#assetLibrary .asset-file-row:last-child {
+  border-bottom: 0;
+}
+
+#assetLibrary .asset-file-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+#assetLibrary .asset-file-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#assetLibrary .asset-file-meta {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+#assetLibrary .asset-status-downloaded {
+  color: #86c9a0;
+}
+
+#assetLibrary .asset-status-new {
+  color: #e9bd72;
+}
+
+#assetLibrary .asset-file-row button {
+  width: auto;
+  min-width: 65px;
+  min-height: 28px;
+  margin: 0;
+  padding: 4px 9px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+#assetLibrary .asset-delete-button {
+  color: #fecaca;
+  background: #452b31;
+  border-color: #704047;
+}
+
+#assetLibrary .asset-delete-button:hover {
+  background: #63343d;
+  border-color: #a34b58;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  #assetLibrary .asset-library-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  #assetLibrary .asset-library-toolbar button {
+    width: 100%;
+  }
+
+  #assetLibrary .asset-folder-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #assetLibrary .asset-folder-actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  #assetLibrary .asset-file-info {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  #assetLibrary .asset-file-name {
+    width: 100%;
+  }
+}
+
     </style>
   </head>
 
   <body>
-    <div id="rtdbLoginGate" style="position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(10, 12, 18, 0.97)">
-      <div style="width: min(420px, 100%); padding: 28px; border-radius: 16px; background: #20232b; color: #fff; border: 1px solid #454957">
+    <div
+      id="rtdbLoginGate"
+      style="
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(10, 12, 18, 0.97);
+      "
+    >
+      <div
+        style="
+          width: min(420px, 100%);
+          padding: 28px;
+          border-radius: 16px;
+          background: #20232b;
+          color: #fff;
+          border: 1px solid #454957;
+        "
+      >
         <h2>🔐 Screenshot Saver</h2>
         <p>Sign in with your admin account.</p>
 
         <form id="rtdbLoginForm">
           <label>Email</label>
-          <input id="rtdbEmail" type="email" required autocomplete="username" style="width: 100%; padding: 12px; margin: 6px 0 14px" />
+          <input
+            id="rtdbEmail"
+            type="email"
+            required
+            autocomplete="username"
+            style="width: 100%; padding: 12px; margin: 6px 0 14px"
+          />
 
           <label>Password</label>
-          <input id="rtdbPassword" type="password" required autocomplete="current-password" style="width: 100%; padding: 12px; margin: 6px 0 14px" />
+          <input
+            id="rtdbPassword"
+            type="password"
+            required
+            autocomplete="current-password"
+            style="width: 100%; padding: 12px; margin: 6px 0 14px"
+          />
 
-          <button id="rtdbLoginButton" type="submit" style="width: 100%; padding: 12px">Sign in</button>
+          <button
+            id="rtdbLoginButton"
+            type="submit"
+            style="width: 100%; padding: 12px"
+          >
+            Sign in
+          </button>
         </form>
 
         <p id="rtdbLoginError" style="color: #ff9999"></p>
@@ -1144,10 +1395,21 @@
       <!-- PAGE INTRO -->
       <div class="workspace-intro">
         <h1>Screenshot workspace</h1>
-        <p>Upload your screenshots, organize your files and generate naming conventions in one place.</p>
+        <p>
+          Upload your screenshots, organize your files and generate naming
+          conventions in one place.
+        </p>
       </div>
 
-      <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 12px 0 20px">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          flex-wrap: wrap;
+          margin: 12px 0 20px;
+        "
+      >
         <a href="dashboard.html">☷ Open File Dashboard</a>
         <span id="rtdbAdminEmail" style="font-size: 12px; opacity: 0.7"></span>
         <button type="button" id="rtdbLogoutButton">Sign out</button>
@@ -1160,7 +1422,9 @@
           <div class="section upload-panel">
             <h2>Save Screenshot</h2>
 
-            <p class="upload-description">Upload and save your screenshot to the selected folder.</p>
+            <p class="upload-description">
+              Upload and save your screenshot to the selected folder.
+            </p>
 
             <form id="uploadForm">
               <label>Upload Type:</label>
@@ -1171,29 +1435,38 @@
               </select>
 
               <label>Screenshot Image:</label>
-              <input type="file" id="screenshotInput" accept="image/*" required />
+              <input
+                type="file"
+                id="screenshotInput"
+                accept="image/*"
+                required
+              />
 
               <div id="normalFolderContainer">
-  <label>Folder Name:</label>
-  <input
-    type="text"
-    id="folderInput"
-    placeholder="Enter folder name..."
-    required
-  />
-</div>
-
-<div id="teaserMainTaskContainer" style="display: none">
-  <label for="teaserMainTaskInput">Main Task:</label>
-  <input
-    type="text"
-    id="teaserMainTaskInput"
-    placeholder="Enter Main Task..."
-  />
-</div>
+                <label>Folder Name:</label>
+                <input
+                  type="text"
+                  id="folderInput"
+                  placeholder="Enter folder name..."
+                  required
+                />
+              </div>
+<!-- 
+              <div id="teaserMainTaskContainer" style="display: none">
+                <label for="teaserMainTaskInput">Main Task:</label>
+                <input
+                  type="text"
+                  id="teaserMainTaskInput"
+                  placeholder="Enter Main Task..."
+                />
+              </div> -->
               <div id="bannerNameContainer" style="display: none">
                 <label for="bannerImageNameInput">Image Name:</label>
-                <input type="text" id="bannerImageNameInput" placeholder="Enter image name..." />
+                <input
+                  type="text"
+                  id="bannerImageNameInput"
+                  placeholder="Enter image name..."
+                />
               </div>
 
               <div id="teaserNameContainer" style="display: none">
@@ -1204,7 +1477,9 @@
                   <option value="poe">POE - Campaign Name</option>
                 </select>
 
-                <p style="font-size: 12px; opacity: 0.7; margin-top: 8px">The image name will be generated from Campaign Name.</p>
+                <p style="font-size: 12px; opacity: 0.7; margin-top: 8px">
+                  The image name will be generated from Campaign Name.
+                </p>
               </div>
 
               <button type="submit">Save Screenshot</button>
@@ -1219,7 +1494,10 @@
           <div id="Naming" class="section">
             <h2>Naming Convention</h2>
 
-            <p class="naming-intro">Enter your campaign details and generate the required naming information.</p>
+            <p class="naming-intro">
+              Enter your campaign details and generate the required naming
+              information.
+            </p>
 
             <!-- HIDDEN ORIGINAL FIELDS -->
             <div class="">
@@ -1231,17 +1509,38 @@
                 </select>
               </div>
 
-              <div class="form-group autocomplete-wrapper" style="display: none">
+              <div
+                class="form-group autocomplete-wrapper"
+                style="display: none"
+              >
                 <label for="vendor">Vendor*</label>
-                <input id="vendor" type="text" placeholder="Choose vendor..." autocomplete="off" />
+                <input
+                  id="vendor"
+                  type="text"
+                  placeholder="Choose vendor..."
+                  autocomplete="off"
+                />
                 <div id="vendorList" class="autocomplete-list"></div>
               </div>
 
-              <div id="languageInputWrapper" class="form-group autocomplete-wrapper" style="display: none">
+              <div
+                id="languageInputWrapper"
+                class="form-group autocomplete-wrapper"
+                style="display: none"
+              >
                 <label for="languageInput">Language*</label>
-                <input id="languageInput" type="text" placeholder="Type to search..." autocomplete="off" />
+                <input
+                  id="languageInput"
+                  type="text"
+                  placeholder="Type to search..."
+                  autocomplete="off"
+                />
                 <div id="languageList" class="autocomplete-list"></div>
-                <div id="salesOrgPopup" class="autocomplete-list" style="display: none"></div>
+                <div
+                  id="salesOrgPopup"
+                  class="autocomplete-list"
+                  style="display: none"
+                ></div>
               </div>
 
               <div class="form-group" style="display: none">
@@ -1251,11 +1550,26 @@
 
               <!-- CAMPAIGN NAME -->
               <div class="naming-main-fields">
-                <div class="">
-                  <label for="campaignName">Campaign Name*</label>
-                  <input type="text" id="campaignName" autocomplete="off" onblur="autoParseCampaignInfo()" placeholder="Enter campaign name..." />
-                </div>
-              </div>
+  <div>
+    <label for="campaignName">Campaign Name*</label>
+    <input
+      type="text"
+      id="campaignName"
+      autocomplete="off"
+      onblur="autoParseCampaignInfo()"
+      placeholder="Enter campaign name..."
+    />
+  </div>
+
+  <div id="teaserMainTaskContainer" style="display: none">
+    <label for="teaserMainTaskInput">Main Task*</label>
+    <input
+      type="text"
+      id="teaserMainTaskInput"
+      placeholder="Enter Main Task..."
+    />
+  </div>
+</div>
 
               <div class="form-group" style="display: none">
                 <label for="campaignID">Project ID*</label>
@@ -1264,7 +1578,7 @@
             </div>
 
             <!-- BANNER FIELDS -->
-            <div class="naming-banner-panel">
+            <div id="namingBannerPanel" class="naming-banner-panel">
               <div class="form-1">
                 <h3>Banner Fields POE</h3>
 
@@ -1283,7 +1597,12 @@
 
                 <div class="form-group">
                   <label for="idTicket">ID Ticket*</label>
-                  <input type="text" id="idTicket" autocomplete="off" placeholder="Enter ticket ID..." />
+                  <input
+                    type="text"
+                    id="idTicket"
+                    autocomplete="off"
+                    placeholder="Enter ticket ID..."
+                  />
                 </div>
               </div>
             </div>
@@ -1299,6 +1618,40 @@
       </div>
     </div>
 
+    <!-- ASSET LIBRARY -->
+    <section id="assetLibrary" class="section">
+      <h2>Asset Library</h2>
+
+      <p class="upload-description">
+        Search, download and manage your uploaded screenshots.
+      </p>
+
+      <div class="asset-library-toolbar">
+        <input
+          type="search"
+          id="assetSearch"
+          placeholder="Search files, campaigns or folders..."
+        />
+
+        <select id="assetTypeFilter">
+          <option value="all">All upload types</option>
+          <option value="newsletter">Newsletter</option>
+          <option value="banners">Banners Upload</option>
+          <option value="teaser">Teaser</option>
+        </select>
+
+        <button type="button" id="refreshAssetLibrary">↻ Refresh</button>
+      </div>
+
+      <div id="assetLibraryStats" class="asset-library-stats">
+        Loading assets...
+      </div>
+
+      <div id="assetLibraryProgress" class="asset-library-progress"></div>
+
+      <div id="assetLibraryContent">Loading...</div>
+    </section>
+
     <!-- GIỮ NGUYÊN TOÀN BỘ SCRIPT GỐC BÊN DƯỚI -->
     <script>
       const form = document.getElementById("uploadForm");
@@ -1306,17 +1659,32 @@
       const screenshotInput = document.getElementById("screenshotInput");
       const folderInput = document.getElementById("folderInput");
       const uploadTypeInput = document.getElementById("uploadType");
-      const normalFolderContainer = document.getElementById("normalFolderContainer");
-const teaserMainTaskContainer = document.getElementById("teaserMainTaskContainer");
-const teaserMainTaskInput = document.getElementById("teaserMainTaskInput");
-      const bannerNameContainer = document.getElementById("bannerNameContainer");
-      const bannerImageNameInput = document.getElementById("bannerImageNameInput");
+      const normalFolderContainer = document.getElementById(
+        "normalFolderContainer",
+      );
+      const teaserMainTaskContainer = document.getElementById(
+        "teaserMainTaskContainer",
+      );
+      const namingBannerPanel = document.getElementById(
+  "namingBannerPanel",
+);
+      const teaserMainTaskInput = document.getElementById(
+        "teaserMainTaskInput",
+      );
+      const bannerNameContainer = document.getElementById(
+        "bannerNameContainer",
+      );
+      const bannerImageNameInput = document.getElementById(
+        "bannerImageNameInput",
+      );
 
-      const teaserNameContainer = document.getElementById("teaserNameContainer");
+      const teaserNameContainer = document.getElementById(
+        "teaserNameContainer",
+      );
       const teaserNamingOption = document.getElementById("teaserNamingOption");
       const campaignNameField = document.getElementById("campaignName");
       // Preserve the original Campaign Name for Teaser uploads.
-let teaserOriginalCampaignName = campaignNameField.value.trim();
+      let teaserOriginalCampaignName = campaignNameField.value.trim();
       let detectedSalesOrg = null;
       let detectedLangCode = null;
       window.getScreenshotNamingData = () => ({
@@ -1341,27 +1709,27 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
       const typeBannerInput = document.querySelector("#typeBanner");
       const campaignNameInput = document.querySelector("#campaignName");
       let currentWeek = "";
-    function updateTeaserImageName() {
-  const campaignName = teaserOriginalCampaignName.trim();
+      function updateTeaserImageName() {
+        const campaignName = teaserOriginalCampaignName.trim();
 
-  if (!campaignName) {
-    bannerImageNameInput.value = "";
-    return;
-  }
+        if (!campaignName) {
+          bannerImageNameInput.value = "";
+          return;
+        }
 
-  const prefix = teaserNamingOption.value === "poe" ? "POE - " : "";
+        const prefix = teaserNamingOption.value === "poe" ? "POE - " : "";
 
-  bannerImageNameInput.value = `${prefix}${campaignName}`;
-}
+        bannerImageNameInput.value = `${prefix}${campaignName}`;
+      }
 
       campaignNameField.addEventListener("input", () => {
-  // Always preserve the exact text entered by the user.
-  teaserOriginalCampaignName = campaignNameField.value.trim();
+        // Always preserve the exact text entered by the user.
+        teaserOriginalCampaignName = campaignNameField.value.trim();
 
-  if (uploadTypeInput.value === "teaser") {
-    updateTeaserImageName();
-  }
-});
+        if (uploadTypeInput.value === "teaser") {
+          updateTeaserImageName();
+        }
+      });
       teaserNamingOption.addEventListener("change", () => {
         if (uploadTypeInput.value === "teaser") {
           updateTeaserImageName();
@@ -1378,7 +1746,8 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
 
         if (!week || !type || !campaign) return;
 
-        bannerNameInput.value = `${week}_${type}_${campaign}_${idTicket}`.trim();
+        bannerNameInput.value =
+          `${week}_${type}_${campaign}_${idTicket}`.trim();
       }
 
       idTicketInput.addEventListener("input", updateImageName);
@@ -1412,7 +1781,11 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
             countryCode = val.slice(0, 2);
           }
 
-          if (countryCode && /^[A-Z]{2}$/.test(countryCode) && !folderManuallyEdited) {
+          if (
+            countryCode &&
+            /^[A-Z]{2}$/.test(countryCode) &&
+            !folderManuallyEdited
+          ) {
             folderInput.value = countryCode;
           }
 
@@ -1424,7 +1797,8 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
         }
       });
 
-      function handleUploadTypeChange() {
+     
+function handleUploadTypeChange() {
   const uploadType = uploadTypeInput.value;
 
   localStorage.setItem("selectedUploadType", uploadType);
@@ -1432,6 +1806,7 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
   // Reset conditional fields
   normalFolderContainer.style.display = "block";
   teaserMainTaskContainer.style.display = "none";
+  namingBannerPanel.style.display = "block";
 
   bannerNameContainer.style.display = "none";
   teaserNameContainer.style.display = "none";
@@ -1442,7 +1817,6 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
 
   if (uploadType === "banners") {
     folderInput.readOnly = false;
-
     folderInput.setAttribute("required", "true");
 
     bannerNameContainer.style.display = "block";
@@ -1451,14 +1825,18 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
     const val = bannerImageNameInput.value.trim();
 
     if (val.length >= 2) {
-      folderInput.dispatchEvent(new Event("input", { bubbles: true }));
+      folderInput.dispatchEvent(
+        new Event("input", { bubbles: true })
+      );
     }
 
   } else if (uploadType === "teaser") {
-    // Show dedicated Main Task field
+    // Hide normal folder and Banner Fields POE
     normalFolderContainer.style.display = "none";
-    teaserMainTaskContainer.style.display = "block";
+    namingBannerPanel.style.display = "none";
 
+    // Show Main Task under Campaign Name
+    teaserMainTaskContainer.style.display = "block";
     teaserMainTaskInput.setAttribute("required", "true");
 
     teaserNameContainer.style.display = "block";
@@ -1477,6 +1855,7 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
     detectedLangCode = null;
   }
 }
+
       uploadTypeInput.addEventListener("change", handleUploadTypeChange);
       const savedUploadType = localStorage.getItem("selectedUploadType");
       if (savedUploadType) {
@@ -1922,7 +2301,9 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
       ];
       function renderVendorList(value) {
         vendorListDiv.innerHTML = "";
-        const filtered = vendorList.filter((vendor) => vendor.toLowerCase().startsWith(value.toLowerCase()));
+        const filtered = vendorList.filter((vendor) =>
+          vendor.toLowerCase().startsWith(value.toLowerCase()),
+        );
         if (!value.trim()) {
           vendorListDiv.style.display = "none";
           return;
@@ -1954,7 +2335,9 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
           vendorListDiv.style.display = "none";
           return;
         }
-        const exactMatch = vendorList.find((vendor) => vendor.toLowerCase() === val.toLowerCase());
+        const exactMatch = vendorList.find(
+          (vendor) => vendor.toLowerCase() === val.toLowerCase(),
+        );
         if (exactMatch) {
           this.value = exactMatch;
           vendorListDiv.style.display = "none";
@@ -1982,7 +2365,32 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
           showSalesOrgPopup(lang);
         }
       });
-      const languageOptions = ["DE", "FR", "NL", "EN", "ES", "IT", "DK", "NO", "SE", "EE", "LV", "LT", "PL", "PT", "FI", "SI", "HR", "SK", "CZ", "HU", "RO", "BG", "SER", "ME"];
+      const languageOptions = [
+        "DE",
+        "FR",
+        "NL",
+        "EN",
+        "ES",
+        "IT",
+        "DK",
+        "NO",
+        "SE",
+        "EE",
+        "LV",
+        "LT",
+        "PL",
+        "PT",
+        "FI",
+        "SI",
+        "HR",
+        "SK",
+        "CZ",
+        "HU",
+        "RO",
+        "BG",
+        "SER",
+        "ME",
+      ];
       function handleSingleSalesOrg(lang) {
         const codes = salesOrgMap[lang] || [];
         if (codes.length === 1) {
@@ -2107,7 +2515,10 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
       function getCurrentWeek() {
         const now = new Date();
         const start = new Date(now.getFullYear(), 0, 1);
-        const diff = now - start + (start.getTimezoneOffset() - now.getTimezoneOffset()) * 60000;
+        const diff =
+          now -
+          start +
+          (start.getTimezoneOffset() - now.getTimezoneOffset()) * 60000;
         const oneWeek = 604800000;
         return String(Math.ceil(diff / oneWeek)).padStart(2, "0");
       }
@@ -2176,7 +2587,8 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
         const langInput = document.getElementById("languageInput");
         const idTicketEl = document.getElementById("idTicket");
         const campaignIDEl = document.getElementById("campaignID");
-        const bannerProofSection = document.getElementById("bannerProofSection");
+        const bannerProofSection =
+          document.getElementById("bannerProofSection");
         const typeBanner = document.getElementById("typeBanner");
         const typeBannerVal = typeBanner?.value.trim();
         const idTicketVal = idTicketEl?.value.trim();
@@ -2187,7 +2599,8 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
           const el = document.getElementById(id);
           return el && el.value.trim() !== "";
         });
-        const showProof = typeBannerVal !== "" && idTicketVal !== "" && isLangValid;
+        const showProof =
+          typeBannerVal !== "" && idTicketVal !== "" && isLangValid;
 
         if (allFilled) {
           langInput.classList.remove("disabled");
@@ -2204,7 +2617,17 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
         }
       }
       document.addEventListener("DOMContentLoaded", () => {
-        const fields = ["vendor", "campaignName", "campaignID", "idTicket", "programCode", "bannerPosition", "bannerSize", "customDate", "languageInput"];
+        const fields = [
+          "vendor",
+          "campaignName",
+          "campaignID",
+          "idTicket",
+          "programCode",
+          "bannerPosition",
+          "bannerSize",
+          "customDate",
+          "languageInput",
+        ];
         fields.forEach((id) => {
           const el = document.getElementById(id);
           if (el) {
@@ -2247,7 +2670,8 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
         typeBanner = document.getElementById("typeBanner").value;
         const selectedDate = document.getElementById("customDate").value;
         const dateObj = selectedDate ? new Date(selectedDate) : new Date();
-        const countryCode = languageInput.value.trim().toUpperCase() || selectedCode || lang;
+        const countryCode =
+          languageInput.value.trim().toUpperCase() || selectedCode || lang;
         const week = getWeekNumber(dateObj);
         if (!typeBanner) {
           document.getElementById("proofNameResult").innerHTML = "";
@@ -2260,7 +2684,10 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
         </div>
     `;
         document.getElementById("typeBanner").addEventListener("change", () => {
-          const lang = document.getElementById("languageInput").value.trim().toUpperCase();
+          const lang = document
+            .getElementById("languageInput")
+            .value.trim()
+            .toUpperCase();
           if (lang && languageOptions.includes(lang)) {
             const salesOrgs = salesOrgMap[lang] || [];
             if (salesOrgs.length > 0) {
@@ -2282,7 +2709,13 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
         const raw = campaignNameInput.value;
 
         if (!raw.trim()) return;
-
+        // TEASER: Preserve the complete original Campaign Name.
+        // Do not let the naming parser shorten or overwrite it.
+        if (uploadTypeInput.value === "teaser") {
+          teaserOriginalCampaignName = raw.trim();
+          updateTeaserImageName();
+          return;
+        }
         const { langCode, campaign, campaignID } = parseCampaignInfo(raw);
 
         // =========================================
@@ -2296,7 +2729,10 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
           // Dùng nguyên tên gốc để tạo Image Name
           updateImageName();
 
-          console.log("⚠ Campaign format not recognized. Using original name:", raw);
+          console.log(
+            "⚠ Campaign format not recognized. Using original name:",
+            raw,
+          );
 
           return;
         }
@@ -2405,7 +2841,8 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
           // Keep everything before the opening *
           // Append the content inside *...*
           // Remove everything after the closing *
-          rawCampaign = rawCampaign.slice(0, markerMatch.index) + " " + campaignID;
+          rawCampaign =
+            rawCampaign.slice(0, markerMatch.index) + " " + campaignID;
         } else {
           // Remove date if there is no *...* marker
           rawCampaign = rawCampaign.replace(/\b\d{4}-\d{2}-\d{2}\b/, "").trim();
@@ -2431,7 +2868,11 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
         campaign = campaign
           .split(/\s+/)
           .map((word) => {
-            if (/\d/.test(word) || /^[A-Z0-9]+$/.test(word) || /[^a-zA-Z0-9]/.test(word)) {
+            if (
+              /\d/.test(word) ||
+              /^[A-Z0-9]+$/.test(word) ||
+              /[^a-zA-Z0-9]/.test(word)
+            ) {
               return word;
             }
 
@@ -2456,7 +2897,9 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
       });
       function generateNames(_, __) {
         // const rawCampaign = document.getElementById("campaignName").value.replace(/\s+/g, "");
-        const rawCampaign = document.getElementById("campaignName").value.trim();
+        const rawCampaign = document
+          .getElementById("campaignName")
+          .value.trim();
 
         const parsed = parseCampaignInfo(rawCampaign);
         if (parsed.campaign) {
@@ -2469,7 +2912,9 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
           document.getElementById("languageInput").value = parsed.langCode;
         }
         const vendor = document.getElementById("vendor").value.toLowerCase();
-        const campaign = document.getElementById("campaignName").value.replace(/\s+/g, "");
+        const campaign = document
+          .getElementById("campaignName")
+          .value.replace(/\s+/g, "");
         const langCode = document.getElementById("languageInput").value;
         const project = document.getElementById("campaignID").value.trim();
         const programCode = document.getElementById("programCode").value;
@@ -2509,7 +2954,10 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
         const typeBannerInput = document.getElementById("typeBanner");
         if (typeBannerInput) {
           typeBannerInput.addEventListener("input", () => {
-            const lang = document.getElementById("languageInput").value.trim().toUpperCase();
+            const lang = document
+              .getElementById("languageInput")
+              .value.trim()
+              .toUpperCase();
             const salesOrgs = salesOrgMap[lang] || [];
             const selectedCode = salesOrgs.length === 1 ? salesOrgs[0] : "";
             generateProofName(lang, selectedCode);
@@ -2555,13 +3003,24 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
         return { salesOrg, langCode };
       }
     </script>
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script type="module">
       import { auth, db, ADMIN_UID } from "./firebase-config.js";
 
-      import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+      import {
+        onAuthStateChanged,
+        signInWithEmailAndPassword,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-      import { ref, get, set, remove } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+      import {
+  ref,
+  get,
+  set,
+  remove,
+  update,
+  onValue,
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
       const loginGate = document.getElementById("rtdbLoginGate");
       const loginForm = document.getElementById("rtdbLoginForm");
@@ -2583,34 +3042,58 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
         loginButton.disabled = true;
 
         try {
-          await signInWithEmailAndPassword(auth, document.getElementById("rtdbEmail").value.trim(), document.getElementById("rtdbPassword").value);
+          await signInWithEmailAndPassword(
+            auth,
+            document.getElementById("rtdbEmail").value.trim(),
+            document.getElementById("rtdbPassword").value,
+          );
         } catch (error) {
           console.error(error);
-          loginError.textContent = "Login failed. Please check your email and password.";
+          loginError.textContent =
+            "Login failed. Please check your email and password.";
         } finally {
           loginButton.disabled = false;
         }
       });
 
-      document.getElementById("rtdbLogoutButton").addEventListener("click", () => signOut(auth));
+      document
+        .getElementById("rtdbLogoutButton")
+        .addEventListener("click", () => signOut(auth));
 
       onAuthStateChanged(auth, async (user) => {
-        if (user && ADMIN_UID !== "PASTE_ADMIN_UID_HERE" && user.uid === ADMIN_UID) {
+        if (
+          user &&
+          ADMIN_UID !== "PASTE_ADMIN_UID_HERE" &&
+          user.uid === ADMIN_UID
+        ) {
           currentAdmin = user;
           loginGate.style.display = "none";
 
-          document.getElementById("rtdbAdminEmail").textContent = user.email || "Admin";
+          document.getElementById("rtdbAdminEmail").textContent =
+            user.email || "Admin";
 
           loginError.textContent = "";
+          await loadAssetLibrary();
         } else {
-          currentAdmin = null;
-          loginGate.style.display = "flex";
+  // Stop listening to Firebase when admin signs out.
+  if (assetLibraryUnsubscribe) {
+    assetLibraryUnsubscribe();
+    assetLibraryUnsubscribe = null;
+  }
+
+  assetLibraryFiles = [];
+  assetLibraryContent.innerHTML = "";
+  assetLibraryStats.textContent = "Please sign in to view assets.";
+
+  currentAdmin = null;
+  loginGate.style.display = "flex";
 
           if (user) {
             loginError.textContent = "This account is not authorized.";
             await signOut(auth);
           } else if (ADMIN_UID === "PASTE_ADMIN_UID_HERE") {
-            loginError.textContent = "Please configure ADMIN_UID in firebase-config.js.";
+            loginError.textContent =
+              "Please configure ADMIN_UID in firebase-config.js.";
           }
         }
       });
@@ -2620,7 +3103,9 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
       // =====================================
 
       function getISOWeek(date = new Date()) {
-        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const d = new Date(
+          Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+        );
 
         d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
 
@@ -2639,7 +3124,12 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
       }
 
       function validatePathPart(value, label) {
-        if (!value || value === "." || value === ".." || /[\/\\\u0000-\u001f]/.test(value)) {
+        if (
+          !value ||
+          value === "." ||
+          value === ".." ||
+          /[\/\\\u0000-\u001f]/.test(value)
+        ) {
           throw new Error(label + " is invalid.");
         }
 
@@ -2661,7 +3151,8 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
           const reader = new FileReader();
 
           reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(new Error("Could not read screenshot."));
+          reader.onerror = () =>
+            reject(new Error("Could not read screenshot."));
 
           reader.readAsDataURL(file);
         });
@@ -2681,15 +3172,15 @@ let teaserOriginalCampaignName = campaignNameField.value.trim();
           throw new Error("Invalid upload type.");
         }
 
-       const rawFolderName =
-  uploadType === "teaser"
-    ? teaserMainTaskInput.value.trim()
-    : folderInput.value.trim();
+        const rawFolderName =
+          uploadType === "teaser"
+            ? teaserMainTaskInput.value.trim()
+            : folderInput.value.trim();
 
-const folderName = validatePathPart(
-  rawFolderName,
-  uploadType === "teaser" ? "Main Task" : "Folder name"
-);
+        const folderName = validatePathPart(
+          rawFolderName,
+          uploadType === "teaser" ? "Main Task" : "Folder name",
+        );
 
         let rawImageName = "Statistic";
 
@@ -2704,7 +3195,10 @@ const folderName = validatePathPart(
           throw new Error("Please enter image name.");
         }
 
-        const imageName = validatePathPart(cleanImageName(rawImageName), "Image name");
+        const imageName = validatePathPart(
+          cleanImageName(rawImageName),
+          "Image name",
+        );
 
         const extension = getExtension(file.name);
 
@@ -2745,7 +3239,9 @@ const folderName = validatePathPart(
 
         const storagePath = `${folderPath}/${imageName}${extension}`;
 
-        const namingData = window.getScreenshotNamingData ? window.getScreenshotNamingData() : {};
+        const namingData = window.getScreenshotNamingData
+          ? window.getScreenshotNamingData()
+          : {};
 
         return {
           fileName: `${imageName}${extension}`,
@@ -2758,15 +3254,18 @@ const folderName = validatePathPart(
           folderName,
 
           campaign:
-  uploadType === "teaser"
-    ? teaserOriginalCampaignName
-    : campaignNameField.value.trim(),
+            uploadType === "teaser"
+              ? teaserOriginalCampaignName
+              : campaignNameField.value.trim(),
 
           salesOrg: uploadType === "teaser" ? "" : namingData.salesOrg || "",
 
           langCode: uploadType === "teaser" ? "" : namingData.langCode || "",
 
-          idTicket: uploadType === "banners" ? document.getElementById("idTicket").value.trim() : "",
+          idTicket:
+            uploadType === "banners"
+              ? document.getElementById("idTicket").value.trim()
+              : "",
 
           contentType: file.type,
           size: file.size,
@@ -2809,7 +3308,9 @@ const folderName = validatePathPart(
           const MAX_FILE_SIZE = 6 * 1024 * 1024;
 
           if (file.size > MAX_FILE_SIZE) {
-            throw new Error("Image is too large. Please use an image below 6 MB.");
+            throw new Error(
+              "Image is too large. Please use an image below 6 MB.",
+            );
           }
 
           const databaseKey = makeDatabaseKey(details.storagePath);
@@ -2822,7 +3323,9 @@ const folderName = validatePathPart(
           const existing = await get(metadataRef);
 
           if (existing.exists()) {
-            throw new Error("This filename already exists. Please use another name.");
+            throw new Error(
+              "This filename already exists. Please use another name.",
+            );
           }
 
           statusText.textContent = "Preparing screenshot...";
@@ -2854,7 +3357,8 @@ const folderName = validatePathPart(
             throw metadataError;
           }
 
-          statusText.textContent = "Uploaded successfully: " + details.storagePath;
+          statusText.textContent =
+            "Uploaded successfully: " + details.storagePath;
 
           statusText.style.color = "green";
         } catch (error) {
@@ -2878,6 +3382,521 @@ const folderName = validatePathPart(
           uploadButton.textContent = "Save Screenshot";
         }
       });
+
+      // =====================================
+      // ASSET LIBRARY
+      // =====================================
+
+      const assetSearch = document.getElementById("assetSearch");
+      const assetTypeFilter = document.getElementById("assetTypeFilter");
+      const assetLibraryStats = document.getElementById("assetLibraryStats");
+      const assetLibraryContent = document.getElementById(
+        "assetLibraryContent",
+      );
+      const assetLibraryProgress = document.getElementById(
+        "assetLibraryProgress",
+      );
+      const refreshAssetLibraryButton = document.getElementById(
+        "refreshAssetLibrary",
+      );
+
+   let assetLibraryFiles = [];
+let assetLibraryBusy = false;
+
+// Firebase realtime listener
+let assetLibraryUnsubscribe = null;
+      // -------------------------------------
+      // LOAD ASSETS
+      // -------------------------------------
+
+     
+function loadAssetLibrary(forceRefresh = false) {
+  if (!currentAdmin || currentAdmin.uid !== ADMIN_UID) return;
+
+  // Avoid creating duplicate Firebase listeners.
+  if (assetLibraryUnsubscribe && !forceRefresh) {
+    return;
+  }
+
+  // Remove the previous listener when manually refreshing.
+  if (assetLibraryUnsubscribe) {
+    assetLibraryUnsubscribe();
+    assetLibraryUnsubscribe = null;
+  }
+
+  assetLibraryStats.textContent = "Loading assets...";
+  assetLibraryContent.textContent = "Loading...";
+
+  assetLibraryUnsubscribe = onValue(
+    ref(db, "screenshotMetadata"),
+
+    (snapshot) => {
+      const data = snapshot.val() || {};
+
+      assetLibraryFiles = Object.entries(data).map(([id, item]) => ({
+        id,
+        ...item,
+      }));
+
+      assetLibraryFiles.sort(
+        (a, b) =>
+          (Number(b.createdAt) || 0) -
+          (Number(a.createdAt) || 0)
+      );
+
+      renderAssetLibrary();
+    },
+
+    (error) => {
+      console.error("Asset Library realtime error:", error);
+
+      assetLibraryStats.textContent = "Could not load assets.";
+      assetLibraryContent.textContent =
+        error.message || "Loading failed.";
+    }
+  );
+}
+
+
+      // -------------------------------------
+      // HELPERS
+      // -------------------------------------
+
+      function getAssetFolderPath(file) {
+        const path = String(file.storagePath || "").replace(/\\/g, "/");
+
+        const parts = path.split("/").filter(Boolean);
+
+        if (parts.length > 1) {
+          return parts.slice(0, -1).join("/");
+        }
+
+        return file.folderName || "Uncategorized";
+      }
+
+      function getAssetFolderLabel(folderPath) {
+        const parts = String(folderPath).split("/").filter(Boolean);
+
+        return parts[parts.length - 1] || "Uncategorized";
+      }
+
+      function assetSafeFileName(value) {
+        return (
+          String(value || "Screenshot")
+            .replace(/[<>:"/\\|?*\x00-\x1F]/g, "_")
+            .replace(/\s+/g, "_")
+            .replace(/^\.+|\.+$/g, "")
+            .slice(0, 150) || "Screenshot"
+        );
+      }
+
+      function assetGetBase64(imageData) {
+        if (typeof imageData !== "string" || !imageData.trim()) {
+          throw new Error("Image data is empty or invalid.");
+        }
+
+        let base64 = imageData.trim();
+
+        if (base64.startsWith("data:")) {
+          const commaIndex = base64.indexOf(",");
+
+          if (commaIndex === -1) {
+            throw new Error("Invalid image data URL.");
+          }
+
+          base64 = base64.slice(commaIndex + 1);
+        }
+
+        base64 = base64.replace(/\s/g, "");
+
+        if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+          throw new Error("Invalid Base64 image data.");
+        }
+
+        return base64;
+      }
+
+      function setAssetProgress(message) {
+        assetLibraryProgress.textContent = message;
+        assetLibraryProgress.classList.add("visible");
+      }
+
+      // -------------------------------------
+      // RENDER
+      // -------------------------------------
+
+      function renderAssetLibrary() {
+        const search = assetSearch.value.trim().toLowerCase();
+        const selectedType = assetTypeFilter.value;
+
+        const filteredFiles = assetLibraryFiles.filter((file) => {
+          const type = file.uploadType || "other";
+
+          if (selectedType !== "all" && type !== selectedType) {
+            return false;
+          }
+
+          const searchableText = [
+            file.fileName,
+            file.campaign,
+            file.folderName,
+            file.storagePath,
+            file.uploadType,
+          ]
+            .join(" ")
+            .toLowerCase();
+
+          return !search || searchableText.includes(search);
+        });
+
+        assetLibraryStats.textContent = `${filteredFiles.length} file(s) shown · ${assetLibraryFiles.length} total`;
+
+        assetLibraryContent.innerHTML = "";
+
+        if (!filteredFiles.length) {
+          assetLibraryContent.textContent = "No matching assets found.";
+          return;
+        }
+
+        const groups = {};
+
+        filteredFiles.forEach((file) => {
+          const folderPath = getAssetFolderPath(file);
+
+          if (!groups[folderPath]) {
+            groups[folderPath] = [];
+          }
+
+          groups[folderPath].push(file);
+        });
+
+        
+Object.keys(groups).sort().forEach(folderPath => {
+  const files = groups[folderPath];
+
+  const folder = document.createElement("div");
+  folder.className = "asset-folder";
+
+  // Folder header
+  const header = document.createElement("div");
+  header.className = "asset-folder-header";
+
+  const title = document.createElement("div");
+  title.className = "asset-folder-title";
+  title.textContent = `📁 ${folderPath}`;
+  title.title = folderPath;
+
+  // Folder actions
+  const actions = document.createElement("div");
+  actions.className = "asset-folder-actions";
+
+  // Show / Hide files
+  const toggleButton = document.createElement("button");
+  toggleButton.className = "asset-toggle-button";
+  toggleButton.textContent = `Show files (${files.length})`;
+
+  // File list - collapsed by default
+  const fileList = document.createElement("div");
+  fileList.className = "asset-file-list";
+  fileList.hidden = true;
+
+  toggleButton.addEventListener("click", () => {
+    fileList.hidden = !fileList.hidden;
+
+    toggleButton.textContent = fileList.hidden
+      ? `Show files (${files.length})`
+      : "Hide files";
+  });
+
+  // Download ZIP
+  const downloadButton = document.createElement("button");
+  downloadButton.textContent = "↓ ZIP";
+  downloadButton.title = "Download entire folder";
+
+  downloadButton.addEventListener("click", () => {
+    downloadAssetFolder(
+      files,
+      `${assetSafeFileName(getAssetFolderLabel(folderPath))}.zip`
+    );
+  });
+
+  // Download new only
+  const newButton = document.createElement("button");
+  newButton.textContent = "↓ New Only";
+  newButton.title = "Download files not downloaded before";
+
+  newButton.addEventListener("click", () => {
+    const newFiles = files.filter(file => !file.downloadedAt);
+
+    if (!newFiles.length) {
+      alert("All files in this folder have already been downloaded.");
+      return;
+    }
+
+    downloadAssetFolder(
+      newFiles,
+      `${assetSafeFileName(getAssetFolderLabel(folderPath))}_New.zip`
+    );
+  });
+
+  // Delete folder
+  const deleteFolderButton = document.createElement("button");
+  deleteFolderButton.className = "asset-delete-button";
+  deleteFolderButton.textContent = "Delete Folder";
+
+  deleteFolderButton.addEventListener("click", () => {
+    const completeFolderFiles = assetLibraryFiles.filter(
+      file => getAssetFolderPath(file) === folderPath
+    );
+
+    deleteAssetFiles(completeFolderFiles, folderPath);
+  });
+
+  actions.append(
+    toggleButton,
+    downloadButton,
+    newButton,
+    deleteFolderButton
+  );
+
+  header.append(title, actions);
+
+  // Individual files
+  files.forEach(file => {
+    const row = document.createElement("div");
+    row.className = "asset-file-row";
+
+    const info = document.createElement("div");
+    info.className = "asset-file-info";
+
+    const name = document.createElement("div");
+    name.className = "asset-file-name";
+    name.textContent = file.fileName || "Unnamed file";
+    name.title = file.fileName || "Unnamed file";
+
+    const meta = document.createElement("div");
+    meta.className = "asset-file-meta";
+
+    meta.textContent = file.downloadedAt
+      ? "Downloaded"
+      : "New";
+
+    meta.classList.add(
+      file.downloadedAt
+        ? "asset-status-downloaded"
+        : "asset-status-new"
+    );
+
+    info.append(name, meta);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "asset-delete-button";
+    deleteButton.textContent = "Delete";
+
+    deleteButton.addEventListener("click", () => {
+      deleteAssetFiles(
+        [file],
+        file.fileName || "this image"
+      );
+    });
+
+    row.append(info, deleteButton);
+    fileList.appendChild(row);
+  });
+
+  folder.append(header, fileList);
+  assetLibraryContent.appendChild(folder);
+});
+
+      }
+
+      // -------------------------------------
+      // DOWNLOAD ZIP
+      // -------------------------------------
+
+      async function downloadAssetFolder(files, zipName) {
+        if (assetLibraryBusy || !files.length) return;
+
+        if (typeof window.JSZip === "undefined") {
+          alert("JSZip could not be loaded. Please refresh the page.");
+          return;
+        }
+
+        assetLibraryBusy = true;
+
+        const zip = new JSZip();
+        const successfulFiles = [];
+        const failedFiles = [];
+
+        try {
+          for (let index = 0; index < files.length; index++) {
+            const file = files[index];
+
+            setAssetProgress(
+              `Preparing ZIP: ${index + 1}/${files.length} · ${file.fileName || "Image"}`,
+            );
+
+            try {
+              const snapshot = await get(
+                ref(db, `screenshotImages/${file.id}`),
+              );
+
+              if (!snapshot.exists()) {
+                throw new Error("Image data not found.");
+              }
+
+              const base64 = assetGetBase64(snapshot.val());
+
+              const zipPath = String(
+                file.storagePath || file.fileName || `${file.id}.png`,
+              )
+                .replace(/\\/g, "/")
+                .replace(/^\/+/, "");
+
+              zip.file(zipPath, base64, {
+                base64: true,
+                binary: true,
+                compression: "STORE",
+              });
+
+              successfulFiles.push(file);
+            } catch (error) {
+              console.error("Asset ZIP error:", file.fileName, error);
+              failedFiles.push(file);
+            }
+          }
+
+          if (!successfulFiles.length) {
+            throw new Error("No images could be added to the ZIP.");
+          }
+
+          setAssetProgress(
+            `Creating ZIP: ${successfulFiles.length}/${files.length} images...`,
+          );
+
+          const blob = await zip.generateAsync({
+            type: "blob",
+            compression: "STORE",
+          });
+
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+
+          link.href = url;
+          link.download = `${assetSafeFileName(zipName.replace(/\.zip$/i, ""))}.zip`;
+
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+          const downloadedAt = Date.now();
+          const updates = {};
+
+          successfulFiles.forEach((file) => {
+            updates[`screenshotMetadata/${file.id}/downloadedAt`] =
+              downloadedAt;
+
+            updates[`screenshotMetadata/${file.id}/downloadCount`] =
+              (Number(file.downloadCount) || 0) + 1;
+
+            file.downloadedAt = downloadedAt;
+            file.downloadCount = (Number(file.downloadCount) || 0) + 1;
+          });
+
+          await update(ref(db), updates);
+
+          renderAssetLibrary();
+
+          const report =
+            `Expected: ${files.length}\n` +
+            `Included: ${successfulFiles.length}\n` +
+            `Failed: ${failedFiles.length}`;
+
+          if (failedFiles.length) {
+            const names = failedFiles
+              .map((file) => file.fileName || file.id)
+              .join("\n");
+
+            setAssetProgress(
+              `ZIP created with ${successfulFiles.length}/${files.length} images.`,
+            );
+
+            alert(`${report}\n\nFiles not included:\n${names}`);
+          } else {
+            setAssetProgress(`✓ ZIP ready · ${successfulFiles.length} images`);
+          }
+        } catch (error) {
+          console.error("Asset ZIP creation failed:", error);
+          alert(error.message || "Could not create ZIP.");
+        } finally {
+          assetLibraryBusy = false;
+        }
+      }
+
+      // -------------------------------------
+      // DELETE FILES / FOLDER
+      // -------------------------------------
+
+      async function deleteAssetFiles(files, description) {
+        if (!files.length) return;
+
+        const uniqueFiles = [
+          ...new Map(files.map((file) => [file.id, file])).values(),
+        ];
+
+        const confirmed = confirm(
+          `Delete ${description}?\n\n` +
+            `${uniqueFiles.length} image(s) will be permanently deleted.\n` +
+            `Both image data and metadata will be removed.\n\n` +
+            `This action cannot be undone.`,
+        );
+
+        if (!confirmed) return;
+
+        try {
+          const updates = {};
+
+          uniqueFiles.forEach((file) => {
+            updates[`screenshotImages/${file.id}`] = null;
+            updates[`screenshotMetadata/${file.id}`] = null;
+          });
+
+          await update(ref(db), updates);
+
+          const deletedIds = new Set(uniqueFiles.map((file) => file.id));
+
+          assetLibraryFiles = assetLibraryFiles.filter(
+            (file) => !deletedIds.has(file.id),
+          );
+
+          renderAssetLibrary();
+
+          setAssetProgress(`✓ Deleted ${uniqueFiles.length} image(s).`);
+        } catch (error) {
+          console.error("Asset deletion failed:", error);
+
+          alert(
+            "Could not delete these files.\n\n" +
+              (error.message || "Please check Firebase permissions."),
+          );
+
+          await loadAssetLibrary();
+        }
+      }
+
+      // -------------------------------------
+      // EVENTS
+      // -------------------------------------
+
+      assetSearch.addEventListener("input", renderAssetLibrary);
+
+      assetTypeFilter.addEventListener("change", renderAssetLibrary);
+
+refreshAssetLibraryButton.addEventListener("click", () => {
+  loadAssetLibrary(true);
+});
     </script>
   </body>
 </html>

@@ -2172,54 +2172,87 @@ typeOrder.forEach((type) => {
 
         try {
           for (let index = 0; index < uniqueFiles.length; index++) {
-            const file = uniqueFiles[index];
+  const file = uniqueFiles[index];
 
-            zipProgress.textContent =
-              `Preparing ZIP: ${index + 1}/${uniqueFiles.length} — ` +
-              `${file.fileName || "Screenshot"}`;
+  zipProgress.textContent =
+    `Preparing ZIP: ${index + 1}/${uniqueFiles.length} — ` +
+    `${file.fileName || "Screenshot"}`;
 
-            stats.textContent = `Preparing ZIP: ${index + 1}/${uniqueFiles.length}`;
+  stats.textContent =
+    `Preparing ZIP: ${index + 1}/${uniqueFiles.length}`;
 
-            try {
-              // Fetch only when the user requests ZIP download.
+  let addedSuccessfully = false;
+  let lastError = null;
 
-              const imageData = await getImageData(file);
+  // Retry once if Firebase image retrieval or validation fails.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      // Clear the one-image cache before retrying.
+      if (attempt > 1) {
+        cachedImageId = null;
+        cachedImageData = null;
+      }
 
-              const zipPath = getZipPath(file);
+      const imageData = await getImageData(file);
 
-              // Avoid overwriting if two files have the same path.
+      const base64 = getBase64Content(imageData).replace(/\s/g, "");
 
-              let finalPath = zipPath;
-              let duplicateIndex = 1;
+      if (!base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+        throw new Error("Invalid or empty Base64 image data.");
+      }
 
-              while (zip.file(finalPath)) {
-                const dotIndex = zipPath.lastIndexOf(".");
+      const zipPath = getZipPath(file);
 
-                if (dotIndex > zipPath.lastIndexOf("/")) {
-                  finalPath =
-                    zipPath.slice(0, dotIndex) +
-                    `_${duplicateIndex}` +
-                    zipPath.slice(dotIndex);
-                } else {
-                  finalPath = `${zipPath}_${duplicateIndex}`;
-                }
+      // Avoid overwriting if two files have the same path.
+      let finalPath = zipPath;
+      let duplicateIndex = 1;
 
-                duplicateIndex++;
-              }
+      while (zip.file(finalPath)) {
+        const dotIndex = zipPath.lastIndexOf(".");
 
-              zip.file(finalPath, getBase64Content(imageData), {
-                base64: true,
-                binary: true,
-                compression: "STORE",
-              });
+        if (dotIndex > zipPath.lastIndexOf("/")) {
+          finalPath =
+            zipPath.slice(0, dotIndex) +
+            `_${duplicateIndex}` +
+            zipPath.slice(dotIndex);
+        } else {
+          finalPath = `${zipPath}_${duplicateIndex}`;
+        }
 
-              successfulFiles.push(file);
-            } catch (error) {
-              console.error(`Could not add ${file.fileName} to ZIP:`, error);
+        duplicateIndex++;
+      }
 
-              failedFiles.push(file);
-            }
-          }
+      zip.file(finalPath, base64, {
+        base64: true,
+        binary: true,
+        compression: "STORE"
+      });
+
+      successfulFiles.push(file);
+      addedSuccessfully = true;
+      lastError = null;
+
+      break;
+
+    } catch (error) {
+      lastError = error;
+
+      console.warn(
+        `ZIP attempt ${attempt}/2 failed for ${file.fileName}:`,
+        error
+      );
+    }
+  }
+
+  if (!addedSuccessfully) {
+    console.error(
+      `Could not add ${file.fileName} after retry:`,
+      lastError
+    );
+
+    failedFiles.push(file);
+  }
+}
 
           if (!successfulFiles.length) {
             throw new Error("No images could be added to the ZIP file.");
@@ -2289,13 +2322,17 @@ typeOrder.forEach((type) => {
               .map((file) => file.fileName || file.id)
               .join("\n");
 
-            showAppModal(
-              `ZIP created with ${successfulFiles.length} file(s).\n\n` +
-                `${failedFiles.length} file(s) could not be added:\n\n` +
-                failedNames,
-            );
+           showAppModal(
+  `ZIP download report\n\n` +
+    `Expected: ${uniqueFiles.length}\n` +
+    `Included: ${successfulFiles.length}\n` +
+    `Failed: ${failedFiles.length}\n\n` +
+    `Files not included:\n${failedNames}`,
+  "ZIP partially completed"
+);
           } else {
-            zipProgress.textContent = `✓ ZIP ready — ${successfulFiles.length} file(s)`;
+            zipProgress.textContent =
+  `✓ ZIP ready — ${successfulFiles.length}/${uniqueFiles.length} images`;
           }
         } catch (error) {
           console.error("ZIP download failed:", error);
