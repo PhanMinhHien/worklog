@@ -5,19 +5,23 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>AI Tag Image Editor</title>
     <style>
-    
+      
 :root {
   --bg: #0b1220;
+  --bg-deep: #080f1c;
   --panel: #111e32;
+  --panel-soft: #162740;
+  --panel-hover: #1b304d;
   --text: #e2eaf8;
   --muted: #91a4c0;
-  --line: #243653;
-
+  --line: #263a57;
+  --line-soft: rgba(145, 164, 192, 0.12);
   --accent: #60a5fa;
   --blue: #2563eb;
+  --blue-hover: #3b82f6;
   --danger: #f87171;
-
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  --success: #34d399;
+  --shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
 }
 
 * {
@@ -57,36 +61,52 @@ button {
 ========================================================= */
 
 .topbar {
-  height: 64px;
-  background: #111e32;
-  color: #f1f6ff;
-
+  height: 66px;
+  background: rgba(17, 30, 50, 0.96);
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  padding: 0 22px;
-
+  padding: 0 26px;
   position: sticky;
   top: 0;
   z-index: 20;
-
-  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
+}
+
+.brand::before {
+  content: "✦";
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(96, 165, 250, 0.13);
+  color: var(--accent);
+  font-size: 18px;
 }
 
 .brand span {
-  opacity: 0.55;
+  color: var(--muted);
+  font-size: 11px;
   font-weight: 500;
+  letter-spacing: 0;
+  margin-left: 2px;
 }
 
 .top-actions {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 9px;
 }
 
 /* =========================================================
@@ -94,41 +114,39 @@ button {
 ========================================================= */
 
 .btn {
+  min-height: 36px;
+  padding: 8px 13px;
   border: 1px solid var(--line);
-  background: #1b304d;
+  border-radius: 8px;
+  background: var(--panel-soft);
   color: #c5d7ef;
-
-  border-radius: 9px;
-  padding: 9px 13px;
-
+  font-size: 12px;
   font-weight: 700;
-
-  transition:
-    background 0.16s ease,
-    border-color 0.16s ease,
-    transform 0.16s ease;
+  transition: 0.18s ease;
 }
 
 .btn:hover {
-  background: #294568;
+  background: #223b5b;
   border-color: #45658e;
+  transform: translateY(-1px);
 }
 
 .btn.blue {
   background: var(--blue);
-  color: #fff;
   border-color: var(--blue);
+  color: white;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
 }
 
 .btn.blue:hover {
-  background: #3b82f6;
-  border-color: #3b82f6;
+  background: var(--blue-hover);
+  border-color: var(--blue-hover);
 }
 
 .btn.dark {
   background: #203b60;
-  color: #fff;
   border-color: #345078;
+  color: white;
 }
 
 .btn.dark:hover {
@@ -137,12 +155,14 @@ button {
 
 .btn.ghost {
   background: transparent;
-  color: #d5e4f8;
-  border-color: rgba(147, 197, 253, 0.2);
+  border-color: transparent;
+  color: #aebfd6;
 }
 
 .btn.ghost:hover {
-  background: rgba(96, 165, 250, 0.1);
+  background: rgba(96, 165, 250, 0.09);
+  border-color: var(--line);
+  color: white;
 }
 
 .btn.danger {
@@ -151,25 +171,27 @@ button {
 
 .btn.danger:hover {
   background: rgba(248, 113, 113, 0.1);
-  border-color: rgba(248, 113, 113, 0.35);
+  border-color: rgba(248, 113, 113, 0.3);
 }
 
-.small {
-  padding: 7px 10px;
-  font-size: 12px;
+.btn.small {
+  min-height: 30px;
+  padding: 6px 10px;
+  font-size: 11px;
 }
 
 /* =========================================================
-   LAYOUT
+   WORKSPACE LAYOUT
 ========================================================= */
 
 .layout {
   display: grid;
-  grid-template-columns: 310px minmax(420px, 1fr) 320px;
-  gap: 14px;
-  padding: 14px;
-  max-width: 1800px;
-  margin: auto;
+  grid-template-columns: 310px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  max-width: 1900px;
+  margin: 0 auto;
+  padding: 20px 24px 28px;
 }
 
 /* =========================================================
@@ -180,29 +202,28 @@ button {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: var(--shadow);
   overflow: hidden;
+  box-shadow: var(--shadow);
 }
 
 .panel-head {
-  padding: 14px 16px;
+  min-height: 49px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--line);
-
-  font-weight: 800;
-
   display: flex;
   justify-content: space-between;
   align-items: center;
-
-  color: #e2eaf8;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .panel-body {
-  padding: 14px 16px;
+  padding: 16px;
 }
 
 .section {
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .section:last-child {
@@ -210,32 +231,53 @@ button {
 }
 
 .section-title {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  margin-bottom: 11px;
+  color: #9db1cc;
+  font-size: 10px;
   font-weight: 800;
-  margin-bottom: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
 }
 
 /* =========================================================
-   UPLOAD
+   LEFT SETTINGS SIDEBAR
+========================================================= */
+
+.layout > aside:first-child {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #345078 transparent;
+}
+
+.layout > aside:first-child::-webkit-scrollbar {
+  width: 5px;
+}
+
+.layout > aside:first-child::-webkit-scrollbar-thumb {
+  background: #345078;
+  border-radius: 10px;
+}
+
+/* =========================================================
+   TAG LIBRARY
 ========================================================= */
 
 .drop {
-  border: 2px dashed #345078;
-  border-radius: 10px;
-  padding: 17px;
+  border: 1px dashed #345078;
+  border-radius: 9px;
+  padding: 15px;
   text-align: center;
-  transition: 0.15s;
   background: #14243b;
   color: #c5d7ef;
+  transition: 0.18s ease;
 }
 
 .drop.drag {
-  border-color: var(--blue);
-  background: #1a3150;
-  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.08);
+  border-color: var(--accent);
+  background: rgba(37, 99, 235, 0.12);
 }
 
 .drop input {
@@ -243,122 +285,113 @@ button {
 }
 
 .hint {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--muted);
-  line-height: 1.45;
+  line-height: 1.55;
 }
 
 .file-name {
-  font-size: 12px;
-  font-weight: 700;
-  margin-top: 8px;
-  word-break: break-word;
+  margin-top: 9px;
   color: #d5e4f8;
+  font-size: 11px;
+  font-weight: 700;
+  word-break: break-word;
 }
 
 .tag-preview {
-  margin-top: 10px;
+  display: none;
+  margin-top: 12px;
+  min-height: 95px;
+  padding: 13px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  padding: 8px;
-
   background:
     repeating-conic-gradient(
       #1b304d 0 25%,
       #14243b 0 50%
     ) 50% / 14px 14px;
-
-  display: none;
   text-align: center;
 }
 
 .tag-preview img {
   max-width: 100%;
-  max-height: 90px;
+  max-height: 85px;
   object-fit: contain;
 }
 
 /* =========================================================
-   CONTROLS
+   INPUTS
 ========================================================= */
 
 .control {
-  margin: 12px 0;
+  margin: 15px 0;
 }
 
 .control-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  margin-bottom: 7px;
-  font-size: 12px;
-  font-weight: 700;
+  margin-bottom: 9px;
   color: #d5e4f8;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .value {
-  color: var(--muted);
+  color: var(--accent);
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
+}
+
+.control-inline {
+  display: flex;
+  align-items: center;
+  gap: 11px;
 }
 
 .range {
   width: 100%;
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
 input[type="range"] {
-  accent-color: var(--blue);
+  height: 5px;
 }
 
-/* =========================================================
-   NUMBER INPUT
-========================================================= */
-
 input[type="number"],
-.number {
-  width: 78px;
-  min-height: 36px;
-
-  padding: 7px 9px;
-
+.number,
+.control-number {
+  width: 67px;
+  min-width: 67px;
+  min-height: 33px;
+  padding: 6px 8px;
   border: 1px solid #345078;
   border-radius: 7px;
-
-  background: #0d192b;
-  color: #e2eaf8;
-
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-
   outline: none;
+  background: #0d192b;
+  color: var(--text);
   color-scheme: dark;
-
-  transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease,
-    background 0.16s ease;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: 0.16s ease;
 }
 
 input[type="number"]:hover,
-.number:hover {
+.number:hover,
+.control-number:hover {
   border-color: #5276a6;
 }
 
 input[type="number"]:focus,
-.number:focus {
-  border-color: #60a5fa;
-
-  box-shadow:
-    0 0 0 3px rgba(96, 165, 250, 0.14);
+.number:focus,
+.control-number:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.12);
 }
-
-input[type="number"]::placeholder,
-.number::placeholder {
-  color: #7185a3;
-}
-
-/* Number spinner */
 
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
@@ -366,30 +399,18 @@ input[type="number"]::-webkit-outer-spin-button {
   cursor: pointer;
 }
 
-input[type="number"]::-webkit-inner-spin-button {
-  filter: brightness(1.2);
-}
-
-/* =========================================================
-   SELECT
-========================================================= */
-
 .select {
   width: 100%;
-  padding: 8px;
-
+  min-height: 37px;
+  padding: 8px 10px;
   border: 1px solid #345078;
   border-radius: 8px;
-
-  background-color: #0d192b;
-  color: #e2eaf8;
-
-  outline: none;
+  background: #0d192b;
+  color: var(--text);
   color-scheme: dark;
-
-  transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease;
+  font-size: 11px;
+  outline: none;
+  transition: 0.16s ease;
 }
 
 .select:hover {
@@ -397,8 +418,8 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 .select:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.14);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.12);
 }
 
 /* =========================================================
@@ -407,35 +428,31 @@ input[type="number"]::-webkit-inner-spin-button {
 
 .align-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 5px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
 }
 
 .align-btn {
-  padding: 7px 4px;
-
+  min-height: 34px;
+  padding: 6px 3px;
   border: 1px solid var(--line);
-  background: #172a46;
-
-  color: #b8cce6;
-
   border-radius: 7px;
-  font-size: 11px;
-
-  transition:
-    background 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease;
+  background: #172a46;
+  color: #aebfd6;
+  font-size: 10px;
+  font-weight: 600;
+  transition: 0.16s ease;
 }
 
 .align-btn:hover {
   background: #203b60;
   border-color: #45658e;
+  color: white;
 }
 
 .align-btn.active {
-  background: #1a3150;
   border-color: var(--blue);
+  background: rgba(37, 99, 235, 0.17);
   color: #93c5fd;
   font-weight: 800;
 }
@@ -446,71 +463,119 @@ input[type="number"]::-webkit-inner-spin-button {
 
 .divider {
   height: 1px;
+  margin: 17px 0;
   background: var(--line);
-  margin: 15px 0;
 }
 
 /* =========================================================
-   CANVAS
+   CANVAS WORKSPACE
 ========================================================= */
 
 .canvas-area {
-  min-height: calc(100vh - 92px);
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  gap: 13px;
+}
+
+.workspace-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.workspace-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.workspace-subtitle {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.workspace-tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .stage {
-  flex: 1;
-  min-height: 520px;
-
-  background: #091323;
-  border: 1px solid #243653;
-  border-radius: 12px;
-
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  padding: 18px;
-  position: relative;
+  min-height: 480px;
+  height: calc(100vh - 270px);
+  max-height: 780px;
+  padding: 26px;
   overflow: hidden;
+  border: 1px solid #263a57;
+  border-radius: 12px;
+  background: var(--bg-deep);
+  box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.15);
 }
 
 .stage.empty {
-  border: 1px dashed #345078;
+  border-style: dashed;
+  border-color: #345078;
 }
 
 .empty-state {
   text-align: center;
-  color: #b8cce6;
+  color: #aebfd6;
 }
 
 .empty-state .big {
-  font-size: 44px;
-  margin-bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 17px;
+  border: 1px solid #345078;
+  border-radius: 18px;
+  background: #14243b;
+  color: var(--accent);
+  font-size: 34px;
+}
+
+.empty-state .empty-title {
+  color: #e2eaf8;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.empty-state .empty-description {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
 }
 
 .canvas-wrap {
   position: relative;
-  max-width: 100%;
-  max-height: calc(100vh - 180px);
   display: none;
-  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
 }
 
 #preview {
   display: block;
   max-width: 100%;
-  max-height: calc(100vh - 180px);
+  max-height: calc(100vh - 340px);
   width: auto;
   height: auto;
 }
 
 .overlay {
   position: absolute;
-  pointer-events: none;
   display: none;
+  pointer-events: none;
   transform-origin: center;
 }
 
@@ -522,331 +587,923 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 /* =========================================================
-   STAGE BAR
+   STAGE TOOLBAR
 ========================================================= */
 
 .stage-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 11px 2px 0;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0 2px;
 }
 
 .file-info {
-  font-size: 12px;
-  color: var(--muted);
+  min-width: 0;
+  overflow: hidden;
+  color: #aebfd6;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* =========================================================
-   QUEUE
+   IMAGE QUEUE - HORIZONTAL FILMSTRIP
 ========================================================= */
 
+.queue-panel {
+  padding: 14px 16px;
+}
+
+.queue-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.queue-title {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.queue-subtitle {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.queue-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.queue-drop {
+  margin-bottom: 12px;
+  padding: 10px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px dashed #345078;
+  border-radius: 9px;
+  background: rgba(20, 36, 59, 0.55);
+  transition: 0.18s ease;
+}
+
+.queue-drop.drag {
+  border-color: var(--accent);
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.queue-drop .hint {
+  flex: 1;
+}
+
 .queue {
-  max-height: calc(100vh - 350px);
-  overflow: auto;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 112px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 3px 2px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #345078 transparent;
+}
+
+.queue::-webkit-scrollbar {
+  height: 5px;
+}
+
+.queue::-webkit-scrollbar-thumb {
+  background: #345078;
+  border-radius: 10px;
 }
 
 .thumb {
-  display: grid;
-  grid-template-columns: 58px 1fr auto;
-  gap: 9px;
-  align-items: center;
-
-  padding: 8px 0;
-
-  border-bottom: 1px solid var(--line);
+  position: relative;
+  display: flex;
+  flex: 0 0 138px;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #14243b;
+  cursor: pointer;
+  transition: 0.18s ease;
 }
 
-.thumb img {
-  width: 58px;
-  height: 58px;
-  object-fit: cover;
-  border-radius: 7px;
+.thumb:hover {
+  border-color: #5276a6;
   background: #1b304d;
 }
 
+.thumb.active {
+  border-color: var(--accent);
+  background: #1a3150;
+  box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.15);
+}
+
+.thumb img {
+  width: 100%;
+  height: 65px;
+  object-fit: contain;
+  border-radius: 5px;
+  background:
+    repeating-conic-gradient(
+      #203b60 0 25%,
+      #172a46 0 50%
+    ) 50% / 12px 12px;
+}
+
+.thumb-info {
+  min-width: 0;
+  padding: 0 2px;
+}
+
 .thumb-name {
-  font-size: 11px;
-  font-weight: 700;
-  word-break: break-word;
+  overflow: hidden;
   color: #d5e4f8;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .thumb-meta {
-  font-size: 10px;
+  margin-top: 3px;
   color: var(--muted);
-  margin-top: 2px;
+  font-size: 9px;
 }
 
-.remove {
-  border: 0;
-  background: transparent;
-  color: #7185a3;
-  font-size: 18px;
+.thumb .remove {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(11, 18, 32, 0.5);
+  border-radius: 6px;
+  background: rgba(8, 15, 28, 0.82);
+  color: #c5d7ef;
+  font-size: 15px;
+  opacity: 0;
+  transition: 0.16s ease;
 }
 
-.remove:hover {
-  color: var(--danger);
+.thumb:hover .remove {
+  opacity: 1;
+}
+
+.thumb .remove:hover {
+  background: #7f1d1d;
+  color: white;
+}
+
+.thumb-meta.settings-meta {
+  color: #93c5fd;
+  font-weight: 700;
 }
 
 /* =========================================================
-   STATS
+   QUEUE FOOTER / STATS
 ========================================================= */
 
-.stat {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+.queue-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 
-.stat-box {
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 10px;
-  background: #14243b;
+.queue-stats {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.stat-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .stat-label {
-  font-size: 10px;
   color: var(--muted);
+  font-size: 10px;
 }
 
 .stat-value {
-  font-size: 17px;
+  color: #d5e4f8;
+  font-size: 11px;
   font-weight: 800;
-  margin-top: 3px;
-  color: #e2eaf8;
+  font-variant-numeric: tabular-nums;
 }
 
-/* =========================================================
-   ACTIONS
-========================================================= */
-
-.actions {
-  display: grid;
+.queue-export {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
+#status {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
 /* =========================================================
-   NOTE
+   OUTPUT SETTINGS
 ========================================================= */
 
-.note {
-  background: #14243b;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 10px;
-  font-size: 11px;
-  color: #91a4c0;
-  line-height: 1.5;
+.output-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
 /* =========================================================
    RESPONSIVE
 ========================================================= */
 
-@media (max-width: 1150px) {
+@media (min-width: 1500px) {
   .layout {
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 22px;
+    padding: 24px 30px;
   }
 
-  .right {
-    grid-column: 1/-1;
-  }
-
-  .queue {
-    max-height: none;
-  }
-
-  .canvas-area {
-    min-height: 600px;
+  .stage {
+    min-height: 560px;
   }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 1050px) {
   .layout {
-    grid-template-columns: 1fr;
-  }
-
-  .right {
-    grid-column: auto;
-  }
-
-  .canvas-area {
-    min-height: 450px;
+    grid-template-columns: 275px minmax(0, 1fr);
+    gap: 13px;
+    padding: 14px;
   }
 
   .stage {
     min-height: 400px;
+    height: calc(100vh - 250px);
   }
 
+  .thumb {
+    flex-basis: 125px;
+  }
+}
+
+@media (max-width: 760px) {
   .topbar {
     height: auto;
-    padding: 12px;
-    gap: 8px;
-    align-items: flex-start;
+    min-height: 62px;
+    padding: 12px 15px;
+    gap: 12px;
+  }
+
+  .brand {
+    font-size: 13px;
+  }
+
+  .brand span {
+    display: none;
   }
 
   .top-actions {
+    gap: 5px;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    gap: 13px;
+  }
+
+  .layout > aside:first-child {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .canvas-area {
+    min-width: 0;
+  }
+
+  .stage {
+    min-height: 350px;
+    height: 55vh;
+    padding: 12px;
+  }
+
+  #preview {
+    max-height: calc(55vh - 30px);
+  }
+
+  .workspace-heading {
+    align-items: flex-start;
+  }
+
+  .queue-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .queue-stats {
     flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 440px) {
+  .topbar {
+    align-items: center;
+  }
+
+  .btn {
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+
+  .workspace-tools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .stage-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .queue-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .queue-drop {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .queue-actions {
+    width: 100%;
   }
 }
 
     </style>
   </head>
   <body>
-    <div class="app">
-      <header class="topbar">
-        <div class="brand">AI Tag Image Editor <span>· local image processor</span></div>
-        <div class="top-actions">
-          <button class="btn ghost small" id="clearBtn">Clear all</button>
-          <button class="btn blue" id="exportBtn">Export all</button>
-        </div>
-      </header>
+   
+<div class="app">
 
-      <div class="layout">
-        <aside class="panel">
-          <div class="panel-head">Tag / Label</div>
-          <div class="panel-body">
-            <div class="section">
-              <div class="section-title">Choose tag / logo</div>
-              <select class="select" id="tagSelect">
-                <option value="">Select a tag...</option>
-              </select>
-              <div class="hint" style="margin-top: 7px">Tags are loaded from local files in <b>assets/tags/</b>.</div>
-              <div class="tag-preview" id="tagPreview"><img id="tagPreviewImg" /></div>
-              <div class="file-name" id="tagName"></div>
-            </div>
-
-            <div class="section">
-              <div class="section-title">Horizontal position</div>
-              <div class="align-grid">
-                <button class="align-btn" data-h="left">← Left</button>
-                <button class="align-btn active" data-h="center">＋ Center</button>
-                <button class="align-btn" data-h="right">→ Right</button>
-              </div>
-              <div class="control">
-                <div class="control-row"><span>Horizontal offset</span><span class="value" id="xVal">0%</span></div>
-                <div class="control-inline"><input class="range" id="x" type="range" min="-50" max="50" value="0" /><input class="control-number" id="xNumber" type="number" min="-50" max="50" step="1" value="0" aria-label="Horizontal offset value" /></div>
-              </div>
-              <div class="hint">Only changes the left/right position. 0% keeps the selected alignment.</div>
-            </div>
-
-            <div class="section">
-              <div class="section-title">Vertical position</div>
-              <div class="align-grid">
-                <button class="align-btn" data-v="top">↑ Top</button>
-                <button class="align-btn active" data-v="center">＋ Center</button>
-                <button class="align-btn" data-v="bottom">↓ Bottom</button>
-              </div>
-              <div class="control">
-                <div class="control-row"><span>Vertical offset</span><span class="value" id="yVal">0%</span></div>
-                <div class="control-inline"><input class="range" id="y" type="range" min="-50" max="50" value="0" /><input class="control-number" id="yNumber" type="number" min="-50" max="50" step="1" value="0" aria-label="Vertical offset value" /></div>
-              </div>
-              <div class="hint">Only changes the top/bottom position. The two axes work independently.</div>
-            </div>
-
-            <div class="divider"></div>
-
-            <div class="section">
-              <div class="section-title">Tag appearance</div>
-
-              <div class="control">
-                <div class="control-row"><span>Tag width</span><span class="value" id="sizeVal">13%</span></div>
-                <div class="control-inline"><input class="range" id="size" type="range" min="2" max="70" value="13" /><input class="control-number" id="sizeNumber" type="number" min="2" max="70" step="1" value="18" aria-label="Tag width value" /></div>
-              </div>
-
-              <div class="control">
-                <div class="control-row"><span>Opacity</span><span class="value" id="opacityVal">100%</span></div>
-                <div class="control-inline"><input class="range" id="opacity" type="range" min="5" max="100" value="100" /><input class="control-number" id="opacityNumber" type="number" min="5" max="100" step="1" value="85" aria-label="Opacity value" /></div>
-              </div>
-
-              <div class="control">
-                <div class="control-row"><span>Rotation</span><span class="value" id="rotationVal">0°</span></div>
-                <div class="control-inline"><input class="range" id="rotation" type="range" min="-180" max="180" value="0" /><input class="control-number" id="rotationNumber" type="number" min="-180" max="180" step="1" value="0" aria-label="Rotation value" /></div>
-              </div>
-
-              <div class="control">
-                <div class="control-row"><span>Edge margin</span><span class="value" id="marginVal">3%</span></div>
-                <input class="range" id="margin" type="range" min="0" max="20" value="3" />
-              </div>
-            </div>
-
-            <div class="section">
-              <div class="section-title">Output</div>
-              <div class="control">
-                <div class="control-row"><span>Format</span></div>
-                <select class="select" id="format">
-                  <option value="image/png">PNG</option>
-                  <option value="image/jpeg">JPEG</option>
-                  <option value="image/webp">WebP</option>
-                </select>
-              </div>
-              <div class="control">
-                <div class="control-row"><span>Quality</span><span class="value" id="qualityVal">100%</span></div>
-                <input class="range" id="quality" type="range" min="10" max="100" value="100" />
-              </div>
-            </div>
-
-            <div class="note">Everything runs locally in your browser. The tag is loaded from an image file, not from a Base64 string.</div>
-          </div>
-        </aside>
-
-        <main class="canvas-area">
-          <div class="stage empty" id="stage">
-            <div class="empty-state" id="emptyState">
-              <div class="big">＋</div>
-              <div style="font-weight: 800">Drop images here</div>
-              <div style="font-size: 12px; margin-top: 4px">or use “Add images” below</div>
-            </div>
-            <div class="canvas-wrap" id="canvasWrap">
-              <canvas id="preview"></canvas>
-              <div class="overlay" id="overlay"><img id="overlayImg" /></div>
-            </div>
-          </div>
-
-          <div class="stage-bar">
-            <div class="file-info" id="fileInfo">No images selected</div>
-            <div style="display: flex; gap: 7px">
-              <button class="btn small" id="addBtn">＋ Add images</button>
-              <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml,.svg" multiple hidden />
-              <button class="btn small" id="applyBtn">Apply settings to all</button>
-            </div>
-          </div>
-          <div style="text-align: center; color: #94a3b8; font-size: 10px; padding: 12px">Images are processed locally. No server upload is required.</div>
-        </main>
-
-        <aside class="panel right">
-          <div class="panel-head"><span>Image queue</span><span class="thumb-meta" id="countBadge">0 images</span></div>
-          <div class="panel-body">
-            <div class="drop" id="imageDrop">
-              <button class="btn dark small" id="dropBtn">Choose images</button>
-              <div class="hint" style="margin-top: 7px">JPG, PNG, WebP · multiple files supported</div>
-            </div>
-
-            <div class="divider"></div>
-            <div class="queue" id="queue"></div>
-
-            <div class="divider"></div>
-            <div class="stat">
-              <div class="stat-box">
-                <div class="stat-label">Original</div>
-                <div class="stat-value" id="totalBefore">—</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label">Images</div>
-                <div class="stat-value" id="totalCount">0</div>
-              </div>
-            </div>
-
-            <div class="actions" style="margin-top: 12px">
-              <button class="btn blue" id="exportZipBtn">Export all</button>
-            </div>
-            <div class="hint" id="status" style="margin-top: 8px">Ready</div>
-          </div>
-        </aside>
-      </div>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      AI Tag Image Editor
+      <span>· Local image processor</span>
     </div>
+
+    <div class="top-actions">
+      <button class="btn ghost small" id="clearBtn">
+        Clear all
+      </button>
+
+      <button class="btn blue" id="exportBtn">
+        ↓ Export all
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="layout">
+
+    <!-- ================================================
+         LEFT SIDEBAR - SETTINGS
+    ================================================= -->
+
+    <aside class="panel">
+
+      <div class="panel-head">
+        <span>Editing Settings</span>
+        <span style="color:#60a5fa;font-size:10px">CONTROLS</span>
+      </div>
+
+      <div class="panel-body">
+
+        <!-- TAG LIBRARY -->
+        <div class="section">
+
+          <div class="section-title">
+            01 · Tag Library
+          </div>
+
+          <select class="select" id="tagSelect">
+            <option value="">Select a tag...</option>
+          </select>
+
+          <div class="hint" style="margin-top:8px">
+            Choose a label from your local tag library.
+          </div>
+
+          <div class="tag-preview" id="tagPreview">
+            <img id="tagPreviewImg" />
+          </div>
+
+          <div class="file-name" id="tagName"></div>
+
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- POSITION -->
+        <div class="section">
+
+          <div class="section-title">
+            02 · Position
+          </div>
+
+          <div class="control">
+
+            <div class="control-row">
+              <span>Horizontal alignment</span>
+            </div>
+
+            <div class="align-grid">
+              <button class="align-btn" data-h="left">
+                ← Left
+              </button>
+
+              <button class="align-btn active" data-h="center">
+                ＋ Center
+              </button>
+
+              <button class="align-btn" data-h="right">
+                → Right
+              </button>
+            </div>
+
+            <div class="control" style="margin-top:13px">
+              <div class="control-row">
+                <span>Horizontal offset</span>
+                <span class="value" id="xVal">0%</span>
+              </div>
+
+              <div class="control-inline">
+                <input
+                  class="range"
+                  id="x"
+                  type="range"
+                  min="-50"
+                  max="50"
+                  value="0"
+                />
+
+                <input
+                  class="control-number"
+                  id="xNumber"
+                  type="number"
+                  min="-50"
+                  max="50"
+                  step="1"
+                  value="0"
+                  aria-label="Horizontal offset value"
+                />
+              </div>
+            </div>
+
+          </div>
+
+          <div class="control">
+
+            <div class="control-row">
+              <span>Vertical alignment</span>
+            </div>
+
+            <div class="align-grid">
+              <button class="align-btn" data-v="top">
+                ↑ Top
+              </button>
+
+              <button class="align-btn active" data-v="center">
+                ＋ Center
+              </button>
+
+              <button class="align-btn" data-v="bottom">
+                ↓ Bottom
+              </button>
+            </div>
+
+            <div class="control" style="margin-top:13px">
+              <div class="control-row">
+                <span>Vertical offset</span>
+                <span class="value" id="yVal">0%</span>
+              </div>
+
+              <div class="control-inline">
+                <input
+                  class="range"
+                  id="y"
+                  type="range"
+                  min="-50"
+                  max="50"
+                  value="0"
+                />
+
+                <input
+                  class="control-number"
+                  id="yNumber"
+                  type="number"
+                  min="-50"
+                  max="50"
+                  step="1"
+                  value="0"
+                  aria-label="Vertical offset value"
+                />
+              </div>
+            </div>
+
+          </div>
+
+          <div class="hint">
+            Adjust the alignment first, then fine-tune the position using offsets.
+          </div>
+
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- APPEARANCE -->
+        <div class="section">
+
+          <div class="section-title">
+            03 · Appearance
+          </div>
+
+          <div class="control">
+
+            <div class="control-row">
+              <span>Tag width</span>
+              <span class="value" id="sizeVal">13%</span>
+            </div>
+
+            <div class="control-inline">
+              <input
+                class="range"
+                id="size"
+                type="range"
+                min="2"
+                max="70"
+                value="13"
+              />
+
+              <input
+                class="control-number"
+                id="sizeNumber"
+                type="number"
+                min="2"
+                max="70"
+                step="1"
+                value="13"
+                aria-label="Tag width value"
+              />
+            </div>
+
+          </div>
+
+          <div class="control">
+
+            <div class="control-row">
+              <span>Opacity</span>
+              <span class="value" id="opacityVal">100%</span>
+            </div>
+
+            <div class="control-inline">
+              <input
+                class="range"
+                id="opacity"
+                type="range"
+                min="5"
+                max="100"
+                value="100"
+              />
+
+              <input
+                class="control-number"
+                id="opacityNumber"
+                type="number"
+                min="5"
+                max="100"
+                step="1"
+                value="100"
+                aria-label="Opacity value"
+              />
+            </div>
+
+          </div>
+
+          <div class="control">
+
+            <div class="control-row">
+              <span>Rotation</span>
+              <span class="value" id="rotationVal">0°</span>
+            </div>
+
+            <div class="control-inline">
+              <input
+                class="range"
+                id="rotation"
+                type="range"
+                min="-180"
+                max="180"
+                value="0"
+              />
+
+              <input
+                class="control-number"
+                id="rotationNumber"
+                type="number"
+                min="-180"
+                max="180"
+                step="1"
+                value="0"
+                aria-label="Rotation value"
+              />
+            </div>
+
+          </div>
+
+          <div class="control">
+
+            <div class="control-row">
+              <span>Edge margin</span>
+              <span class="value" id="marginVal">3%</span>
+            </div>
+
+            <input
+              class="range"
+              id="margin"
+              type="range"
+              min="0"
+              max="20"
+              value="3"
+            />
+
+          </div>
+
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- OUTPUT -->
+        <div class="section">
+
+          <div class="section-title">
+            04 · Export Settings
+          </div>
+
+          <div class="output-row">
+
+            <div class="control">
+              <div class="control-row">
+                <span>Format</span>
+              </div>
+
+              <select class="select" id="format">
+                <option value="image/png">PNG</option>
+                <option value="image/jpeg">JPEG</option>
+                <option value="image/webp">WebP</option>
+              </select>
+            </div>
+
+            <div class="control">
+              <div class="control-row">
+                <span>Quality</span>
+                <span class="value" id="qualityVal">100%</span>
+              </div>
+
+              <input
+                class="range"
+                id="quality"
+                type="range"
+                min="10"
+                max="100"
+                value="100"
+              />
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="note" style="
+          background:#14243b;
+          border:1px solid #263a57;
+          border-radius:8px;
+          padding:10px;
+          color:#91a4c0;
+          font-size:10px;
+          line-height:1.6;
+        ">
+          <strong style="color:#c5d7ef">Local processing</strong>
+          <br />
+          Images are processed directly in your browser. No server upload is required.
+        </div>
+
+      </div>
+    </aside>
+
+
+    <!-- ================================================
+         RIGHT SIDE - CANVAS + IMAGE QUEUE
+    ================================================= -->
+
+    <main class="canvas-area">
+
+      <!-- WORKSPACE HEADING -->
+      <div class="workspace-heading">
+
+        <div>
+          <div class="workspace-title">
+            Canvas Workspace
+          </div>
+
+          <div class="workspace-subtitle">
+            Preview and position your selected tag
+          </div>
+        </div>
+
+        <div class="workspace-tools">
+
+          <button class="btn small" id="applyBtn">
+            Apply to all
+          </button>
+
+          <button class="btn small" id="addBtn">
+            ＋ Add images
+          </button>
+
+          <input
+            id="fileInput"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/svg+xml,.svg"
+            multiple
+            hidden
+          />
+
+        </div>
+
+      </div>
+
+
+      <!-- CANVAS -->
+      <div class="stage empty" id="stage">
+
+        <div class="empty-state" id="emptyState">
+
+          <div class="big">＋</div>
+
+          <div class="empty-title">
+            Drop images to get started
+          </div>
+
+          <div class="empty-description">
+            Drag and drop your images here<br />
+            or use the Add images button above
+          </div>
+
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+
+          <canvas id="preview"></canvas>
+
+          <div class="overlay" id="overlay">
+            <img id="overlayImg" />
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- CANVAS INFORMATION -->
+      <div class="stage-bar">
+
+        <div class="file-info" id="fileInfo">
+          No images selected
+        </div>
+
+        <div class="hint">
+          Preview updates automatically
+        </div>
+
+      </div>
+
+
+      <!-- ================================================
+           IMAGE QUEUE
+      ================================================= -->
+
+      <section class="panel queue-panel">
+
+        <div class="queue-header">
+
+          <div>
+            <div class="queue-title">
+              Image Queue
+            </div>
+
+            <div class="queue-subtitle">
+              Select an image to edit its preview
+            </div>
+          </div>
+
+          <div class="queue-actions">
+
+            <span class="thumb-meta" id="countBadge">
+              0 images
+            </span>
+
+            <button class="btn ghost small" id="dropBtn">
+              ＋ Choose images
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- DROP AREA -->
+        <div class="queue-drop" id="imageDrop">
+
+          <div class="hint">
+            <strong style="color:#c5d7ef">
+              Drop images here
+            </strong>
+            <br />
+            JPG, PNG, WebP and SVG · Multiple files supported
+          </div>
+
+          <span class="hint">
+            Local files only
+          </span>
+
+        </div>
+
+
+        <!-- THUMBNAIL FILMSTRIP -->
+        <div class="queue" id="queue"></div>
+
+
+        <!-- QUEUE FOOTER -->
+        <div class="queue-footer">
+
+          <div class="queue-stats">
+
+            <div class="stat-inline">
+              <span class="stat-label">Images</span>
+              <span class="stat-value" id="totalCount">0</span>
+            </div>
+
+            <div class="stat-inline">
+              <span class="stat-label">Original size</span>
+              <span class="stat-value" id="totalBefore">—</span>
+            </div>
+
+          </div>
+
+          <div class="queue-export">
+
+            <span class="hint" id="status">
+              Ready
+            </span>
+
+            <button class="btn blue small" id="exportZipBtn">
+              ↓ Export all
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+</div>
+
 
     <script>
       const state = {
@@ -1114,7 +1771,7 @@ input[type="number"]::-webkit-inner-spin-button {
         queue.innerHTML = state.files
           .map(
             (x, i) => `
-    <div class="thumb" data-i="${i}" style="cursor:pointer;${i === state.selected ? "background:#f8fafc" : ""}">
+    <div class="thumb ${i === state.selected ? "active" : ""}" data-i="${i}">
       <img src="${x.url}">
       <div>
         <div class="thumb-name">${escapeHtml(x.file.name)}</div>
