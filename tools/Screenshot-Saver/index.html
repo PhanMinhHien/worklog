@@ -88,7 +88,6 @@
 
       .container {
         width: 100%;
-        max-width: 1500px;
         margin: 0 auto;
         padding: 0;
       }
@@ -3788,27 +3787,61 @@ async function downloadAssetFolder(files, zipName) {
           throw lastError;
         }
 
-        let zipPath = String(
-          file.storagePath || file.fileName || `${file.id}.png`
-        )
-          .replace(/\\/g, "/")
-          .replace(/^\/+/, "");
+       // Normalize ZIP path and make filenames Windows-compatible.
+let zipPath = String(
+  file.storagePath || file.fileName || `${file.id}.png`
+)
+  .replace(/\\/g, "/")
+  .replace(/^\/+/, "");
 
-        // Prevent silent overwrite of duplicate ZIP paths.
-        if (usedZipPaths.has(zipPath)) {
-          const dotIndex = zipPath.lastIndexOf(".");
-          const extension = dotIndex > -1
-            ? zipPath.slice(dotIndex)
-            : "";
+// Sanitize each path segment while preserving folder structure.
+zipPath = zipPath
+  .split("/")
+  .map(segment => {
+    let safeName = segment
+      .replace(/[<>:"|?*\x00-\x1F]/g, "")
+      .replace(/[. ]+$/g, "");
 
-          const baseName = dotIndex > -1
-            ? zipPath.slice(0, dotIndex)
-            : zipPath;
+    // Prevent empty names and Windows reserved device names.
+    if (!safeName) safeName = "_";
 
-          zipPath = `${baseName}_${file.id}${extension}`;
-        }
+    if (/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$/i.test(safeName)) {
+      safeName = `_${safeName}`;
+    }
 
-        usedZipPaths.add(zipPath);
+    return safeName;
+  })
+  .join("/");
+
+// Prevent duplicate paths (including case-insensitive collisions).
+const originalZipPath = zipPath;
+let duplicateIndex = 1;
+
+while (usedZipPaths.has(zipPath.toLowerCase())) {
+  const dotIndex = originalZipPath.lastIndexOf(".");
+  const hasExtension = dotIndex > originalZipPath.lastIndexOf("/");
+  const baseName = hasExtension
+    ? originalZipPath.slice(0, dotIndex)
+    : originalZipPath;
+  const extension = hasExtension
+    ? originalZipPath.slice(dotIndex)
+    : "";
+
+  zipPath = `${baseName}_${file.id || duplicateIndex}${extension}`;
+
+  if (usedZipPaths.has(zipPath.toLowerCase())) {
+    zipPath = `${baseName}_${file.id || duplicateIndex}_${duplicateIndex}${extension}`;
+  }
+
+  duplicateIndex++;
+}
+
+usedZipPaths.add(zipPath.toLowerCase());
+
+console.log("ZIP filename:", {
+  original: file.storagePath || file.fileName,
+  final: zipPath
+});
 
         zip.file(zipPath, base64, {
           base64: true,
