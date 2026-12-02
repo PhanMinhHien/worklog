@@ -735,70 +735,41 @@
           </aside>
           <section class="panel">
             <div class="ph">
-              <h3>02 · QC Automation & OCR results</h3>
+<h3>02 · Link & OCR results</h3>
               <span class="step">CHECK & REVIEW</span>
             </div>
             <div class="pb">
-              <div class="section-title" style="margin-top: 0">
-                QC Automation
-              </div>
-              <div class="automation-grid">
-                <div class="auto-card">
-                  <h4>URL checks</h4>
-                  <label class="hint" for="briefUrl">Brief URL</label
-                  ><input id="briefUrl" placeholder="https://…" /><label
-                    class="hint"
-                    for="pageUrl"
-                    >Asset / page URL</label
-                  ><input id="pageUrl" placeholder="https://…" /><button
-                    class="btn"
-                    id="runUrls"
-                  >
-                    Check links
-                  </button>
-                  <div class="auto-output" id="urlResults"></div>
-                </div>
-                <div class="auto-card">
-                  <h4>Naming pattern</h4>
-                  <label class="hint" for="nameInput"
-                    >Asset filename(s) or page URL · one per line</label
-                  ><textarea
-                    id="nameInput"
-                    placeholder="Campaign_Name_Asset_01.png"
-                  ></textarea
-                  ><label class="hint" for="nameRegex"
-                    >Local naming regex (optional)</label
-                  ><input
-                    id="nameRegex"
-                    placeholder="e.g. ^[A-Z0-9_ -]+\\.(png|jpg)$"
-                  />
-                  <div class="toolbar">
-                    <input
-                      id="nameFlags"
-                      value="i"
-                      aria-label="Regex flags"
-                      style="max-width: 55px"
-                    /><button class="btn" id="runNaming">Check naming</button>
-                  </div>
-                  <div class="auto-output" id="nameResults"></div>
-                </div>
-                <div class="auto-card" style="grid-column: 1/-1">
-                  <h4>Copy scan · Placeholder text & common slips</h4>
-                  <label class="hint" for="copyInput"
-                    >Paste live copy to scan</label
-                  ><textarea
-                    id="copyInput"
-                    placeholder="Paste newsletter, landing page or banner copy…"
-                  ></textarea
-                  ><label class="hint" for="bannedWords"
-                    >Additional words to flag · comma separated</label
-                  ><input
-                    id="bannedWords"
-                    placeholder="old campaign name, competitor, internal note"
-                  /><button class="btn" id="runCopy">Save & scan text</button>
-                  <div class="auto-output" id="copyResults"></div>
-                </div>
-              </div>
+
+<div class="section-title" style="margin-top: 0">
+  Link Comparison
+</div>
+
+<div class="auto-card">
+  <h4>Compare two links</h4>
+
+  <label class="hint" for="linkOne">Link 1</label>
+  <input
+    id="linkOne"
+    type="text"
+    placeholder="https://example.com/page"
+  />
+
+  <label class="hint" for="linkTwo">Link 2</label>
+  <input
+    id="linkTwo"
+    type="text"
+    placeholder="https://example.com/page"
+  />
+
+  <button class="btn" id="compareLinks">
+    Compare links
+  </button>
+
+  <div class="auto-output" id="linkCompareResult"></div>
+</div>
+
+<div class="divider"></div>
+
               <div class="divider"></div>
               <div class="section-title">Image Text QC · Brief comparison</div>
               <div class="checkrow">
@@ -907,13 +878,8 @@
               briefCopy: $("briefCopy").value,
               ocrLanguage: $("ocrLanguage").value,
               briefOnly: $("briefOnly").checked,
-              briefUrl: $("briefUrl").value,
-              pageUrl: $("pageUrl").value,
-              nameInput: $("nameInput").value,
-              nameRegex: $("nameRegex").value,
-              nameFlags: $("nameFlags").value,
-              copyInput: $("copyInput").value,
-              bannedWords: $("bannedWords").value,
+              linkOne: $("linkOne").value,
+linkTwo: $("linkTwo").value,
             }),
           );
         } catch (e) {}
@@ -936,13 +902,8 @@
         "briefCopy",
         "ocrLanguage",
         "briefOnly",
-        "briefUrl",
-        "pageUrl",
-        "nameInput",
-        "nameRegex",
-        "nameFlags",
-        "copyInput",
-        "bannedWords",
+        "linkOne",
+"linkTwo",
       ].forEach((id) => $(id).addEventListener("change", persistInputs));
       function updateProgress(p, msg) {
         $("progressBar").style.width = Math.max(0, Math.min(100, p)) + "%";
@@ -5203,115 +5164,88 @@ if (
             });
         });
       }
-      function renderAutoRows(el, rows) {
-        el.innerHTML = rows.length
-          ? rows
-              .map(
-                (r) =>
-                  `<div class="result"><div class="resulthead"><strong>${esc(r.title)}</strong><span class="pill ${r.ok === true ? "good" : r.ok === false ? "bad" : "warn"}">${esc(r.status)}</span></div>${r.message ? `<p>${esc(r.message)}</p>` : ""}</div>`,
-              )
-              .join("")
-          : '<div class="hint">No checks run yet.</div>';
+     
+function normalizeComparableUrl(value) {
+  let raw = String(value || "").trim();
+
+  if (!raw) return "";
+
+  // Allow users to enter URLs without the protocol.
+  if (!/^[a-z][a-z\d+.-]*:\/\//i.test(raw)) {
+    raw = "https://" + raw;
+  }
+
+  try {
+    const url = new URL(raw);
+
+    // Normalize hostname casing.
+    url.hostname = url.hostname.toLowerCase();
+
+    // URL automatically normalizes default ports.
+    return url.href;
+  } catch (e) {
+    return raw;
+  }
+}
+
+$("compareLinks").onclick = () => {
+  const linkOne = $("linkOne").value.trim();
+  const linkTwo = $("linkTwo").value.trim();
+  const output = $("linkCompareResult");
+
+  if (!linkOne || !linkTwo) {
+    toast("Please enter both links.");
+    return;
+  }
+
+  const normalizedOne = normalizeComparableUrl(linkOne);
+  const normalizedTwo = normalizeComparableUrl(linkTwo);
+
+  const isValid =
+    normalizedOne.startsWith("http://") ||
+    normalizedOne.startsWith("https://");
+
+  const isValidTwo =
+    normalizedTwo.startsWith("http://") ||
+    normalizedTwo.startsWith("https://");
+
+  if (!isValid || !isValidTwo) {
+    toast("Please enter valid URLs.");
+    return;
+  }
+
+  const matches = normalizedOne === normalizedTwo;
+
+  output.innerHTML = `
+    <div class="result">
+      <div class="resulthead">
+        <strong>${matches ? "Links match" : "Links don't match"}</strong>
+        <span class="pill ${matches ? "good" : "bad"}">
+          ${matches ? "MATCH" : "DIFFERENT"}
+        </span>
+      </div>
+      ${
+        matches
+          ? "<p>Both links point to the same URL.</p>"
+          : `
+            <p><strong>Link 1:</strong> ${esc(normalizedOne)}</p>
+            <p><strong>Link 2:</strong> ${esc(normalizedTwo)}</p>
+          `
       }
-      $("runUrls").onclick = async () => {
-        let items = [
-          ["Brief URL", $("briefUrl").value.trim()],
-          ["Asset / page URL", $("pageUrl").value.trim()],
-        ].filter((x) => x[1]);
-        if (!items.length) {
-          toast("Add at least one URL first.");
-          return;
-        }
-        let rows = [];
-        for (let [title, url] of items) {
-          let norm = url.match(/^https?:\/\//i) ? url : "https://" + url;
-          let res = await checkLinkReachability(norm);
-          rows.push({
-            title,
-            status: res.ok
-              ? "Response received"
-              : res.ok === false
-                ? "Could not verify"
-                : "Not checked",
-            ok: res.ok,
-            message:
-              res.message +
-              " · Browser CORS restrictions mean this is not a definitive HTTP status check.",
-          });
-        }
-        renderAutoRows($("urlResults"), rows);
-        lastReport.url = rows;
-        persistInputs();
-      };
-      $("runNaming").onclick = () => {
-        let names = $("nameInput")
-            .value.split(/\n/)
-            .map((s) => s.trim())
-            .filter(Boolean),
-          re = null,
-          err = "";
-        if (
-          $("pageUrl").value.trim() &&
-          !names.includes($("pageUrl").value.trim())
-        )
-          names.push($("pageUrl").value.trim());
-        try {
-          if ($("nameRegex").value)
-            re = new RegExp($("nameRegex").value, $("nameFlags").value);
-        } catch (e) {
-          err = e.message;
-        }
-        if (err) {
-          renderAutoRows($("nameResults"), [
-            {
-              title: "Invalid naming regex",
-              status: "Rule error",
-              ok: false,
-              message: err,
-            },
-          ]);
-          return;
-        }
-        let badChars = /[*<>:"/\\|?]/;
-        let rows = names.map((name) => {
-          let issues = [],
-            isUrl = /^https?:\/\//i.test(name);
-          if (!isUrl && badChars.test(name))
-            issues.push("Contains reserved filename character");
-          if (!isUrl && /\s{2,}/.test(name))
-            issues.push("Contains repeated spaces");
-          if (!isUrl && !/\.[a-z0-9]{2,5}$/i.test(name))
-            issues.push("Missing or unusual file extension");
-          if (re && !re.test(name))
-            issues.push("Does not match required naming regex");
-          return {
-            title: name,
-            status: issues.length ? issues.length + " issue(s)" : "Looks okay",
-            ok: !issues.length,
-            message: issues.join(" · ") || "No local naming issues detected",
-          };
-        });
-        renderAutoRows($("nameResults"), rows);
-        lastReport.naming = rows;
-        persistInputs();
-      };
-      $("runCopy").onclick = () => {
-        let banned = $("bannedWords")
-            .value.split(",")
-            .map((s) => s.trim())
-            .filter(Boolean),
-          flags = scanCopyText($("copyInput").value, banned);
-        $("copyResults").innerHTML = flags.length
-          ? flags
-              .map(
-                (f) =>
-                  `<div class="result"><div class="resulthead"><strong>${esc(f.label)}</strong><span class="pill warn">Line ${f.line}</span></div><p>${esc(f.snippet)}</p></div>`,
-              )
-              .join("")
-          : '<div class="result"><span class="pill good">No flags found</span><p>No default placeholder or custom flagged words were detected. A human review is still recommended.</p></div>';
-        lastReport.copy = flags;
-        persistInputs();
-      };
+    </div>
+  `;
+
+  lastReport.linkComparison = {
+    linkOne,
+    linkTwo,
+    normalizedOne,
+    normalizedTwo,
+    matches
+  };
+
+  persistInputs();
+};
+
 
       function renderReviewNotes() {
         $("reviewNotes").innerHTML = reviewNotes.length
@@ -5775,14 +5709,10 @@ if (
             width: x.w,
             height: x.h,
           })),
-          qcAutomation: {
-            briefUrl: $("briefUrl").value,
-            pageUrl: $("pageUrl").value,
-            copyText: $("copyInput").value,
-            bannedWords: $("bannedWords").value,
-            namingEntries: $("nameInput").value,
-            namingRegex: $("nameRegex").value,
-          },
+          linkComparison: {
+  linkOne: $("linkOne").value,
+  linkTwo: $("linkTwo").value,
+},
           results: lastReport,
           reviewNotes: reviewNotes,
           ocrLog: lastLog,
@@ -5806,16 +5736,9 @@ if (
         )
           return;
         $("briefCopy").value = "";
-        $("briefUrl").value = "";
-        $("pageUrl").value = "";
-        $("copyInput").value = "";
-        $("bannedWords").value = "";
-        $("nameInput").value = "";
-        $("nameRegex").value = "";
-        $("nameFlags").value = "i";
-        $("urlResults").innerHTML = "";
-        $("copyResults").innerHTML = "";
-        $("nameResults").innerHTML = "";
+        $("linkOne").value = "";
+$("linkTwo").value = "";
+$("linkCompareResult").innerHTML = "";
         $("ocrLog").textContent = "No OCR log yet.";
         lastLog = "";
         lastReport = {};
