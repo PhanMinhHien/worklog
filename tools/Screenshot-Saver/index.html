@@ -3714,126 +3714,199 @@ Object.keys(groups).sort().forEach(folderPath => {
       // DOWNLOAD ZIP
       // -------------------------------------
 
-      async function downloadAssetFolder(files, zipName) {
-        if (assetLibraryBusy || !files.length) return;
+    
+async function downloadAssetFolder(files, zipName) {
+  if (assetLibraryBusy || !files.length) return;
 
-        if (typeof window.JSZip === "undefined") {
-          alert("JSZip could not be loaded. Please refresh the page.");
-          return;
-        }
+  if (typeof window.JSZip === "undefined") {
+    alert("JSZip could not be loaded. Please refresh the page.");
+    return;
+  }
 
-        assetLibraryBusy = true;
+  assetLibraryBusy = true;
 
-        const zip = new JSZip();
-        const successfulFiles = [];
-        const failedFiles = [];
+  const zip = new JSZip();
+  const successfulFiles = [];
+  const failedFiles = [];
+  const usedZipPaths = new Set();
 
-        try {
-          for (let index = 0; index < files.length; index++) {
-            const file = files[index];
+  try {
+    for (let index = 0; index < files.length; index++) {
+      const file = files[index];
 
-            setAssetProgress(
-              `Preparing ZIP: ${index + 1}/${files.length} · ${file.fileName || "Image"}`,
+      setAssetProgress(
+        `Preparing ZIP: ${index + 1}/${files.length} · ${file.fileName || "Image"}`
+      );
+
+      try {
+        let base64 = "";
+        let lastError = null;
+
+        // Retry Firebase read up to 3 times.
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            const snapshot = await get(
+              ref(db, `screenshotImages/${file.id}`)
             );
 
+            if (!snapshot.exists()) {
+              throw new Error("Image data not found in Firebase.");
+            }
+
+            base64 = assetGetBase64(snapshot.val());
+
+            // Validate Base64 length.
+            if (!base64 || base64.length % 4 === 1) {
+              throw new Error("Invalid or incomplete Base64 data.");
+            }
+
+            // Verify that the data can actually be decoded.
             try {
-              const snapshot = await get(
-                ref(db, `screenshotImages/${file.id}`),
-              );
+              atob(base64);
+            } catch {
+              throw new Error("Base64 decoding failed.");
+            }
 
-              if (!snapshot.exists()) {
-                throw new Error("Image data not found.");
-              }
+            lastError = null;
+            break;
+          } catch (error) {
+            lastError = error;
 
-              const base64 = assetGetBase64(snapshot.val());
+            console.warn(
+              `ZIP retry ${attempt}/3:`,
+              file.fileName,
+              error
+            );
 
-              const zipPath = String(
-                file.storagePath || file.fileName || `${file.id}.png`,
-              )
-                .replace(/\\/g, "/")
-                .replace(/^\/+/, "");
-
-              zip.file(zipPath, base64, {
-                base64: true,
-                binary: true,
-                compression: "STORE",
-              });
-
-              successfulFiles.push(file);
-            } catch (error) {
-              console.error("Asset ZIP error:", file.fileName, error);
-              failedFiles.push(file);
+            if (attempt < 3) {
+              await new Promise(resolve => setTimeout(resolve, 700));
             }
           }
-
-          if (!successfulFiles.length) {
-            throw new Error("No images could be added to the ZIP.");
-          }
-
-          setAssetProgress(
-            `Creating ZIP: ${successfulFiles.length}/${files.length} images...`,
-          );
-
-          const blob = await zip.generateAsync({
-            type: "blob",
-            compression: "STORE",
-          });
-
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-
-          link.href = url;
-          link.download = `${assetSafeFileName(zipName.replace(/\.zip$/i, ""))}.zip`;
-
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-
-          setTimeout(() => URL.revokeObjectURL(url), 60000);
-
-          const downloadedAt = Date.now();
-          const updates = {};
-
-          successfulFiles.forEach((file) => {
-            updates[`screenshotMetadata/${file.id}/downloadedAt`] =
-              downloadedAt;
-
-            updates[`screenshotMetadata/${file.id}/downloadCount`] =
-              (Number(file.downloadCount) || 0) + 1;
-
-            file.downloadedAt = downloadedAt;
-            file.downloadCount = (Number(file.downloadCount) || 0) + 1;
-          });
-
-          await update(ref(db), updates);
-
-          renderAssetLibrary();
-
-          const report =
-            `Expected: ${files.length}\n` +
-            `Included: ${successfulFiles.length}\n` +
-            `Failed: ${failedFiles.length}`;
-
-          if (failedFiles.length) {
-            const names = failedFiles
-              .map((file) => file.fileName || file.id)
-              .join("\n");
-
-            setAssetProgress(
-              `ZIP created with ${successfulFiles.length}/${files.length} images.`,
-            );
-
-            alert(`${report}\n\nFiles not included:\n${names}`);
-          } else {
-            setAssetProgress(`✓ ZIP ready · ${successfulFiles.length} images`);
-          }
-        } catch (error) {
-          console.error("Asset ZIP creation failed:", error);
-          alert(error.message || "Could not create ZIP.");
-        } finally {
-          assetLibraryBusy = false;
         }
+
+        if (lastError) {
+          throw lastError;
+        }
+
+        let zipPath = String(
+          file.storagePath || file.fileName || `${file.id}.png`
+        )
+          .replace(/\\/g, "/")
+          .replace(/^\/+/, "");
+
+        // Prevent silent overwrite of duplicate ZIP paths.
+        if (usedZipPaths.has(zipPath)) {
+          const dotIndex = zipPath.lastIndexOf(".");
+          const extension = dotIndex > -1
+            ? zipPath.slice(dotIndex)
+            : "";
+
+          const baseName = dotIndex > -1
+            ? zipPath.slice(0, dotIndex)
+            : zipPath;
+
+          zipPath = `${baseName}_${file.id}${extension}`;
+        }
+
+        usedZipPaths.add(zipPath);
+
+        zip.file(zipPath, base64, {
+          base64: true,
+          binary: true,
+          compression: "STORE"
+        });
+
+        successfulFiles.push(file);
+
+      } catch (error) {
+        console.error(
+          "Asset ZIP error:",
+          file.fileName,
+          error
+        );
+
+        failedFiles.push({
+          ...file,
+          error: error.message || "Unknown error"
+        });
       }
+    }
+
+    if (!successfulFiles.length) {
+      throw new Error("No images could be added to the ZIP.");
+    }
+
+    setAssetProgress(
+      `Creating ZIP: ${successfulFiles.length}/${files.length} images...`
+    );
+
+    const blob = await zip.generateAsync({
+      type: "blob",
+      compression: "STORE"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `${assetSafeFileName(
+      zipName.replace(/\.zip$/i, "")
+    )}.zip`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    // Update download history only for included files.
+    const downloadedAt = Date.now();
+    const updates = {};
+
+    successfulFiles.forEach(file => {
+      updates[`screenshotMetadata/${file.id}/downloadedAt`] =
+        downloadedAt;
+
+      updates[`screenshotMetadata/${file.id}/downloadCount`] =
+        (Number(file.downloadCount) || 0) + 1;
+
+      file.downloadedAt = downloadedAt;
+      file.downloadCount = (Number(file.downloadCount) || 0) + 1;
+    });
+
+    await update(ref(db), updates);
+
+    renderAssetLibrary();
+
+    if (failedFiles.length) {
+      const names = failedFiles
+        .map(file => `${file.fileName || file.id}: ${file.error}`)
+        .join("\n");
+
+      setAssetProgress(
+        `ZIP created · ${successfulFiles.length}/${files.length} images`
+      );
+
+      alert(
+        `Expected: ${files.length}\n` +
+        `Included: ${successfulFiles.length}\n` +
+        `Failed: ${failedFiles.length}\n\n` +
+        `Files not included:\n${names}`
+      );
+    } else {
+      setAssetProgress(
+        `✓ ZIP ready · ${successfulFiles.length} images`
+      );
+    }
+
+  } catch (error) {
+    console.error("Asset ZIP creation failed:", error);
+    alert(error.message || "Could not create ZIP.");
+  } finally {
+    assetLibraryBusy = false;
+  }
+}
+
 
       // -------------------------------------
       // DELETE FILES / FOLDER
