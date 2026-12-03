@@ -1,0 +1,3061 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HTML Preview & Image Swapper</title>
+
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: #111e32;
+        --panel-2: #16243a;
+        --panel-3: #1b2d46;
+        --line: #263a55;
+        --ink: #e5edf8;
+        --muted: #8fa3bd;
+        --accent: #3b82f6;
+        --accent-hover: #60a5fa;
+        --teal: #14b8a6;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --danger: #f87171;
+        --hl-img: rgba(251, 191, 36, 0.2);
+        --hl-link: rgba(59, 130, 246, 0.23);
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --header-h: 62px;
+        --radius: 10px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-width: 320px;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          13px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      /* =========================
+   HEADER
+========================= */
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        min-height: var(--header-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 0 22px;
+        background: rgba(11, 18, 32, 0.96);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(14px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 210px;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #2563eb, #0d9488);
+        color: white;
+        font-size: 17px;
+        font-weight: 800;
+      }
+
+      .brand-info h1 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+      }
+
+      .brand-info span {
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 34px;
+        padding: 7px 12px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--panel-2);
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.15s ease;
+      }
+
+      button:hover {
+        background: var(--panel-3);
+        border-color: #49617f;
+      }
+
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      button.primary:hover {
+        background: #2563eb;
+      }
+
+      button.teal {
+        background: #0f766e;
+        border-color: #0f766e;
+        color: #fff;
+      }
+
+      button.teal:hover {
+        background: #0d9488;
+      }
+
+      button.danger {
+        color: var(--danger);
+      }
+
+      button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      button.icon-btn {
+        width: 34px;
+        padding: 0;
+        font-size: 15px;
+      }
+
+      .header-divider {
+        height: 25px;
+        width: 1px;
+        background: var(--line);
+        margin: 0 3px;
+      }
+
+      .save-indicator {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      .save-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--success);
+        box-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+      }
+
+      .save-dot.saving {
+        background: var(--warning);
+        box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+      }
+
+      .save-dot.error {
+        background: var(--danger);
+      }
+
+      /* =========================
+   GENERAL
+========================= */
+
+      main {
+        max-width: 2000px;
+        margin: 0 auto;
+        padding: 18px 22px 32px;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 15px;
+      }
+
+      .toolbar-left,
+      .toolbar-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+
+      .project-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .project-label strong {
+        color: var(--ink);
+        font-size: 12px;
+      }
+
+      .toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 11px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .toggle input {
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      input[type="text"] {
+        color: var(--ink);
+      }
+
+      #countryInput {
+        width: 112px;
+        height: 34px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--panel);
+        font: 12px var(--mono);
+        text-transform: uppercase;
+      }
+
+      #countryInput::placeholder {
+        color: #64748b;
+        text-transform: none;
+      }
+
+      #countryInput:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+
+      #countryInput.need {
+        border-color: var(--danger);
+        box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.15);
+      }
+
+
+      /* =========================
+   WORKSPACE TOOLBAR
+========================= */
+
+main {
+  max-width: 2000px;
+  margin: 0 auto;
+  padding: 18px 22px 28px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(17, 30, 50, 0.72);
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.project-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.project-label strong {
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.toolbar .toggle {
+  font-size: 10px;
+}
+
+#countryInput {
+  width: 112px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #0b1627;
+  font: 11px var(--mono);
+  text-transform: uppercase;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 12px 10px 20px;
+  }
+
+  .toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    padding: 11px;
+  }
+
+  .toolbar-right {
+    width: 100%;
+  }
+}
+@keyframes flash {
+  0% {
+    background: rgba(20, 184, 166, 0.65);
+  }
+
+  100% {
+    background: var(--hl-img);
+  }
+}
+    /* =========================
+   BALANCED WORKSPACE
+========================= */
+
+.workspace {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Shared card styling */
+.card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+/* Card header */
+.card-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 58px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #101d30;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.card-title strong {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.15px;
+}
+
+.card-title .sub {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.section-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(96, 165, 250, 0.18);
+  border-radius: 9px;
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--accent-hover);
+  font-size: 15px;
+}
+
+/* Preview card */
+.preview-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100vh - 178px);
+  min-height: 520px;
+  overflow: hidden;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.card-actions button {
+  min-height: 33px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+#editorToggleBtn {
+  border-color: rgba(59, 130, 246, 0.45);
+  background: rgba(37, 99, 235, 0.16);
+  color: #93c5fd;
+}
+
+#editorToggleBtn:hover {
+  border-color: var(--accent);
+  background: rgba(37, 99, 235, 0.28);
+  color: #dbeafe;
+}
+
+#refreshBtn {
+  background: var(--panel-2);
+  color: #cbd5e1;
+}
+
+/* Preview toolbar */
+.preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 7px 15px;
+  border-bottom: 1px solid var(--line);
+  background: #0e1a2c;
+}
+
+.preview-hint {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.preview-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  color: var(--success);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.preview-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 7px rgba(52, 211, 153, 0.35);
+}
+
+/* Preview viewport */
+.preview-viewport {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px;
+  overflow: auto;
+  background: #e8edf3;
+}
+
+#frame {
+  display: block;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.13);
+}
+
+/* Preview footer */
+.preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  padding: 7px 14px;
+  border-top: 1px solid var(--line);
+  background: #101d30;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* =========================
+   SOURCE DRAWER - LEFT
+========================= */
+
+#sourceBackdrop {
+  position: fixed;
+  inset: var(--header-h) 0 0;
+  z-index: 70;
+  background: rgba(2, 8, 18, 0.58);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s ease;
+}
+
+#sourceBackdrop.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.editor-card {
+  position: fixed;
+  z-index: 80;
+  top: calc(var(--header-h) + 10px);
+  left: 12px;
+  bottom: 12px;
+
+  display: flex;
+  flex-direction: column;
+
+  width: min(680px, calc(100vw - 24px));
+  height: auto;
+  min-height: 0;
+  margin: 0;
+
+  overflow: hidden;
+  border: 1px solid #354c69;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.48);
+
+  transform: translateX(calc(-100% - 24px));
+  visibility: hidden;
+
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0.28s ease;
+  pointer-events: auto;
+  isolation: isolate;
+}
+
+body.source-open .editor-card {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+/* Source drawer header */
+.editor-card .card-bar {
+  min-height: 62px;
+  padding: 10px 14px;
+  background: #111f33;
+}
+
+.editor-card .card-title {
+  gap: 10px;
+}
+
+.editor-card .section-icon {
+  background: rgba(20, 184, 166, 0.1);
+  border-color: rgba(20, 184, 166, 0.2);
+  color: #5eead4;
+}
+
+.editor-card .legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.editor-card .legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.editor-card .legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+}
+
+.editor-card .icon-btn {
+  width: 29px;
+  min-height: 29px;
+  height: 29px;
+  margin-left: 2px;
+  border-radius: 7px;
+  color: #94a3b8;
+  font-size: 17px;
+}
+
+.editor-card .icon-btn:hover {
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.1);
+  color: #fca5a5;
+}
+
+/* Source metadata */
+.editor-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #0d192b;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.editor-meta > span {
+  color: #cbd5e1;
+  font-family: var(--mono);
+}
+
+.code-stats {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.code-stats span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.code-stats b {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editor fills remaining drawer space */
+.editor-card .code-wrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #0a1424;
+}
+
+#code,
+#codeHl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  font: 12px/1.65 var(--mono);
+  tab-size: 2;
+  letter-spacing: 0;
+  word-spacing: 0;
+  white-space: pre;
+}
+
+#codeHl {
+  z-index: 0;
+  overflow: hidden;
+  color: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+
+#codeHl mark {
+  color: transparent;
+  border-radius: 3px;
+  background: var(--hl-img);
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
+}
+
+#codeHl mark.link {
+  background: var(--hl-link);
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.45);
+}
+
+#codeHl mark.flash {
+  animation: flash 0.9s ease-out;
+}
+
+#code {
+  z-index: 1;
+  resize: none;
+  outline: 0;
+  color: #d8e5f5;
+  background: transparent;
+  overflow: auto;
+  caret-color: #60a5fa;
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#code::selection {
+  background: rgba(59, 130, 246, 0.35);
+}
+
+#code::placeholder {
+  color: #53677f;
+}
+
+/* Source drawer footer */
+.editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 37px;
+  padding: 7px 13px;
+  border-top: 1px solid var(--line);
+  background: #0d192b;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.editor-footer kbd {
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: #cbd5e1;
+  font: 10px var(--mono);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1000px) {
+  .preview-card {
+    height: calc(100vh - 205px);
+    min-height: 460px;
+  }
+
+  .editor-card {
+    top: 10px;
+    left: 10px;
+    bottom: 10px;
+    width: min(680px, calc(100vw - 20px));
+  }
+
+  #sourceBackdrop {
+    inset: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .preview-card {
+    height: calc(100vh - 245px);
+    min-height: 390px;
+  }
+
+  .card-bar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+
+  .card-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .preview-toolbar {
+    align-items: flex-start;
+  }
+
+  .preview-hint {
+    max-width: 75%;
+  }
+
+  .editor-card {
+    top: 8px;
+    left: 8px;
+    bottom: 8px;
+    width: calc(100vw - 16px);
+  }
+
+  .editor-card .card-bar {
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .editor-card .legend {
+    gap: 7px;
+  }
+
+  .editor-card .legend > span {
+    font-size: 9px;
+  }
+
+  .editor-meta {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+
+  .code-stats {
+    gap: 8px;
+    font-size: 9px;
+  }
+
+  .editor-footer {
+    font-size: 9px;
+  }
+}
+
+/* =========================
+   IMAGE SLOTS
+========================= */
+
+.image-slots-panel {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #111e32;
+}
+
+.slots-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.slots-heading > div {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.slots-heading strong {
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.slots-heading > div span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.slot-count {
+  color: #93c5fd;
+  font: 600 10px var(--mono);
+}
+
+.image-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.image-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 67px;
+  padding: 8px;
+  border: 1px solid #2a405d;
+  border-radius: 8px;
+  background: #0d192b;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.image-slot:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.image-slot:not(:disabled):hover {
+  border-color: #5284c5;
+  background: #142640;
+}
+
+.image-slot.active {
+  border-color: var(--warning);
+  background: rgba(251, 191, 36, 0.09);
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.2);
+}
+
+.slot-number {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  color: #7186a1;
+  font: 9px var(--mono);
+}
+
+.image-slot.active .slot-number {
+  color: var(--warning);
+}
+
+.slot-visual {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin-top: 7px;
+  overflow: hidden;
+  border: 1px solid #2b405a;
+  border-radius: 5px;
+  background: #172840;
+}
+
+.slot-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slot-thumb[hidden] {
+  display: none;
+}
+
+.slot-empty {
+  color: #637b98;
+  font-size: 19px;
+  font-weight: 300;
+}
+
+.slot-empty[hidden] {
+  display: none;
+}
+
+.slot-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  margin-top: 7px;
+}
+
+.slot-info strong {
+  overflow: hidden;
+  color: #dce8f7;
+  font-size: 10px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slot-info small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.image-slot.active .slot-info strong {
+  color: #fcd34d;
+}
+
+@media (max-width: 1100px) {
+  .image-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .image-slots-panel {
+    padding: 10px;
+  }
+
+  .slots-heading > div {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .image-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .image-slot {
+    min-height: 61px;
+    padding: 6px;
+  }
+
+  .slot-visual {
+    flex-basis: 39px;
+    width: 39px;
+    height: 39px;
+  }
+}
+/* =========================
+   IMAGE & TRACKING MANAGER
+========================= */
+
+.image-manager {
+  margin-bottom: 15px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.image-manager-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.image-manager-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.image-manager-heading strong {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.image-manager-heading > div span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.image-slot-count {
+  flex-shrink: 0;
+  color: #93c5fd;
+  font: 600 11px var(--mono);
+}
+
+.image-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.image-slot {
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #2a405d;
+  border-radius: 9px;
+  background: #0d192b;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.image-slot.active {
+  border-color: var(--warning);
+  background: rgba(251, 191, 36, 0.055);
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.12);
+}
+
+.image-slot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.image-slot-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.image-slot-number {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #354c69;
+  border-radius: 6px;
+  background: #172840;
+  color: #93c5fd;
+  font: 10px var(--mono);
+}
+
+.image-slot.active .image-slot-number {
+  border-color: rgba(251, 191, 36, 0.5);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fcd34d;
+}
+
+.image-slot-status {
+  color: var(--muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.image-slot-status.detected {
+  color: var(--success);
+}
+
+.image-slot-status.empty {
+  color: #7186a1;
+}
+
+.image-slot-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.image-slot-field + .image-slot-field {
+  margin-top: 9px;
+}
+
+.image-slot-field label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+}
+
+.image-slot-field label span {
+  color: #7186a1;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.image-slot-field input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid #2b405a;
+  border-radius: 6px;
+  outline: none;
+  background: #091525;
+  color: #dbeafe;
+  font: 10px var(--mono);
+  text-overflow: ellipsis;
+}
+
+.image-slot-field input::placeholder {
+  color: #53677f;
+}
+
+.image-slot-field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.12);
+}
+
+.image-slot.active .image-slot-field input:focus {
+  border-color: #60a5fa;
+}
+
+@media (max-width: 1100px) {
+  .image-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .image-manager {
+    padding: 10px;
+  }
+
+  .image-slots {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+      /* =========================
+   IMAGE POPUP
+========================= */
+
+      #pop {
+        position: absolute;
+        z-index: 100;
+        width: 440px;
+        max-width: calc(100vw - 24px);
+        display: flex;
+        gap: 12px;
+        padding: 13px;
+        border: 1px solid #3b5270;
+        border-radius: 11px;
+        background: #16243a;
+        box-shadow: 0 16px 45px rgba(0, 0, 0, 0.45);
+      }
+
+      #pop[hidden] {
+        display: none;
+      }
+
+      #popThumb {
+        flex: none;
+        width: 76px;
+        height: 76px;
+        object-fit: cover;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #0d192b;
+      }
+
+      .pop-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .pop-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .pop-heading span {
+        color: var(--warning);
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .field[hidden] {
+        display: none;
+      }
+
+      .field label {
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      #popInput,
+      #linkInput {
+        width: 100%;
+        height: 33px;
+        padding: 7px 9px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #0b1627;
+        color: var(--ink);
+        font: 11px var(--mono);
+      }
+
+      #popInput {
+        border-left: 3px solid var(--warning);
+      }
+
+      #linkInput {
+        border-left: 3px solid var(--accent);
+      }
+
+      #popInput:focus,
+      #linkInput:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+
+      .pop-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 7px;
+      }
+
+      .pop-actions button {
+        min-height: 29px;
+        padding: 5px 11px;
+        font-size: 10px;
+      }
+
+      /* =========================
+   TOAST
+========================= */
+
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        z-index: 200;
+        max-width: calc(100vw - 30px);
+        transform: translate(-50%, 20px);
+        opacity: 0;
+        pointer-events: none;
+        padding: 10px 17px;
+        border: 1px solid #3b5270;
+        border-radius: 8px;
+        background: #1b2d46;
+        color: #e5edf8;
+        font-size: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        transition: 0.2s;
+      }
+
+      #toast.show {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+
+      @media (max-width: 1000px) {
+        header {
+          align-items: flex-start;
+          flex-direction: column;
+          padding: 12px 16px;
+        }
+
+        .header-actions {
+          justify-content: flex-start;
+          width: 100%;
+        }
+
+        main {
+          padding: 14px;
+        }
+
+        .preview-card {
+          height: calc(100vh - 190px);
+          min-height: 500px;
+        }
+
+        .editor-card {
+          top: 10px;
+          right: 10px;
+          bottom: 10px;
+          width: min(760px, calc(100vw - 20px));
+        }
+
+        #sourceBackdrop {
+          inset: 0;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .header-actions {
+          gap: 6px;
+        }
+
+        .brand {
+          min-width: 0;
+        }
+
+        .toolbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .toolbar-right {
+          width: 100%;
+        }
+
+        .toolbar-right > * {
+          flex-wrap: wrap;
+        }
+
+        .card-bar {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+
+        .legend {
+          flex-wrap: wrap;
+        }
+
+        #pop {
+          width: calc(100vw - 24px);
+        }
+
+        #popThumb {
+          width: 58px;
+          height: 58px;
+        }
+        .preview-card {
+          height: calc(100vh - 210px);
+          min-height: 420px;
+        }
+
+        .editor-card {
+          width: calc(100vw - 16px);
+          top: 8px;
+          right: 8px;
+          bottom: 8px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="brand">
+        <div class="brand-icon">&lt;/&gt;</div>
+        <div class="brand-info">
+          <h1>HTML Preview & Image Swapper</h1>
+          <span>HTML PREVIEW STUDIO · LOCAL ONLY</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="save-indicator" title="Your draft is automatically saved in this browser">
+          <span id="saveDot" class="save-dot"></span>
+          <span id="saveStatus">All changes saved</span>
+        </div>
+
+        <div class="header-divider"></div>
+
+        <button id="sampleBtn" title="Load sample HTML">＋ Sample</button>
+
+        <button id="copyBtn" title="Copy HTML to clipboard">▣ Copy</button>
+
+        <button id="downloadBtn" class="primary" title="Download HTML · Ctrl+S" disabled>⇩ Download HTML</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- TOOLBAR -->
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="project-label">
+            <span>Workspace</span>
+            <span> / </span>
+            <strong>HTML Editor</strong>
+          </div>
+
+        </div>
+
+        <div class="toolbar-right">
+          <label class="toggle" title="Automatically download a backup when HTML is pasted">
+            <input type="checkbox" id="autoDlToggle" checked />
+            Auto-download on paste
+          </label>
+
+          <input id="countryInput" type="text" maxlength="5" placeholder="Country code" title="Country code used in the download filename" autocomplete="off" />
+        </div>
+      </div>
+<!-- IMAGE & TRACKING LINK MANAGER -->
+<section class="image-manager">
+  <div class="image-manager-heading">
+    <div>
+      <strong>Image & Tracking Link Manager</strong>
+      <span>Manage image URLs and tracking links in one place</span>
+    </div>
+    <span id="imageSlotCount" class="image-slot-count">0 / 6</span>
+  </div>
+
+  <div class="image-slots" id="imageSlots">
+    <!-- Six slots are generated by JavaScript -->
+  </div>
+</section>
+      <!-- SPLIT WORKSPACE -->
+
+      <div class="workspace">
+        <!-- EDITOR -->
+
+        <section class="card editor-card" id="editorCard">
+          <div class="card-bar">
+            <div class="card-title">
+              <div class="section-icon">⌘</div>
+              <div>
+                <strong>HTML Source</strong>
+                <div class="sub">Edit your HTML code directly</div>
+              </div>
+            </div>
+
+            <div class="legend">
+  <span><i style="background: var(--hl-img)"></i> Image</span>
+  <span><i style="background: var(--hl-link)"></i> Link</span>
+  <button
+    id="closeEditorBtn"
+    class="icon-btn"
+    title="Close HTML Source"
+    aria-label="Close HTML Source"
+  >×</button>
+</div>
+          </div>
+
+          <div class="editor-meta">
+            <span>index.html</span>
+            <div class="code-stats">
+              <span><b id="lineCount">0</b> lines</span>
+              <span><b id="imgCount">0</b> images</span>
+              <span><b id="linkCount">0</b> links</span>
+            </div>
+          </div>
+
+          <div class="code-wrap">
+            <div id="codeHl" aria-hidden="true"></div>
+            <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste your HTML here..."></textarea>
+          </div>
+
+          <div class="editor-footer">
+            <span>HTML · UTF-8</span>
+            <span> <kbd>Tab</kbd> Indent &nbsp; <kbd>Ctrl</kbd> + <kbd>S</kbd> Download </span>
+          </div>
+        </section>
+
+        <!-- PREVIEW -->
+
+        <section class="card preview-card">
+          <div class="card-bar">
+            <div class="card-title">
+              <div class="section-icon">◉</div>
+              <div>
+                <strong>Live Preview</strong>
+                <div class="sub">Manage image URLs and tracking links</div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button id="editorToggleBtn" title="Open HTML Source">&lt;/&gt; HTML Source</button>
+
+              <button id="refreshBtn" title="Refresh preview">↻ Refresh</button>
+            </div>
+          </div>
+
+        
+<div class="preview-toolbar">
+<span class="preview-hint">Select an image slot to highlight it in the preview</span>
+  <span class="preview-status">
+    <span class="preview-dot"></span>
+    Live
+  </span>
+</div>
+
+          <div class="preview-viewport" id="previewViewport">
+            <iframe id="frame" title="HTML live preview" sandbox="allow-same-origin"></iframe>
+          </div>
+
+          <div class="preview-footer">
+            <span>Preview only · Links are disabled</span>
+            <span>Changes sync with source code</span>
+          </div>
+        </section>
+      </div>
+            <div id="sourceBackdrop"></div>
+
+    </main>
+
+    <!-- IMAGE POPUP -->
+
+    <div id="pop" hidden>
+      <img id="popThumb" alt="Image preview" />
+
+      <div class="pop-body">
+        <div class="pop-heading">
+          <span>IMAGE #<span id="popIdx"></span></span>
+          <span>URL Editor</span>
+        </div>
+
+        <div class="field">
+          <label for="popInput">Image URL (src)</label>
+          <input id="popInput" type="text" autocomplete="off" />
+        </div>
+
+        <div id="linkField" class="field" hidden>
+          <label for="linkInput">Link URL (href)</label>
+          <input id="linkInput" type="text" autocomplete="off" />
+        </div>
+
+        <div class="pop-actions">
+          <button id="popCancel">Cancel</button>
+          <button id="popApply" class="primary">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const $ = (id) => document.getElementById(id);
+
+        const code = $("code");
+        const codeHl = $("codeHl");
+        const frame = $("frame");
+        const previewViewport = $("previewViewport");
+        const editorCard = $("editorCard");
+const sourceBackdrop = $("sourceBackdrop");
+const editorToggleBtn = $("editorToggleBtn");
+const closeEditorBtn = $("closeEditorBtn");
+        const pop = $("pop");
+        const popThumb = $("popThumb");
+        const popIdx = $("popIdx");
+        const popInput = $("popInput");
+        const linkInput = $("linkInput");
+        const linkField = $("linkField");
+
+        const toastEl = $("toast");
+        const downloadBtn = $("downloadBtn");
+        const countryInput = $("countryInput");
+        const autoDlToggle = $("autoDlToggle");
+
+        const IDX_ATTR = "data-hpe-idx";
+        const LINK_ATTR = "data-hpe-link";
+
+        const STORAGE_KEY = "html-preview-studio-draft-v1";
+        const COUNTRY_KEY = "acmp-country-code";
+        const AUTO_KEY = "acmp-auto-download";
+
+        let selected = null;
+        // let activeSlotIdx = null;
+
+        let renderTimer = null;
+        let saveTimer = null;
+        let toastTimer = null;
+        let pendingAuto = false;
+        let restoring = false;
+
+        /* =========================
+     DEFAULT SAMPLE
+  ========================= */
+
+        const SAMPLE = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { margin:0; background:#eceff3; font-family:Arial,sans-serif; }
+    .wrap { max-width:600px; margin:24px auto; background:#fff; }
+    .pad { padding:24px; }
+    h1 { margin:0 0 8px; font-size:24px; color:#1d2330; }
+    p { margin:0 0 16px; color:#555; line-height:1.5; }
+    .row { display:flex; gap:12px; }
+    .row img { width:50%; display:block; }
+    .btn { display:inline-block; background:#3d5afe; color:#fff;
+      padding:12px 22px; text-decoration:none; border-radius:4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="https://example.com/banner" target="_blank">
+      <img src="https://picsum.photos/id/1015/600/280"
+        width="600" alt="Hero" style="display:block;width:100%;">
+    </a>
+    <div class="pad">
+      <h1>Autumn collection is here</h1>
+      <p>Click any image in the preview to swap its URL.</p>
+      <div class="row">
+        <a href="https://example.com/product-1">
+          <img src="https://picsum.photos/id/1025/300/220"
+            alt="Product 1">
+        </a>
+        <img src='https://picsum.photos/id/1035/300/220'
+          alt="Product 2">
+      </div>
+      <p style="margin-top:20px;">
+        <a class="btn" href="https://example.com">Shop now</a>
+      </p>
+    </div>
+    <img src="https://picsum.photos/id/1043/600/120"
+      alt="Footer banner" style="display:block;width:100%;">
+  </div>
+</body>
+</html>`;
+
+        /* =========================
+     TOAST
+  ========================= */
+
+        function toast(message) {
+          toastEl.textContent = message;
+          toastEl.classList.add("show");
+
+          clearTimeout(toastTimer);
+
+          toastTimer = setTimeout(() => {
+            toastEl.classList.remove("show");
+          }, 2000);
+        }
+
+        /* =========================
+     SAVE STATUS
+  ========================= */
+
+        function setSaveStatus(status, message) {
+          const dot = $("saveDot");
+          const label = $("saveStatus");
+
+          dot.className = "save-dot";
+
+          if (status === "saving") dot.classList.add("saving");
+          if (status === "error") dot.classList.add("error");
+
+          label.textContent = message;
+        }
+
+        /* =========================
+     AUTO SAVE
+  ========================= */
+
+        function getWorkspaceState() {
+          return {
+            version: 1,
+            html: code.value,
+            country: countryInput.value,
+            autoDownload: autoDlToggle.checked,
+            editorScrollTop: code.scrollTop,
+            editorScrollLeft: code.scrollLeft,
+            savedAt: Date.now(),
+          };
+        }
+
+        function saveDraftNow() {
+          if (restoring) return true;
+
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(getWorkspaceState()));
+
+            setSaveStatus("saved", "All changes saved");
+            return true;
+          } catch (error) {
+            console.error("Auto-save failed:", error);
+
+            setSaveStatus("error", "Save failed");
+            return false;
+          }
+        }
+
+        function scheduleSave() {
+          if (restoring) return;
+
+          setSaveStatus("saving", "Saving...");
+
+          clearTimeout(saveTimer);
+
+          saveTimer = setTimeout(() => {
+            saveDraftNow();
+          }, 500);
+        }
+
+        function restoreDraft() {
+          let data = null;
+
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) data = JSON.parse(raw);
+          } catch (error) {
+            console.warn("Could not restore draft:", error);
+          }
+
+          restoring = true;
+
+          if (data && typeof data.html === "string") {
+            code.value = data.html;
+
+            if (typeof data.country === "string") {
+              countryInput.value = data.country;
+            }
+
+            if (typeof data.autoDownload === "boolean") {
+              autoDlToggle.checked = data.autoDownload;
+            }
+
+            code.scrollTop = Number(data.editorScrollTop) || 0;
+            code.scrollLeft = Number(data.editorScrollLeft) || 0;
+          } else {
+            code.value = SAMPLE;
+          }
+
+          restoring = false;
+
+          render();
+          updateStats();
+          updateDownloadBtn();
+
+          setSaveStatus("saved", "All changes saved");
+
+          if (data && data.html) {
+            toast("Previous workspace restored");
+          }
+        }
+
+        /* =========================
+     FIND SOURCE TAGS
+  ========================= */
+
+        const SKIP_RE = new RegExp("\\x3C!--[\\s\\S]*?-->|\\x3Cscript\\b[\\s\\S]*?\\x3C/script\\s*>|\\x3Cstyle\\b[\\s\\S]*?\\x3C/style\\s*>|\\x3Ctextarea\\b[\\s\\S]*?\\x3C/textarea\\s*>", "gi");
+
+        const IMG_RE = new RegExp("<img\\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>", "gi");
+        const A_RE = new RegExp("<a\\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>", "gi");
+
+        function findTags(html, re) {
+          const skips = [];
+          let m;
+
+          SKIP_RE.lastIndex = 0;
+
+          while ((m = SKIP_RE.exec(html))) {
+            skips.push([m.index, m.index + m[0].length]);
+          }
+
+          const tags = [];
+
+          re.lastIndex = 0;
+
+          while ((m = re.exec(html))) {
+            const start = m.index;
+
+            if (skips.some(([a, b]) => start >= a && start < b)) {
+              continue;
+            }
+
+            tags.push({
+              start,
+              end: start + m[0].length,
+              tag: m[0],
+            });
+          }
+
+          return tags;
+        }
+
+        const findImgTags = (html) => findTags(html, IMG_RE);
+        const findLinkTags = (html) => findTags(html, A_RE);
+
+        function attrRegex(name) {
+          return new RegExp("(\\s" + name + "\\s*=\\s*)(\"[^\"]*\"|'[^']*'|[^\\s\"'>]+)", "i");
+        }
+
+        function getAttr(tag, name) {
+          const m = tag.match(attrRegex(name));
+
+          if (!m) return null;
+
+          const value = m[2];
+
+          return value[0] === '"' || value[0] === "'" ? value.slice(1, -1) : value;
+        }
+
+        function setAttr(tag, name, value) {
+          const re = attrRegex(name);
+
+          if (re.test(tag)) {
+            return tag.replace(re, (all, prefix, oldVal) => {
+              const quote = oldVal[0] === "'" ? "'" : '"';
+
+              const safe = quote === '"' ? value.replace(/"/g, "&quot;") : value.replace(/'/g, "&#39;");
+
+              return prefix + quote + safe + quote;
+            });
+          }
+
+          const safe = value.replace(/"/g, "&quot;");
+
+          return tag.replace(/^<(img|a)\b/i, (all, t) => "<" + t + " " + name + '="' + safe + '"');
+        }
+        function removeAttr(tag, name) {
+  const re = new RegExp(
+    "\\s" + name + "\\s*=\\s*(\"[^\"]*\"|'[^']*'|[^\\s\"'>]+)",
+    "i"
+  );
+
+  return tag.replace(re, "");
+}
+
+/* Find the <a> element wrapping a specific image. */
+function findImageAnchor(html, imgTag) {
+  const anchors = findLinkTags(html);
+
+  for (let i = anchors.length - 1; i >= 0; i--) {
+    const anchor = anchors[i];
+
+    if (anchor.start >= imgTag.start || anchor.end > imgTag.start) {
+      continue;
+    }
+
+    const closeRe = /<\/a\s*>/gi;
+    closeRe.lastIndex = anchor.end;
+
+    const close = closeRe.exec(html);
+
+    if (!close) continue;
+
+    const nextAnchor = anchors.find(
+      (item) => item.start > anchor.start && item.start < close.index
+    );
+
+    if (nextAnchor) continue;
+
+    if (imgTag.start >= anchor.end && imgTag.end <= close.index) {
+      return {
+        open: anchor,
+        closeStart: close.index,
+        closeEnd: close.index + close[0].length
+      };
+    }
+  }
+
+  return null;
+}
+
+        function applyEdits(html, edits) {
+          const sorted = [...edits].sort((a, b) => a.start - b.start);
+
+          let output = "";
+          let last = 0;
+
+          const ranges = [];
+
+          for (const edit of sorted) {
+            output += html.slice(last, edit.start);
+
+            ranges.push({
+              start: output.length,
+              end: output.length + edit.tag.length,
+              kind: edit.kind,
+            });
+
+            output += edit.tag;
+            last = edit.end;
+          }
+
+          return {
+            html: output + html.slice(last),
+            ranges,
+          };
+        }
+
+        /* =========================
+     HIGHLIGHT SOURCE CODE
+  ========================= */
+
+        const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+        function syncScroll() {
+          codeHl.scrollTop = code.scrollTop;
+          codeHl.scrollLeft = code.scrollLeft;
+        }
+
+        code.addEventListener("scroll", syncScroll);
+
+        function highlight(ranges, opts = {}) {
+          if (!ranges || !ranges.length) {
+            codeHl.innerHTML = "";
+            return;
+          }
+
+          const text = code.value;
+
+          const sorted = [...ranges].sort((a, b) => a.start - b.start);
+
+          let output = "";
+          let last = 0;
+
+          for (const range of sorted) {
+            output += esc(text.slice(last, range.start));
+
+            output += '<mark class="' + (range.kind || "img") + (opts.flash ? " flash" : "") + '">' + esc(text.slice(range.start, range.end)) + "</mark>";
+
+            last = range.end;
+          }
+
+          output += esc(text.slice(last)) + "\n ";
+
+          codeHl.innerHTML = output;
+
+          if (opts.scroll) scrollToMark();
+
+          syncScroll();
+        }
+
+        function scrollToMark() {
+          const marks = codeHl.querySelectorAll("mark");
+
+          if (!marks.length) return;
+
+          const top = Math.min(...[...marks].map((m) => m.offsetTop));
+
+          const bottom = Math.max(...[...marks].map((m) => m.offsetTop + m.offsetHeight));
+
+          const left = Math.min(...[...marks].map((m) => m.offsetLeft));
+
+          const viewH = code.clientHeight;
+
+          code.scrollTop = bottom - top < viewH - 40 ? Math.max(0, top - (viewH - (bottom - top)) / 2) : Math.max(0, top - 20);
+
+          code.scrollLeft = left > code.clientWidth - 60 ? Math.max(0, left - 40) : 0;
+
+          syncScroll();
+        }
+
+        function currentRanges() {
+          if (!selected) return [];
+
+          const html = code.value;
+          const ranges = [];
+
+          const imgTag = findImgTags(html)[selected.idx];
+
+          if (imgTag) {
+            ranges.push({
+              start: imgTag.start,
+              end: imgTag.end,
+              kind: "img",
+            });
+          }
+
+          if (selected.linkEl) {
+            const linkTag = findLinkTags(html)[selected.linkIdx];
+
+            if (linkTag) {
+              ranges.push({
+                start: linkTag.start,
+                end: linkTag.end,
+                kind: "link",
+              });
+            }
+          }
+
+          return ranges;
+        }
+
+        /* =========================
+     STATS
+  ========================= */
+
+        function updateStats() {
+          const html = code.value;
+
+          $("lineCount").textContent = html ? html.split("\n").length : 0;
+
+          $("imgCount").textContent = findImgTags(html).length;
+
+          $("linkCount").textContent = findLinkTags(html).length;
+        }
+
+        function updateDownloadBtn() {
+          downloadBtn.disabled = !code.value.trim();
+        }
+/* =========================
+   IMAGE & TRACKING LINK SLOTS
+========================= */
+
+const SLOT_LIMIT = 6;
+let activeSlotIdx = null;
+let slotUpdateTimer = null;
+
+function createImageSlots() {
+  const container = $("imageSlots");
+
+  container.innerHTML = "";
+
+  for (let i = 0; i < SLOT_LIMIT; i++) {
+    const slot = document.createElement("div");
+
+    slot.className = "image-slot";
+    slot.dataset.index = i;
+
+    const number = String(i + 1).padStart(2, "0");
+
+    slot.innerHTML = `
+      <div class="image-slot-top">
+        <div class="image-slot-title">
+          <span class="image-slot-number">${number}</span>
+          <span>Image ${number}</span>
+        </div>
+        <span class="image-slot-status empty">Empty</span>
+      </div>
+
+      <div class="image-slot-field">
+        <label>
+          Image URL
+          <span>src</span>
+        </label>
+        <input
+          type="text"
+          class="slot-src"
+          data-field="src"
+          placeholder="Image URL..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div class="image-slot-field">
+        <label>
+          Tracking Link
+          <span>href</span>
+        </label>
+        <input
+          type="text"
+          class="slot-href"
+          data-field="href"
+          placeholder="Tracking URL..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+    `;
+
+    container.appendChild(slot);
+  }
+}
+function updateImageSlots() {
+  const html = code.value;
+  const tags = findImgTags(html);
+  const slots = $("imageSlots").querySelectorAll(".image-slot");
+
+  slots.forEach((slot, i) => {
+    const tag = tags[i];
+
+    const srcInput = slot.querySelector(".slot-src");
+    const hrefInput = slot.querySelector(".slot-href");
+    const status = slot.querySelector(".image-slot-status");
+
+    const src = tag ? getAttr(tag.tag, "src") || "" : "";
+    const anchor = tag ? findImageAnchor(html, tag) : null;
+    const href = anchor ? getAttr(anchor.open.tag, "href") || "" : "";
+
+    slot.classList.toggle("active", activeSlotIdx === i);
+
+    if (srcInput) {
+      srcInput.value = src;
+      srcInput.disabled = !tag;
+    }
+
+    if (hrefInput) {
+      hrefInput.value = href;
+      hrefInput.disabled = !tag;
+    }
+
+    if (status) {
+      status.classList.toggle("empty", !tag);
+      status.classList.toggle("detected", !!tag);
+
+      if (!tag) {
+        status.textContent = "Empty";
+      } else if (!src) {
+        status.textContent = "No image URL";
+      } else if (!href) {
+        status.textContent = "No tracking link";
+      } else {
+        status.textContent = "Image + Link";
+      }
+    }
+  });
+
+  $("imageSlotCount").textContent =
+    Math.min(tags.length, SLOT_LIMIT) + " / " + SLOT_LIMIT +
+    (tags.length > SLOT_LIMIT ? " · +" + (tags.length - SLOT_LIMIT) : "");
+
+  if (activeSlotIdx !== null && !tags[activeSlotIdx]) {
+    activeSlotIdx = null;
+  }
+}
+function selectImageSlot(idx) {
+  const img = findImgTags(code.value)[idx];
+
+  if (!img) return;
+
+  activeSlotIdx = idx;
+
+  updateImageSlots();
+  applyActiveSlot();
+  highlightImageSource(idx);
+}
+
+function applyActiveSlot() {
+  const doc = frame.contentDocument;
+
+  if (!doc) return;
+
+  doc.querySelectorAll("img[" + IDX_ATTR + "]").forEach((img) => {
+    img.classList.remove("hpe-slot-active");
+  });
+
+  if (activeSlotIdx === null) return;
+
+  const img = doc.querySelector(
+    'img[' + IDX_ATTR + '="' + activeSlotIdx + '"]'
+  );
+
+  if (img) {
+    img.classList.add("hpe-slot-active");
+  }
+}
+
+function highlightImageSource(idx) {
+  if (idx === null) {
+    highlight([]);
+    return;
+  }
+
+  const img = findImgTags(code.value)[idx];
+
+  if (!img) {
+    highlight([]);
+    return;
+  }
+
+  highlight([
+    {
+      start: img.start,
+      end: img.end,
+      kind: "img"
+    }
+  ], { scroll: true });
+}
+
+/* Update one image and its tracking link in the source HTML. */
+function updateImageSlot(idx, srcValue, hrefValue) {
+  const html = code.value;
+  const images = findImgTags(html);
+  const img = images[idx];
+
+  if (!img) return;
+
+  const src = srcValue.trim();
+  const href = hrefValue.trim();
+
+  let newImgTag = setAttr(img.tag, "src", src);
+
+  // Keep srcset in sync when the original image uses it.
+  if (getAttr(newImgTag, "srcset") !== null) {
+    newImgTag = setAttr(newImgTag, "srcset", src);
+  }
+
+  const anchor = findImageAnchor(html, img);
+  const edits = [];
+
+  edits.push({
+    start: img.start,
+    end: img.end,
+    tag: newImgTag
+  });
+
+  if (anchor) {
+    let newAnchorTag = anchor.open.tag;
+
+    if (href) {
+      newAnchorTag = setAttr(newAnchorTag, "href", href);
+    } else {
+      newAnchorTag = removeAttr(newAnchorTag, "href");
+    }
+
+    edits.push({
+      start: anchor.open.start,
+      end: anchor.open.end,
+      tag: newAnchorTag
+    });
+  } else if (href) {
+    // Automatically wrap an image that does not have a tracking link.
+    const safeHref = href
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;");
+
+    edits[0].tag =
+      '<a href="' + safeHref + '">' + newImgTag + "</a>";
+  }
+
+  // Apply from right to left so earlier source positions remain valid.
+  edits.sort((a, b) => b.start - a.start);
+
+  let updatedHtml = html;
+
+  edits.forEach((edit) => {
+    updatedHtml =
+      updatedHtml.slice(0, edit.start) +
+      edit.tag +
+      updatedHtml.slice(edit.end);
+  });
+
+  code.value = updatedHtml;
+
+  render();
+  updateImageSlots();
+  updateStats();
+  updateDownloadBtn();
+  scheduleSave();
+}
+
+/* Select a slot when clicking anywhere inside its card. */
+$("imageSlots").addEventListener("click", (e) => {
+  const slot = e.target.closest(".image-slot");
+
+  if (!slot) return;
+
+  selectImageSlot(Number(slot.dataset.index));
+});
+
+
+/* Update the HTML after the user pauses typing. */
+$("imageSlots").addEventListener("input", (e) => {
+  const input = e.target.closest(".slot-src, .slot-href");
+
+  if (!input) return;
+
+  const slot = input.closest(".image-slot");
+  const idx = Number(slot.dataset.index);
+
+  const src = slot.querySelector(".slot-src").value;
+  const href = slot.querySelector(".slot-href").value;
+
+  clearTimeout(slotUpdateTimer);
+
+  slotUpdateTimer = setTimeout(() => {
+    updateImageSlot(idx, src, href);
+  }, 350);
+});
+
+
+        /* =========================
+     RENDER PREVIEW
+  ========================= */
+
+        function render() {
+          closePop();
+
+          highlight([]);
+
+          const html = code.value;
+
+          const edits = [
+            ...findImgTags(html).map((t, i) => ({
+              ...t,
+              tag: t.tag.replace(/^<img\b/i, "<img " + IDX_ATTR + '="' + i + '"'),
+            })),
+
+            ...findLinkTags(html).map((t, i) => ({
+              ...t,
+              tag: t.tag.replace(/^<a\b/i, "<a " + LINK_ATTR + '="' + i + '"'),
+            })),
+          ];
+
+          const result = applyEdits(html, edits);
+
+          frame.srcdoc = result.html;
+
+         updateStats();
+updateDownloadBtn();
+updateImageSlots();
+highlightImageSource(activeSlotIdx);
+        }
+
+        frame.addEventListener("load", () => {
+          const doc = frame.contentDocument;
+
+          if (!doc) return;
+
+          const style = doc.createElement("style");
+
+style.textContent =
+  "img[" + IDX_ATTR + "]{cursor:pointer}" +
+  "img[" + IDX_ATTR + "]:hover{" +
+    "outline:3px solid #3b82f6;outline-offset:-3px" +
+  "}" +
+  "img.hpe-slot-active{" +
+    "outline:4px solid #fbbf24 !important;" +
+    "outline-offset:-4px;" +
+    "box-shadow:0 0 0 5px rgba(251,191,36,.25) !important" +
+  "}" +
+  "img.hpe-active{" +
+    "outline:4px solid #fbbf24 !important;outline-offset:-4px" +
+  "}";
+
+          (doc.head || doc.documentElement).appendChild(style);
+applyActiveSlot();
+          doc.addEventListener(
+            "click",
+            (e) => {
+              const target = e.target;
+
+              if (!target || !target.closest) return;
+
+              const img = target.closest("img[" + IDX_ATTR + "]");
+
+              if (img || target.closest("a[href]")) {
+                e.preventDefault();
+              }
+
+             if (img) {
+  e.stopPropagation();
+
+  selectImageSlot(
+    Number(img.getAttribute(IDX_ATTR))
+  );
+} else {
+  closePop();
+}
+            },
+            true,
+          );
+
+          doc.addEventListener("submit", (e) => e.preventDefault(), true);
+
+          doc.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") cancelPop();
+          });
+        });
+
+        /* =========================
+     POPUP
+  ========================= */
+
+        function openPop(img) {
+          closePop();
+
+          const html = code.value;
+          const idx = Number(img.getAttribute(IDX_ATTR));
+
+          const tag = findImgTags(html)[idx];
+
+          if (!tag) return;
+
+          const linkEl = img.closest("a[" + LINK_ATTR + "]");
+
+          const linkIdx = linkEl ? Number(linkEl.getAttribute(LINK_ATTR)) : -1;
+
+          const linkTag = linkEl ? findLinkTags(html)[linkIdx] : null;
+activeSlotIdx = idx;
+updateImageSlots();
+applyActiveSlot();
+          selected = {
+            idx,
+            el: img,
+            linkIdx,
+            linkEl: linkTag ? linkEl : null,
+            origHtml: html,
+            origSrc: img.getAttribute("src"),
+            origSrcset: img.getAttribute("srcset"),
+            origHref: linkTag ? linkEl.getAttribute("href") : null,
+            origImgVal: getAttr(tag.tag, "src") || "",
+            origLinkVal: linkTag ? getAttr(linkTag.tag, "href") || "" : "",
+          };
+
+          img.classList.add("hpe-active");
+
+          popIdx.textContent = idx + 1;
+
+          popInput.value = selected.origImgVal;
+
+          popThumb.src = img.currentSrc || img.src || "";
+
+          linkInput.value = selected.origLinkVal;
+
+          linkField.hidden = !linkTag;
+
+          highlight(currentRanges(), { scroll: true });
+
+          pop.hidden = false;
+
+          positionPop(img);
+
+          popInput.focus();
+          popInput.select();
+        }
+
+        function positionPop(img) {
+          const fr = frame.getBoundingClientRect();
+          const r = img.getBoundingClientRect();
+
+          const pw = pop.offsetWidth;
+          const ph = pop.offsetHeight;
+
+          let left = window.scrollX + fr.left + r.left;
+
+          left = Math.min(left, window.scrollX + document.documentElement.clientWidth - pw - 12);
+
+          left = Math.max(left, window.scrollX + 12);
+
+          let top = window.scrollY + fr.top + r.bottom + 8;
+
+          if (fr.top + r.bottom + 8 + ph > window.innerHeight && fr.top + r.top - ph - 8 > 60) {
+            top = window.scrollY + fr.top + r.top - ph - 8;
+          }
+
+          pop.style.left = left + "px";
+          pop.style.top = top + "px";
+        }
+
+        /* =========================
+     LIVE IMAGE / LINK UPDATE
+  ========================= */
+
+        function restoreAttr(el, name, val) {
+          if (val === null) {
+            el.removeAttribute(name);
+          } else {
+            el.setAttribute(name, val);
+          }
+        }
+
+        function livePreview() {
+          if (!selected) return;
+
+          const s = selected;
+          const html = s.origHtml;
+
+          const url = popInput.value.trim();
+          const href = linkInput.value.trim();
+
+          const edits = [];
+
+          const t = findImgTags(html)[s.idx];
+
+          if (t) {
+            let newTag = t.tag;
+
+            if (url !== s.origImgVal) {
+              newTag = setAttr(newTag, "src", url);
+
+              if (getAttr(newTag, "srcset") !== null) {
+                newTag = setAttr(newTag, "srcset", url);
+              }
+            }
+
+            edits.push({
+              start: t.start,
+              end: t.end,
+              tag: newTag,
+              kind: "img",
+            });
+          }
+
+          if (s.linkEl) {
+            const a = findLinkTags(html)[s.linkIdx];
+
+            if (a) {
+              edits.push({
+                start: a.start,
+                end: a.end,
+                tag: href !== s.origLinkVal ? setAttr(a.tag, "href", href) : a.tag,
+                kind: "link",
+              });
+            }
+          }
+
+          const result = applyEdits(html, edits);
+
+          const st = code.scrollTop;
+          const sl = code.scrollLeft;
+
+          code.value = result.html;
+updateImageSlots();
+          code.scrollTop = st;
+          code.scrollLeft = sl;
+
+          highlight(result.ranges);
+
+          if (url !== s.origImgVal) {
+            s.el.setAttribute("src", url);
+
+            if (s.origSrcset !== null) {
+              s.el.setAttribute("srcset", url);
+            }
+          } else {
+            restoreAttr(s.el, "src", s.origSrc);
+            restoreAttr(s.el, "srcset", s.origSrcset);
+          }
+
+          if (s.linkEl) {
+            if (href !== s.origLinkVal) {
+              s.linkEl.setAttribute("href", href);
+            } else {
+              restoreAttr(s.linkEl, "href", s.origHref);
+            }
+          }
+
+          updateStats();
+          updateDownloadBtn();
+          scheduleSave();
+        }
+
+        function closePop() {
+          if (!selected) return;
+
+          const s = selected;
+          const changed = [];
+
+          if (popInput.value.trim() !== s.origImgVal) {
+            changed.push("image");
+          }
+
+          if (s.linkEl && linkInput.value.trim() !== s.origLinkVal) {
+            changed.push("link");
+          }
+
+          if (changed.length) {
+            toast("Image #" + (s.idx + 1) + ": " + changed.join(" & ") + " URL updated");
+
+            highlight(currentRanges(), { flash: true });
+
+            scheduleSave();
+
+            setTimeout(() => {
+              if (!selected) highlight([]);
+            }, 1500);
+          } else {
+            highlight([]);
+          }
+
+        s.el.classList.remove("hpe-active");
+
+pop.hidden = true;
+selected = null;
+
+updateImageSlots();
+applyActiveSlot();
+
+if (!changed.length) {
+  highlightImageSource(activeSlotIdx);
+}
+        }
+
+        function cancelPop() {
+          if (!selected) return;
+
+          const s = selected;
+
+          const st = code.scrollTop;
+
+          code.value = s.origHtml;
+
+          code.scrollTop = st;
+
+          restoreAttr(s.el, "src", s.origSrc);
+          restoreAttr(s.el, "srcset", s.origSrcset);
+
+          if (s.linkEl) {
+            restoreAttr(s.linkEl, "href", s.origHref);
+          }
+
+          s.el.classList.remove("hpe-active");
+
+        pop.hidden = true;
+selected = null;
+
+highlightImageSource(activeSlotIdx);
+updateImageSlots();
+applyActiveSlot();
+
+          updateStats();
+          updateDownloadBtn();
+
+          scheduleSave();
+
+          toast("Changes cancelled");
+        }
+
+        popInput.addEventListener("input", () => {
+          popThumb.src = popInput.value.trim();
+          livePreview();
+        });
+
+        linkInput.addEventListener("input", livePreview);
+
+        [popInput, linkInput].forEach((input) => {
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              closePop();
+            }
+
+            if (e.key === "Escape") {
+              e.preventDefault();
+              cancelPop();
+            }
+          });
+        });
+
+        $("popApply").addEventListener("click", closePop);
+        $("popCancel").addEventListener("click", cancelPop);
+
+        document.addEventListener("mousedown", (e) => {
+          if (!pop.hidden && !pop.contains(e.target)) {
+            closePop();
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") cancelPop();
+        });
+
+        window.addEventListener("resize", () => {
+          if (selected) {
+            closePop();
+          }
+        });
+
+        /* =========================
+     EDITOR EVENTS
+  ========================= */
+
+        code.addEventListener("input", () => {
+          highlight([]);
+
+          updateStats();
+          updateDownloadBtn();
+
+          clearTimeout(renderTimer);
+
+          renderTimer = setTimeout(() => {
+            render();
+          }, 300);
+
+          scheduleSave();
+        });
+
+        code.addEventListener("keydown", (e) => {
+          if (e.key === "Tab") {
+            e.preventDefault();
+
+            code.setRangeText("  ", code.selectionStart, code.selectionEnd, "end");
+
+            highlight([]);
+
+            clearTimeout(renderTimer);
+
+            renderTimer = setTimeout(render, 300);
+
+            updateStats();
+            scheduleSave();
+          }
+        });
+
+       /* =========================
+   HTML SOURCE DRAWER
+========================= */
+
+function openEditor() {
+  document.body.classList.add("source-open");
+  sourceBackdrop.classList.add("show");
+
+  editorToggleBtn.setAttribute("aria-expanded", "true");
+  editorCard.setAttribute("aria-hidden", "false");
+}
+
+function closeEditor() {
+  document.body.classList.remove("source-open");
+  sourceBackdrop.classList.remove("show");
+
+  editorToggleBtn.setAttribute("aria-expanded", "false");
+  editorCard.setAttribute("aria-hidden", "true");
+}
+
+editorToggleBtn.addEventListener("click", () => {
+  if (document.body.classList.contains("source-open")) {
+    closeEditor();
+  } else {
+    openEditor();
+  }
+});
+
+closeEditorBtn.addEventListener("click", closeEditor);
+sourceBackdrop.addEventListener("click", closeEditor);
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.body.classList.contains("source-open")) {
+    closeEditor();
+  }
+});
+
+// Drawer is closed by default.
+editorCard.setAttribute("aria-hidden", "true");
+editorToggleBtn.setAttribute("aria-expanded", "false");
+
+        /* =========================
+     COPY HTML
+  ========================= */
+
+        $("copyBtn").addEventListener("click", async () => {
+          closePop();
+
+          try {
+            await navigator.clipboard.writeText(code.value);
+          } catch {
+            code.select();
+            document.execCommand("copy");
+            code.setSelectionRange(0, 0);
+          }
+
+          toast("HTML copied to clipboard");
+        });
+
+        /* =========================
+     COUNTRY CODE
+  ========================= */
+
+        try {
+          countryInput.value = localStorage.getItem(COUNTRY_KEY) || "";
+        } catch {}
+
+        countryInput.addEventListener("input", () => {
+          countryInput.value = countryInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+          countryInput.classList.remove("need");
+
+          try {
+            localStorage.setItem(COUNTRY_KEY, countryInput.value);
+          } catch {}
+
+          scheduleSave();
+        });
+
+        /* =========================
+     AUTO DOWNLOAD ON PASTE
+  ========================= */
+
+        try {
+          const savedAuto = localStorage.getItem(AUTO_KEY);
+
+          if (savedAuto !== null) {
+            autoDlToggle.checked = savedAuto === "1";
+          }
+        } catch {}
+
+        autoDlToggle.addEventListener("change", () => {
+          try {
+            localStorage.setItem(AUTO_KEY, autoDlToggle.checked ? "1" : "0");
+          } catch {}
+
+          scheduleSave();
+        });
+
+        code.addEventListener("paste", () => {
+          if (!autoDlToggle.checked) return;
+
+          setTimeout(() => {
+            if (!code.value.trim()) return;
+
+            if (!countryInput.value.trim()) {
+              pendingAuto = true;
+
+              countryInput.classList.add("need");
+              countryInput.focus();
+
+              toast("Enter a country code to download your backup");
+
+              return;
+            }
+
+            downloadCode();
+          }, 0);
+        });
+
+        countryInput.addEventListener("change", () => {
+          if (pendingAuto && countryInput.value.trim()) {
+            pendingAuto = false;
+            downloadCode();
+          }
+        });
+
+        countryInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            pendingAuto = false;
+            downloadCode();
+          }
+        });
+
+        /* =========================
+     DOWNLOAD HTML
+  ========================= */
+
+        function downloadName() {
+          const d = new Date();
+
+          const pad = (n) => String(n).padStart(2, "0");
+
+          const date = pad(d.getMonth() + 1) + pad(d.getDate()) + d.getFullYear();
+
+          return countryInput.value.trim().toUpperCase() + "_backup_" + date + ".html";
+        }
+
+        function downloadCode() {
+          closePop();
+
+          if (!code.value.trim()) {
+            toast("Paste some HTML first");
+            return;
+          }
+
+          if (!countryInput.value.trim()) {
+            countryInput.classList.add("need");
+            countryInput.focus();
+
+            toast("Enter a country code first");
+            return;
+          }
+
+          // Ensure the latest content is stored locally.
+          saveDraftNow();
+
+          const blob = new Blob([code.value], { type: "text/html;charset=utf-8" });
+
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement("a");
+
+          a.href = url;
+          a.download = downloadName();
+
+          const filename = a.download;
+
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          setTimeout(() => {
+            URL.revokeObjectURL(url);
+          }, 1000);
+
+          toast("Downloaded " + filename);
+        }
+
+        downloadBtn.addEventListener("click", downloadCode);
+
+        $("refreshBtn").addEventListener("click", () => {
+          closePop();
+          render();
+          toast("Preview refreshed");
+        });
+
+        /* =========================
+     SAMPLE
+  ========================= */
+
+        $("sampleBtn").addEventListener("click", () => {
+          if (code.value.trim() && !confirm("Replace the current HTML with the sample?")) {
+            return;
+          }
+
+          closePop();
+
+          code.value = SAMPLE;
+
+          render();
+          scheduleSave();
+
+          toast("Sample HTML loaded");
+        });
+
+        /* =========================
+     KEYBOARD SHORTCUTS
+  ========================= */
+
+        document.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+            e.preventDefault();
+
+            // Ctrl + S downloads the actual HTML file.
+            // Auto-save also keeps the local recovery draft.
+            downloadCode();
+          }
+        });
+
+        /* =========================
+     RESTORE ON STARTUP
+  ========================= */
+
+        window.addEventListener("beforeunload", () => {
+          clearTimeout(saveTimer);
+
+          // Best-effort synchronous save before leaving.
+          saveDraftNow();
+        });
+
+        // Save current editor scroll position as part of workspace state.
+        code.addEventListener(
+          "scroll",
+          () => {
+            scheduleSave();
+          },
+          { passive: true },
+        );
+
+        // Create the six image slots before restoring the workspace.
+createImageSlots();
+
+// Restore the last saved workspace.
+restoreDraft();
+      })();
+    </script>
+  </body>
+</html>
