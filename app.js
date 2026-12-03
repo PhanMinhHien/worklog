@@ -6349,6 +6349,12 @@ const TOOL_REGISTRY = [
     icon: "🔍",
     path: "./tools/QC/index.html",
   },
+   {
+    id: "ACMP tool",
+    name: "ACMP tool",
+    icon: "🔍",
+    path: "./tools/ACMP/index.html",
+  },
 ];
 
 // ========================================
