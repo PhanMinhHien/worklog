@@ -3813,6 +3813,96 @@ zipPath = zipPath
   })
   .join("/");
 
+// Shorten ZIP paths to prevent Windows Error 0x80010135 (Path too long).
+// This only changes names inside the downloaded ZIP, not Firebase data.
+function shortenZipPathForWindows(path, maxLength = 180) {
+  const parts = path.split("/");
+
+  if (!parts.length) return path;
+
+  const fileName = parts.pop();
+  const folders = parts;
+
+  // Preserve the file extension.
+  const dotIndex = fileName.lastIndexOf(".");
+  const hasExtension = dotIndex > 0;
+
+  let extension = hasExtension ? fileName.slice(dotIndex) : "";
+  let baseName = hasExtension ? fileName.slice(0, dotIndex) : fileName;
+
+  // Keep individual folder names and filenames manageable.
+  const MAX_FOLDER_LENGTH = 32;
+  const MAX_FILENAME_LENGTH = 100;
+
+  const shortenedFolders = folders.map(folder =>
+    folder.length > MAX_FOLDER_LENGTH
+      ? folder.slice(0, MAX_FOLDER_LENGTH)
+      : folder
+  );
+
+  const availableFileLength = Math.max(
+    20,
+    Math.min(
+      MAX_FILENAME_LENGTH,
+      maxLength -
+        shortenedFolders.join("/").length -
+        (shortenedFolders.length ? 1 : 0)
+    )
+  );
+
+  const maxBaseLength = Math.max(
+    10,
+    availableFileLength - extension.length
+  );
+
+  if (baseName.length > maxBaseLength) {
+    baseName = baseName.slice(0, maxBaseLength);
+  }
+
+  let result = [...shortenedFolders, baseName + extension].join("/");
+
+  // If there are many nested folders, shorten the longest folder names.
+  while (result.length > maxLength && shortenedFolders.length) {
+    let longestIndex = 0;
+
+    for (let i = 1; i < shortenedFolders.length; i++) {
+      if (
+        shortenedFolders[i].length >
+        shortenedFolders[longestIndex].length
+      ) {
+        longestIndex = i;
+      }
+    }
+
+    if (shortenedFolders[longestIndex].length <= 5) break;
+
+    shortenedFolders[longestIndex] =
+      shortenedFolders[longestIndex].slice(0, -5);
+
+    result = [...shortenedFolders, baseName + extension].join("/");
+  }
+
+  // Final fallback for unusually long paths.
+  if (result.length > maxLength) {
+    const folderPrefix = shortenedFolders.length
+      ? shortenedFolders.join("/") + "/"
+      : "";
+
+    const remainingLength = Math.max(
+      20,
+      maxLength - folderPrefix.length - extension.length
+    );
+
+    baseName = baseName.slice(0, remainingLength);
+
+    result = folderPrefix + baseName + extension;
+  }
+
+  return result;
+}
+
+zipPath = shortenZipPathForWindows(zipPath);
+
 // Prevent duplicate paths (including case-insensitive collisions).
 const originalZipPath = zipPath;
 let duplicateIndex = 1;
