@@ -3794,43 +3794,35 @@ async function downloadAssetFolder(files, zipName) {
 
 let zipPath = "";
 
-if (file.uploadType === "teaser") {
-  const zipRoot = String(zipName || "Teaser")
-    .replace(/\.zip$/i, "")
-    .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")
-    .replace(/[. ]+$/g, "")
-    .slice(0, 60) || "Teaser";
 
-  // Use only the image filename, never the original long campaign path.
+if (file.uploadType === "teaser") {
+  // Teaser ZIP structure:
+  // Teaser / Images / Original POE filename
+
   let imageName = String(
     file.fileName ||
     String(file.storagePath || "").split("/").pop() ||
     `${file.id}.png`
   ).split(/[\\/]/).pop();
 
+  // Preserve the original POE filename.
+  // Only remove characters that Windows does not allow.
   imageName = imageName
     .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")
     .replace(/[. ]+$/g, "");
 
-  if (!imageName) imageName = `${file.id}.png`;
-
-  // Preserve the extension while keeping the filename short.
-  const dotIndex = imageName.lastIndexOf(".");
-  if (dotIndex > 0) {
-    const extension = imageName.slice(dotIndex);
-    const baseName = imageName.slice(0, dotIndex);
-    imageName = baseName.slice(0, 90 - extension.length) + extension;
-  } else {
-    imageName = imageName.slice(0, 90);
+  if (!imageName) {
+    imageName = `${file.id}.png`;
   }
 
+  // Handle Windows reserved filenames.
   if (/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$/i.test(imageName)) {
     imageName = `_${imageName}`;
   }
 
-  zipPath = `${zipRoot}/Teaser/Images/${imageName}`;
-
-} else {
+  zipPath = `Teaser/Images/${imageName}`;
+}
+ else {
   // Keep existing structure for Newsletter and Banners.
   zipPath = String(
     file.storagePath || file.fileName || `${file.id}.png`
