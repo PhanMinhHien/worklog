@@ -1258,6 +1258,21 @@
 
         return fold(a) === fold(b);
       }
+      function punctuationOnlyDiff(a, b) {
+  if (!a || !b) return false;
+
+  var clean = function (s) {
+    return String(s)
+      .normalize("NFC")
+      .replace(/[^\p{L}\p{N}]/gu, "")
+      .toLocaleLowerCase();
+  };
+
+  var x = clean(a);
+  var y = clean(b);
+
+  return !!x && x === y && String(a) !== String(b);
+}
       function ocrSame(a, b) {
         var fa = ocrFold(a),
           fb = ocrFold(b);
@@ -1392,43 +1407,32 @@
       };
       // Letter-spaced headings and line-break hyphens make OCR split one word into pieces ("Pa rtner",
       // "Pre- / Sales", "high- / quality"). A brief word may therefore match 2–3 consecutive design pieces.
-     function joinEq(bTok, parts) {
-  var strip = function (x) {
-    return x.replace(/[-'’\/.]/g, "");
-  };
+      function joinEq(bTok, parts) {
+        var strip = function (x) {
+          return x.replace(/[-'’\/.]/g, "");
+        };
 
-  var j = strip(parts.join(""));
-  var b = strip(bTok);
+        var j = strip(parts.join(""));
+        var b = strip(bTok);
 
-  if (
-    j === b ||
-    ocrSame(b, j) ||
-    accentLookalike(b, j) ||
-    codeSame(bTok, parts.join("")) ||
-    wideFontSame(b, j)
-  )
-    return 2;
+        if (j === b || ocrSame(b, j) || accentLookalike(b, j) || codeSame(bTok, parts.join("")) || wideFontSame(b, j)) return 2;
 
-  if (!isNumTok(b) && b.length >= 5 && lev1(b, j)) return 1;
+        if (!isNumTok(b) && b.length >= 5 && lev1(b, j)) return 1;
 
-  return 0;
-}
-      function numberContextSupported(B, W, i, j) {
+        return 0;
+      }
+      
+function numberContextSupported(B, W, i, j) {
   var current = W[j - 1];
-
   if (!current) return false;
 
-  // Những từ này không đủ giá trị để xác nhận hai con số là cùng ngữ cảnh.
-  // Ví dụ: 50 USD và 4100 USD chỉ cùng có một đơn vị tiền tệ.
   var genericAnchors = new Set([
-    "usd", "eur", "gbp", "dkk", "sek", "nok", "pln",
-    "chf", "czk", "huf", "ron", "try", "cad", "aud",
-    "in", "on", "at", "of", "to", "for", "and", "or",
-    "the", "a", "an", "i", "per", "each"
+    "usd", "eur", "gbp", "dkk", "sek", "nok",
+    "pln", "chf", "czk", "huf", "ron", "try",
+    "cad", "aud", "in", "on", "at", "of",
+    "to", "for", "and", "or", "the", "a",
+    "an", "i", "per", "each"
   ]);
-
-  var meaningfulAnchors = 0;
-  var totalAnchors = 0;
 
   function isNearCurrent(neighbor) {
     if (
@@ -1442,9 +1446,7 @@
       current.x1 === undefined ||
       current.y0 === undefined ||
       current.y1 === undefined
-    ) {
-      return false;
-    }
+    ) return false;
 
     var h1 = Math.max(1, current.y1 - current.y0);
     var h2 = Math.max(1, neighbor.y1 - neighbor.y0);
@@ -1469,39 +1471,35 @@
     );
   }
 
-  // Kiểm tra tối đa hai từ ở mỗi phía của con số.
-  for (var offset = -2; offset <= 2; offset++) {
+  var meaningfulAnchors = 0;
+
+  // Tìm từ ngữ cảnh gần số hiện tại, không phụ thuộc
+  // hoàn toàn vào vị trí token tương ứng trong hai mảng.
+  for (var offset = -3; offset <= 3; offset++) {
     if (offset === 0) continue;
 
     var bi = i - 1 + offset;
     var wi = j - 1 + offset;
 
     if (
-      bi < 0 ||
-      bi >= B.length ||
-      wi < 0 ||
-      wi >= W.length
-    ) {
-      continue;
-    }
+      bi < 0 || bi >= B.length ||
+      wi < 0 || wi >= W.length
+    ) continue;
 
-    var briefWord = B[bi];
+    var briefWord = String(B[bi] || "").toLowerCase();
     var designWord = W[wi];
 
-    if (tokEq(briefWord, designWord.t) !== 2) continue;
-    if (!isNearCurrent(designWord)) continue;
+    if (!designWord || !isNearCurrent(designWord)) continue;
+    if (genericAnchors.has(briefWord)) continue;
 
-    totalAnchors++;
-
-    if (!genericAnchors.has(String(briefWord).toLowerCase())) {
+    if (tokEq(B[bi], designWord.t) === 2) {
       meaningfulAnchors++;
     }
   }
 
-  // Phải có ít nhất một từ ngữ cảnh có ý nghĩa.
-  // USD, %, từ nối... không được tự mình xác nhận một số khác.
-  return meaningfulAnchors >= 1 && totalAnchors >= 1;
+  return meaningfulAnchors >= 1;
 }
+
       function alignTokens(B, W) {
         var n = B.length,
           m = W.length,
@@ -1519,11 +1517,20 @@
         }
         for (i = 1; i <= n; i++)
           for (j = 1; j <= m; j++) {
-            var e = tokEq(B[i - 1], W[j - 1].t);
-            var weak = W[j - 1].weak; // a word read with low confidence: may confirm a brief word, never differ from one
-            // a changed number/date ("2027" vs "2026") is always shown as a change, never as missing + extra
-            var numericPair = isNumTok(B[i - 1]) && isNumTok(W[j - 1].t);
+           var briefToken = B[i - 1];
+var ocrToken = W[j - 1].t;
 
+var numericBrief = isNumTok(briefToken);
+var numericOcr = isNumTok(ocrToken);
+
+// Never treat a number and a letter as an exact OCR match.
+var e =
+  numericBrief !== numericOcr
+    ? 0
+    : tokEq(briefToken, ocrToken);
+
+var weak = W[j - 1].weak;
+var numericPair = numericBrief && numericOcr;
             var subCost = numericPair ? (numberContextSupported(B, W, i, j) ? AL.subNum : -1e9) : AL.sub;
             var v = weak && e !== 2 ? -1e9 : D[i - 1][j - 1] + (e === 2 ? AL.same : e === 1 ? AL.typo : subCost),
               pp = 3;
@@ -2657,33 +2664,126 @@
               return;
             }
           }
+
           // second copy of a brief line?
+          // Try adjacent OCR lines together as wrapped text.
           var bestSeg = -1,
             bestSim = 0,
-            bestAl = null;
-          briefToks.forEach(function (B, si) {
-            if (!B.length || Math.abs(B.length - W.length) > Math.max(2, B.length * 0.5)) return;
-            var al = alignTokens(B, W);
-            var hit = al.bOps.filter(function (x) {
-              return x !== "miss";
-            }).length;
-            var sim = hit / Math.max(B.length, W.length);
-            var exact = al.bOps.filter(function (x) {
-              return x === "ok";
-            }).length;
-            if (exact < 2 && sim < 0.75) return; // one shared word ("Attend") doesn't make "Who Should Attend" a copy of "Why Attend"
-            if (sim > bestSim) {
-              bestSim = sim;
-              bestSeg = si;
-              bestAl = al;
-            }
+            bestAl = null,
+            bestCandidate = W;
+
+          var candidates = [{ tokens: W }];
+
+          // Build candidates from 2 or 3 consecutive OCR lines.
+          var lineIndex = lines.indexOf(ln);
+          var combined = W.slice();
+
+          for (var step = 1; step <= 2; step++) {
+            var nextLn = lines[lineIndex + step];
+            if (nextLn === undefined) break;
+
+            var nextLine = lineMap[nextLn];
+            if (!nextLine || !nextLine.length) break;
+
+            // Only combine lines from the same image.
+            if (
+              nextLine.some(function (w) {
+                return w.img !== W[0].img || w.__used;
+              })
+            )
+              break;
+
+            var previousLine = lineMap[lines[lineIndex + step - 1]];
+            var getBounds = function (tokens) {
+              return {
+                x0: Math.min.apply(
+                  null,
+                  tokens.map(function (w) {
+                    return w.x0;
+                  }),
+                ),
+                x1: Math.max.apply(
+                  null,
+                  tokens.map(function (w) {
+                    return w.x1;
+                  }),
+                ),
+                y0: Math.min.apply(
+                  null,
+                  tokens.map(function (w) {
+                    return w.y0;
+                  }),
+                ),
+                y1: Math.max.apply(
+                  null,
+                  tokens.map(function (w) {
+                    return w.y1;
+                  }),
+                ),
+              };
+            };
+
+            var prevBox = getBounds(previousLine);
+            var nextBox = getBounds(nextLine);
+
+            var prevHeight = Math.max(1, prevBox.y1 - prevBox.y0);
+            var nextHeight = Math.max(1, nextBox.y1 - nextBox.y0);
+            var verticalGap = nextBox.y0 - prevBox.y1;
+
+            // Reject lines that are too far apart or have very different text sizes.
+            if (verticalGap < -prevHeight * 0.5 || verticalGap > Math.max(prevHeight, nextHeight) * 2.2 || prevHeight > nextHeight * 1.8 || nextHeight > prevHeight * 1.8) break;
+
+            // Reject lines belonging to different columns.
+            var horizontalOverlap = Math.min(prevBox.x1, nextBox.x1) - Math.max(prevBox.x0, nextBox.x0);
+
+            var leftAlignment = Math.abs(prevBox.x0 - nextBox.x0);
+
+            if (horizontalOverlap <= 0 && leftAlignment > Math.max(prevHeight, nextHeight) * 2.5) break;
+
+            combined = combined.concat(nextLine);
+            candidates.push({ tokens: combined.slice() });
+          }
+
+          candidates.forEach(function (candidate) {
+            var candidateTokens = candidate.tokens;
+
+            briefToks.forEach(function (B, si) {
+              if (!B.length || Math.abs(B.length - candidateTokens.length) > Math.max(2, B.length * 0.5)) return;
+
+              var al = alignTokens(B, candidateTokens);
+
+              var hit = al.bOps.filter(function (x) {
+                return x !== "miss";
+              }).length;
+
+              var sim = hit / Math.max(B.length, candidateTokens.length);
+
+              var exact = al.bOps.filter(function (x) {
+                return x === "ok";
+              }).length;
+
+            // Require a stronger overall match for longer brief lines.
+// Two matching words alone are not enough to identify a second copy.
+var minSim = B.length <= 2 ? 0.5 : 0.75;
+
+if (sim < minSim) return;
+
+              if (sim > bestSim) {
+                bestSim = sim;
+                bestSeg = si;
+                bestAl = al;
+                bestCandidate = candidateTokens;
+              }
+            });
           });
+
           if (bestSeg >= 0 && bestSim >= 0.5) {
             var firstMissing = results[bestSeg] && results[bestSeg].status === "missing";
+
             var r2 = buildResult(
               segs[bestSeg],
               briefToks[bestSeg],
-              { W: W, a: bestAl },
+              { W: bestCandidate, a: bestAl },
               {
                 seg: segs[bestSeg],
                 tokens: briefToks[bestSeg],
@@ -2691,12 +2791,23 @@
                 secondCopy: !firstMissing,
               },
             );
-            if (firstMissing)
-              results[bestSeg] = r2; // the line was not found anywhere else: this is it
-            else if (r2.status !== "ok") results.push(r2); // a second copy (repeated button/heading) that differs
+
+            if (firstMissing) {
+              results[bestSeg] = r2;
+            } else if (r2.status !== "ok") {
+              results.push(r2);
+            }
+
+            // Prevent the same wrapped copy from being processed again
+            // as separate unused OCR lines.
+            bestCandidate.forEach(function (w) {
+              w.__used = true;
+            });
+
             cur = null;
             return;
           }
+
           var text = W.map(function (w) {
             return w.r || w.t;
           }).join(" ");
@@ -4451,7 +4562,19 @@
         var jobs = [];
         results.forEach(function (r) {
           (r.seq || []).forEach(function (e) {
-            if ((e.op === "sub" || e.op === "typo") && e.b && e.w && e.box && r.img !== undefined) jobs.push({ r: r, e: e });
+          if (
+  (
+    e.op === "sub" ||
+    e.op === "typo" ||
+    (e.op === "punct" && punctuationOnlyDiff(e.b, e.w))
+  ) &&
+  e.b &&
+  e.w &&
+  e.box &&
+  r.img !== undefined
+)
+  jobs.push({ r: r, e: e });
+
           });
         });
         if (!jobs.length || !worker) return Promise.resolve();
@@ -4519,13 +4642,16 @@
                       .then(function (rr) {
                         var toks = cmpTokens((rr && rr.data && rr.data.text) || "");
                         var want = cmpTokens(jb.e.b);
-                        var hit =
-                          want.length &&
-                          want.every(function (t2) {
-                            return toks.some(function (t3) {
-                              return t3 === t2;
-                            });
-                          });
+                       var hit =
+  want.length &&
+  want.every(function (t2) {
+    return toks.some(function (t3) {
+      return (
+        t3 === t2 ||
+        punctuationOnlyDiff(t2, t3)
+      );
+    });
+  });
                         if (!hit && want.length === 1) {
                           // pieces of one word ("Opp dag")
                           var j = toks.join("").replace(/[-'’\/.]/g, "");
@@ -4553,20 +4679,21 @@
                     if (dark) steps.push([f, true]);
                     steps.push([f, false]);
                   });
-                  return steps.reduce(function (p2, stp) {
-                    return p2.then(function () {
-                      if (found) return;
-                      tried++;
-                      return readOne(stp[0], stp[1]);
-                    });
-                  }, Promise.resolve());
-                  if (found) {
-                    jb.e.op = "same";
-                    jb.e.verified = true;
-                    jb.e.uncertain = false;
-                    jb.e.w = jb.e.b;
-                    changed.add(jb.r);
-                  }
+                 return steps.reduce(function (p2, stp) {
+  return p2.then(function () {
+    if (found) return;
+    tried++;
+    return readOne(stp[0], stp[1]);
+  });
+}, Promise.resolve()).then(function () {
+  if (found) {
+    jb.e.op = "same";
+    jb.e.verified = true;
+    jb.e.uncertain = false;
+    jb.e.w = jb.e.b;
+    changed.add(jb.r);
+  }
+});
                 });
               });
             }, Promise.resolve());
@@ -4865,10 +4992,23 @@
         $("reviewNotes").innerHTML = reviewNotes.length ? reviewNotes.map((n, i) => `<article class="result"><div class="resulthead"><strong>${esc(n.title)}</strong><span class="pill ${n.kind === "missing" ? "bad" : "warn"}">${esc(n.kindLabel)}</span></div><p>${esc(n.text)}</p></article>`).join("") : '<div class="empty">No review notes generated yet.</div>';
       }
       function renderImageResults() {
-        let good = currentResults.filter((r) => r.status === "ok").length,
-          issues = currentResults.length - good,
-          extra = currentResults.extraDesign || [],
-          brands = currentResults.brandIssues || [];
+        let extra = currentResults.extraDesign || [],
+  brands = currentResults.brandIssues || [];
+
+// Only count actual content differences.
+// Missing results without a real text difference are excluded.
+let actualIssues = currentResults.filter(function (r) {
+  if (r.status === "ok") return false;
+
+  let seq = r.seq || [];
+
+  return seq.some(function (e) {
+    return e.op !== "same";
+  });
+});
+
+let good = currentResults.filter((r) => r.status === "ok").length;
+let issues = actualIssues.length;
         $("statImages").textContent = images.length;
         $("statMatched").textContent = good;
         $("statIssues").textContent = issues;
