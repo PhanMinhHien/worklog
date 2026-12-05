@@ -26,7 +26,9 @@
       }
       body {
         margin: 0;
-        background: radial-gradient(ellipse at 12% 0%, #153052 0, transparent 36%), var(--bg);
+        background:
+          radial-gradient(ellipse at 12% 0%, #153052 0, transparent 36%),
+          var(--bg);
         color: var(--ink);
         font:
           14px/1.5 Inter,
@@ -347,6 +349,17 @@
         background: linear-gradient(90deg, var(--blue), var(--cyan));
         transition: width 0.2s;
       }
+      .qc-result-card {
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+
+      .qc-result-card:hover {
+        border-color: var(--blue);
+        background: #14253b;
+      }
       .result-list {
         display: grid;
         gap: 9px;
@@ -461,11 +474,204 @@
         background: var(--red);
         box-shadow: 0 0 0 3px #ff758f55;
         transform: translate(-50%, -50%);
-        z-index: 2;
+        z-index: 3;
       }
+
       .pin.warn {
         background: var(--yellow);
         box-shadow: 0 0 0 3px #f3bd5555;
+      }
+
+      /* Clickable OCR bounding boxes */
+      .issue-box {
+        position: absolute;
+        z-index: 2;
+        border: 2px solid var(--red);
+        background: #ff758f20;
+        cursor: pointer;
+        padding: 0;
+        min-width: 5px;
+        min-height: 5px;
+        transition:
+          background 0.15s,
+          box-shadow 0.15s;
+      }
+
+      .issue-box:hover,
+      .issue-box.selected {
+        background: #ff758f45;
+        box-shadow: 0 0 0 2px #ff758f55;
+      }
+
+      .issue-box.warn {
+        border-color: var(--yellow);
+        background: #f3bd5520;
+      }
+
+      .issue-box.warn:hover,
+      .issue-box.warn.selected {
+        background: #f3bd5545;
+        box-shadow: 0 0 0 2px #f3bd5555;
+      }
+
+      .image-stage {
+        cursor: zoom-in;
+      }
+
+      .image-stage .issue-box {
+        cursor: pointer;
+      }
+
+      /* Image lightbox */
+      .image-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: #020812ef;
+        backdrop-filter: blur(8px);
+      }
+
+      .image-lightbox.open {
+        display: flex;
+      }
+
+      .image-lightbox-panel {
+        width: min(1400px, 100%);
+        height: min(92vh, 1000px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #0b1929;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
+
+      .image-lightbox-toolbar {
+        min-height: 58px;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .image-lightbox-toolbar strong {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+      }
+
+      .image-lightbox-toolbar .toolbar {
+        justify-content: flex-end;
+      }
+
+      .image-lightbox-viewport {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 20px;
+        background:
+          linear-gradient(45deg, #ffffff05 25%, transparent 25%),
+          linear-gradient(-45deg, #ffffff05 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #ffffff05 75%),
+          linear-gradient(-45deg, transparent 75%, #ffffff05 75%);
+        background-size: 20px 20px;
+        background-position:
+          0 0,
+          0 10px,
+          10px -10px,
+          -10px 0;
+      }
+
+      .image-lightbox-stage {
+        position: relative;
+        flex: 0 0 auto;
+        line-height: 0;
+      }
+
+      .image-lightbox-stage img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        user-select: none;
+      }
+
+      .image-lightbox-issue {
+        flex: 0 0 auto;
+        min-height: 76px;
+        padding: 12px 16px;
+        border-top: 1px solid var(--line);
+        background: #101e31;
+        font-size: 12px;
+      }
+
+      .image-lightbox-issue .issue-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 7px;
+        font-weight: 700;
+      }
+
+      .image-lightbox-issue .issue-detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 18px;
+      }
+
+      .image-lightbox-issue .issue-detail-label {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--muted);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .image-lightbox-issue .issue-detail-value {
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+      }
+
+      .preview-card {
+        cursor: zoom-in;
+      }
+
+      .preview-card .issue-box {
+        cursor: pointer;
+      }
+
+      @media (max-width: 650px) {
+        .image-lightbox {
+          padding: 6px;
+        }
+
+        .image-lightbox-panel {
+          height: 96vh;
+        }
+
+        .image-lightbox-toolbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .image-lightbox-toolbar .toolbar {
+          width: 100%;
+        }
+
+        .image-lightbox-issue .issue-detail-grid {
+          grid-template-columns: 1fr;
+        }
       }
       .preview-meta {
         padding: 8px 10px;
@@ -637,6 +843,22 @@
           width: 100%;
         }
       }
+
+      .qc-filter-toolbar {
+        margin: 12px 0 10px;
+      }
+
+      .qc-filter-toolbar .btn.active {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #091321;
+      }
+
+      #resultFilterCount {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 12px;
+      }
     </style>
   </head>
   <body>
@@ -649,13 +871,19 @@
             <div class="sub">Standalone · Browser-based · Local workspace</div>
           </div>
         </div>
-        <div class="actions"><button class="btn" id="clearAll">Clear workspace</button><button class="btn" id="exportAll">Export QC report</button></div>
+        <div class="actions">
+          <button class="btn" id="clearAll">Clear workspace</button
+          ><button class="btn" id="exportAll">Export QC report</button>
+        </div>
       </header>
       <main>
         <div class="intro">
           <div>
             <h2>Creative quality control</h2>
-            <p>Run text, link, naming and image OCR checks in one workspace — no TaskFlow or Firebase.</p>
+            <p>
+              Run text, link, naming and image OCR checks in one workspace — no
+              TaskFlow or Firebase.
+            </p>
           </div>
           <span class="pill">LOCAL QC WORKSPACE</span>
         </div>
@@ -666,7 +894,18 @@
               <span class="step">INPUT</span>
             </div>
             <div class="pb">
-              <div class="field"><label for="briefCopy">Approved brief copy</label><textarea class="brief" id="briefCopy" placeholder="Paste approved copy here. Use one headline, paragraph or CTA per line…"></textarea><span class="hint">The brief is the source of truth. Only brief copy is compared as expected content.</span></div>
+              <div class="field">
+                <label for="briefCopy">Approved brief copy</label
+                ><textarea
+                  class="brief"
+                  id="briefCopy"
+                  placeholder="Paste approved copy here. Use one headline, paragraph or CTA per line…"
+                ></textarea
+                ><span class="hint"
+                  >The brief is the source of truth. Only brief copy is compared
+                  as expected content.</span
+                >
+              </div>
               <div class="field">
                 <label for="ocrLanguage">OCR language</label>
                 <select id="ocrLanguage">
@@ -718,12 +957,32 @@
                   </optgroup>
                 </select>
               </div>
-              <div class="drop" id="drop"><strong>Drop image assets here</strong><br /><span class="hint">PNG · JPG · WEBP · GIF · multiple images supported</span><br /><br /><button class="btn" id="pickImages">Add images</button><input class="hidden" id="imageFiles" type="file" accept="image/*" multiple /></div>
+              <div class="drop" id="drop">
+                <strong>Drop image assets here</strong><br /><span class="hint"
+                  >PNG · JPG · WEBP · GIF · multiple images supported</span
+                ><br /><br /><button class="btn" id="pickImages">
+                  Add images</button
+                ><input
+                  class="hidden"
+                  id="imageFiles"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                />
+              </div>
               <div class="queue" id="queue">
                 <div class="empty">No images added yet.</div>
               </div>
-              <div class="toolbar" style="margin-top: 12px"><button class="btn primary" id="runOcr">Run Image Text QC</button><button class="btn" id="clearImages">Remove images</button></div>
-              <div class="hint" style="margin-top: 9px">Images are processed in your browser. Tesseract.js and language data are downloaded from the CDN on first use; image files are not uploaded.</div>
+              <div class="toolbar" style="margin-top: 12px">
+                <button class="btn primary" id="runOcr">
+                  Run Image Text QC</button
+                ><button class="btn" id="clearImages">Remove images</button>
+              </div>
+              <div class="hint" style="margin-top: 9px">
+                Images are processed in your browser. Tesseract.js and language
+                data are downloaded from the CDN on first use; image files are
+                not uploaded.
+              </div>
             </div>
           </aside>
           <section class="panel">
@@ -732,16 +991,26 @@
               <span class="step">CHECK & REVIEW</span>
             </div>
             <div class="pb">
-              <div class="section-title" style="margin-top: 0">Link Comparison</div>
+              <div class="section-title" style="margin-top: 0">
+                Link Comparison
+              </div>
 
               <div class="auto-card">
                 <h4>Compare two links</h4>
 
                 <label class="hint" for="linkOne">Link 1</label>
-                <input id="linkOne" type="text" placeholder="https://example.com/page" />
+                <input
+                  id="linkOne"
+                  type="text"
+                  placeholder="https://example.com/page"
+                />
 
                 <label class="hint" for="linkTwo">Link 2</label>
-                <input id="linkTwo" type="text" placeholder="https://example.com/page" />
+                <input
+                  id="linkTwo"
+                  type="text"
+                  placeholder="https://example.com/page"
+                />
 
                 <button class="btn" id="compareLinks">Compare links</button>
 
@@ -752,33 +1021,119 @@
 
               <div class="divider"></div>
               <div class="section-title">Image Text QC · Brief comparison</div>
-              <div class="checkrow"><input type="checkbox" id="briefOnly" /><label for="briefOnly">Compare brief text only — ignore unrelated text in the design</label></div>
+              <div class="checkrow">
+                <input type="checkbox" id="briefOnly" /><label for="briefOnly"
+                  >Compare brief text only — ignore unrelated text in the
+                  design</label
+                >
+              </div>
               <div class="statusline">
-                <span class="dot"></span><span id="ocrStatus">Ready. Add images and paste the approved brief, then run Image Text QC.</span>
+                <span class="dot"></span
+                ><span id="ocrStatus"
+                  >Ready. Add images and paste the approved brief, then run
+                  Image Text QC.</span
+                >
                 <div class="progress"><i id="progressBar"></i></div>
                 <b id="progressPct">0%</b>
               </div>
               <div class="stats">
-                <div class="stat"><small>Images</small><b id="statImages">0</b></div>
-                <div class="stat good"><small>Matched lines</small><b id="statMatched">0</b></div>
-                <div class="stat bad"><small>Missing / differs</small><b id="statIssues">0</b></div>
-                <div class="stat warn"><small>Extra design</small><b id="statExtra">0</b></div>
-                <div class="stat"><small>Brand flags</small><b id="statBrand">0</b></div>
+                <div class="stat">
+                  <small>Images</small><b id="statImages">0</b>
+                </div>
+                <div class="stat good">
+                  <small>Matched lines</small><b id="statMatched">0</b>
+                </div>
+                <div class="stat bad">
+                  <small>Missing / differs</small><b id="statIssues">0</b>
+                </div>
+                <div class="stat warn">
+                  <small>Extra design</small><b id="statExtra">0</b>
+                </div>
+                <div class="stat">
+                  <small>Brand flags</small><b id="statBrand">0</b>
+                </div>
               </div>
+              <div class="toolbar qc-filter-toolbar">
+                <button class="btn" id="showAllResults">Show all</button>
+                <button class="btn active" id="showMissingResults">
+                  Differs from brief
+                </button>
+                <button class="btn" id="showWarningResults">
+                  Issues & warnings
+                </button>
+                <span class="muted" id="resultFilterCount"></span>
+              </div>
+
               <div id="imageResults" class="result-list">
-                <div class="empty">OCR results will appear here after the first run.</div>
+                <div class="empty">
+                  OCR results will appear here after the first run.
+                </div>
               </div>
               <div class="section-title">Review notes · local comments</div>
-              <div class="toolbar" style="margin-bottom: 8px"><button class="btn" id="makeReviewNotes">Generate notes from QC flags</button><button class="btn" id="copyReviewNotes">Copy review notes</button></div>
+              <div class="toolbar" style="margin-bottom: 8px">
+                <button class="btn" id="makeReviewNotes">
+                  Generate notes from QC flags</button
+                ><button class="btn" id="copyReviewNotes">
+                  Copy review notes
+                </button>
+              </div>
               <div id="reviewNotes" class="result-list">
-                <div class="empty">Run Image Text QC, then generate review notes for missing or changed copy.</div>
+                <div class="empty">
+                  Run Image Text QC, then generate review notes for missing or
+                  changed copy.
+                </div>
               </div>
               <div class="section-title">Image review · OCR locations</div>
               <div id="imagePreview" class="preview">
-                <div class="empty" style="grid-column: 1/-1">Image previews and QC markers will appear here.</div>
+                <div class="empty" style="grid-column: 1/-1">
+                  Image previews and QC markers will appear here.
+                </div>
               </div>
+
+              <!-- Image review lightbox -->
+              <div id="imageLightbox" class="image-lightbox" aria-hidden="true">
+                <div class="image-lightbox-panel">
+                  <div class="image-lightbox-toolbar">
+                    <strong id="lightboxTitle">Image review</strong>
+
+                    <div class="toolbar">
+                      <button class="btn" id="lightboxZoomOut" type="button">
+                        −
+                      </button>
+                      <button class="btn" id="lightboxZoomIn" type="button">
+                        +
+                      </button>
+                      <button class="btn" id="lightboxZoomReset" type="button">
+                        Fit / 100%
+                      </button>
+                      <button
+                        class="btn danger"
+                        id="closeImageLightbox"
+                        type="button"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="lightboxViewport" class="image-lightbox-viewport">
+                    <div id="lightboxStage" class="image-lightbox-stage"></div>
+                  </div>
+
+                  <div id="lightboxIssue" class="image-lightbox-issue">
+                    <span class="muted"
+                      >Select a highlighted region to inspect its text.</span
+                    >
+                  </div>
+                </div>
+              </div>
+
               <div class="section-title">OCR log</div>
-              <div class="toolbar" style="margin-bottom: 8px"><button class="btn" id="copyLog">Copy log</button><button class="btn" id="downloadLog">Download TXT</button><button class="btn" id="openLog">Open log in new tab</button></div>
+              <div class="toolbar" style="margin-bottom: 8px">
+                <button class="btn" id="copyLog">Copy log</button
+                ><button class="btn" id="downloadLog">Download TXT</button
+                ><button class="btn" id="openLog">Open log in new tab</button>
+              </div>
               <pre class="log" id="ocrLog">No OCR log yet.</pre>
             </div>
           </section>
@@ -813,6 +1168,14 @@
         reviewNotes = [];
       let currentOcrTokens = [],
         currentResults = [];
+
+      let imageResultsFilter = "missing";
+
+      // Image review interaction state
+      let imageReviewItems = [];
+      let activeLightboxImage = -1;
+      let activeLightboxIssue = null;
+      let lightboxZoom = 1;
       let workerBusy = false;
       function persistInputs() {
         try {
@@ -830,7 +1193,9 @@
       }
       function restoreInputs() {
         try {
-          let v = JSON.parse(localStorage.getItem("qc_toolkit_local_v2") || "{}");
+          let v = JSON.parse(
+            localStorage.getItem("qc_toolkit_local_v2") || "{}",
+          );
           Object.keys(v).forEach((k) => {
             let el = $(k);
             if (el) {
@@ -840,14 +1205,23 @@
           });
         } catch (e) {}
       }
-      ["briefCopy", "ocrLanguage", "briefOnly", "linkOne", "linkTwo"].forEach((id) => $(id).addEventListener("change", persistInputs));
+      ["briefCopy", "ocrLanguage", "briefOnly", "linkOne", "linkTwo"].forEach(
+        (id) => $(id).addEventListener("change", persistInputs),
+      );
       function updateProgress(p, msg) {
         $("progressBar").style.width = Math.max(0, Math.min(100, p)) + "%";
         $("progressPct").textContent = Math.round(p) + "%";
         if (msg) $("ocrStatus").textContent = msg;
       }
       function renderQueue() {
-        $("queue").innerHTML = images.length ? images.map((x, i) => `<div class="qitem"><img src="${x.url}" alt=""><div><strong>${esc(x.name)}</strong><small>${x.w} × ${x.h}px${x.result ? " · OCR ready" : ""}</small></div><button class="iconbtn" data-remove="${i}" title="Remove">×</button></div>`).join("") : '<div class="empty">No images added yet.</div>';
+        $("queue").innerHTML = images.length
+          ? images
+              .map(
+                (x, i) =>
+                  `<div class="qitem"><img src="${x.url}" alt=""><div><strong>${esc(x.name)}</strong><small>${x.w} × ${x.h}px${x.result ? " · OCR ready" : ""}</small></div><button class="iconbtn" data-remove="${i}" title="Remove">×</button></div>`,
+              )
+              .join("")
+          : '<div class="empty">No images added yet.</div>';
         $("statImages").textContent = images.length;
       }
       async function addImages(files) {
@@ -886,7 +1260,9 @@
         e.preventDefault();
         $("drop").classList.add("drag");
       });
-      $("drop").addEventListener("dragleave", () => $("drop").classList.remove("drag"));
+      $("drop").addEventListener("dragleave", () =>
+        $("drop").classList.remove("drag"),
+      );
       $("drop").addEventListener("drop", (e) => {
         e.preventDefault();
         $("drop").classList.remove("drag");
@@ -910,6 +1286,36 @@
         renderImageResults();
         $("ocrLog").textContent = "No OCR log yet.";
         lastLog = "";
+      };
+
+      function setImageResultsFilter(filter) {
+        imageResultsFilter = filter;
+
+        $("showAllResults").classList.toggle("active", filter === "all");
+
+        $("showMissingResults").classList.toggle(
+          "active",
+          filter === "missing",
+        );
+
+        $("showWarningResults").classList.toggle(
+          "active",
+          filter === "warnings",
+        );
+
+        renderImageResults();
+      }
+
+      $("showAllResults").onclick = () => {
+        setImageResultsFilter("all");
+      };
+
+      $("showMissingResults").onclick = () => {
+        setImageResultsFilter("missing");
+      };
+
+      $("showWarningResults").onclick = () => {
+        setImageResultsFilter("warnings");
       };
 
       /* OCR implementation below is ported from the supplied QC-board source. It includes the original
@@ -1008,23 +1414,35 @@
         }
 
         var scores = {
-          dan: (t.match(/[æø]/g) || []).length * 3 + (t.match(/å/g) || []).length,
+          dan:
+            (t.match(/[æø]/g) || []).length * 3 + (t.match(/å/g) || []).length,
 
-          swe: (t.match(/[äö]/g) || []).length * 2 + (t.match(/å/g) || []).length,
+          swe:
+            (t.match(/[äö]/g) || []).length * 2 + (t.match(/å/g) || []).length,
 
           fin: (t.match(/[äö]/g) || []).length * 2,
 
-          deu: (t.match(/[üß]/g) || []).length * 3 + (t.match(/[äö]/g) || []).length,
+          deu:
+            (t.match(/[üß]/g) || []).length * 3 +
+            (t.match(/[äö]/g) || []).length,
 
           fra: (t.match(/[éèêàçùâîôûœ]/g) || []).length * 2,
 
-          spa: (t.match(/[ñ¿¡]/g) || []).length * 4 + (t.match(/[áíóú]/g) || []).length,
+          spa:
+            (t.match(/[ñ¿¡]/g) || []).length * 4 +
+            (t.match(/[áíóú]/g) || []).length,
 
           pol: (t.match(/[ąćęłńóśźż]/g) || []).length * 3,
 
-          vie: (t.match(/[ơưđạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/g) || []).length * 3,
+          vie:
+            (
+              t.match(/[ơưđạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/g) ||
+              []
+            ).length * 3,
 
-          por: (t.match(/[ãõ]/g) || []).length * 3 + (t.match(/[çáéíóú]/g) || []).length,
+          por:
+            (t.match(/[ãõ]/g) || []).length * 3 +
+            (t.match(/[çáéíóú]/g) || []).length,
 
           ces: (t.match(/[čďěňřšťůž]/g) || []).length * 3,
 
@@ -1059,13 +1477,18 @@
         if (_tessPromise) return _tessPromise;
         _tessPromise = new Promise(function (resolve, reject) {
           var s = document.createElement("script");
-          s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+          s.src =
+            "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
           s.onload = function () {
             resolve(window.Tesseract);
           };
           s.onerror = function () {
             _tessPromise = null;
-            reject(new Error("Could not load the OCR engine — check your internet connection."));
+            reject(
+              new Error(
+                "Could not load the OCR engine — check your internet connection.",
+              ),
+            );
           };
           document.head.appendChild(s);
         });
@@ -1141,7 +1564,12 @@
             if (a[k] !== b[k]) diff.push(k);
           }
           if (diff.length <= 1) return true;
-          return diff.length === 2 && diff[1] === diff[0] + 1 && a[diff[0]] === b[diff[1]] && a[diff[1]] === b[diff[0]];
+          return (
+            diff.length === 2 &&
+            diff[1] === diff[0] + 1 &&
+            a[diff[0]] === b[diff[1]] &&
+            a[diff[1]] === b[diff[0]]
+          );
         }
         var i = 0,
           j = 0,
@@ -1184,9 +1612,12 @@
         };
 
         function toCyrillic(s) {
-          return ocrFold(String(s).toLowerCase()).replace(/[abdehkmoprctxy]/g, function (ch) {
-            return map[ch] || ch;
-          });
+          return ocrFold(String(s).toLowerCase()).replace(
+            /[abdehkmoprctxy]/g,
+            function (ch) {
+              return map[ch] || ch;
+            },
+          );
         }
 
         var aHasCyrillic = /[\u0400-\u04FF]/.test(a);
@@ -1209,7 +1640,11 @@
         var latinFold = toCyrillic(latin);
         var cyrillicFold = toCyrillic(cyrillic);
 
-        if (/i$/i.test(latin) && latinFold.length === cyrillicFold.length + 1 && latinFold.slice(0, -1) === cyrillicFold) {
+        if (
+          /i$/i.test(latin) &&
+          latinFold.length === cyrillicFold.length + 1 &&
+          latinFold.slice(0, -1) === cyrillicFold
+        ) {
           return true;
         }
 
@@ -1258,21 +1693,34 @@
 
         return fold(a) === fold(b);
       }
+
       function punctuationOnlyDiff(a, b) {
-  if (!a || !b) return false;
+        if (!a || !b) return false;
 
-  var clean = function (s) {
-    return String(s)
-      .normalize("NFC")
-      .replace(/[^\p{L}\p{N}]/gu, "")
-      .toLocaleLowerCase();
-  };
+        var clean = function (s) {
+          return String(s)
+            .normalize("NFC")
+            .replace(/[^\p{L}\p{N}]/gu, "")
+            .toLocaleLowerCase();
+        };
 
-  var x = clean(a);
-  var y = clean(b);
+        var x = clean(a);
+        var y = clean(b);
 
-  return !!x && x === y && String(a) !== String(b);
-}
+        return !!x && x === y && String(a) !== String(b);
+      }
+
+      function accentTokenDiff(a, b) {
+        var aa = cmpTokens(a);
+        var bb = cmpTokens(b);
+
+        return (
+          aa.length === 1 &&
+          bb.length === 1 &&
+          aa[0] !== bb[0] &&
+          accentLookalike(aa[0], bb[0])
+        );
+      }
       function ocrSame(a, b) {
         var fa = ocrFold(a),
           fb = ocrFold(b);
@@ -1280,12 +1728,14 @@
         // a thin "l"/"I" that OCR read as "|" and then dropped: "onine" vs "online"
         if (fb.length === fa.length + 1 && fb.length >= 4) {
           for (var i = 0; i < fb.length; i++) {
-            if (fb[i] === "l" && fb.slice(0, i) + fb.slice(i + 1) === fa) return true;
+            if (fb[i] === "l" && fb.slice(0, i) + fb.slice(i + 1) === fa)
+              return true;
           }
         }
         if (fa.length === fb.length + 1 && fa.length >= 4) {
           for (var k = 0; k < fa.length; k++) {
-            if (fa[k] === "l" && fa.slice(0, k) + fa.slice(k + 1) === fb) return true;
+            if (fa[k] === "l" && fa.slice(0, k) + fa.slice(k + 1) === fb)
+              return true;
           }
         }
         return false;
@@ -1361,7 +1811,12 @@
       // (O/0, I/l/1, S/5, B/8, Z/2) count as the same, and a bullet glued in front ("•49B…" read as
       // "e49B…") is ignored. A different digit is still a difference.
       function isCodeTok(t) {
-        return t.length >= 6 && /\d/.test(t) && /[a-z]/.test(t) && /^[a-z0-9\/.\-]+$/.test(t);
+        return (
+          t.length >= 6 &&
+          /\d/.test(t) &&
+          /[a-z]/.test(t) &&
+          /^[a-z0-9\/.\-]+$/.test(t)
+        );
       }
       function codeFold(t) {
         return t
@@ -1388,10 +1843,49 @@
         var f = b.replace(/np/g, "p");
         return f === a || ocrSame(a, f) || accentLookalike(a, f);
       }
+      function nordicOcrDigitCandidate(a, b) {
+        a = String(a || "").toLowerCase();
+        b = String(b || "").toLowerCase();
+
+        if (!a || a.length !== b.length) return false;
+
+        var changes = 0;
+
+        for (var i = 0; i < a.length; i++) {
+          if (a[i] === b[i]) continue;
+
+          // Swedish OCR: ö may be recognized as 6.
+          if (a[i] === "ö" && b[i] === "6") {
+            changes++;
+            continue;
+          }
+
+          return false;
+        }
+
+        return changes === 1;
+      }
       function tokEq(a, b) {
-        if (a === b || ocrSame(a, b) || accentLookalike(a, b) || cyrillicLookalike(a, b) || greekLookalike(a, b) || codeSame(a, b) || wideFontSame(a, b)) return 2;
+        if (
+          a === b ||
+          ocrSame(a, b) ||
+          accentLookalike(a, b) ||
+          cyrillicLookalike(a, b) ||
+          greekLookalike(a, b) ||
+          codeSame(a, b) ||
+          wideFontSame(a, b)
+        )
+          return 2;
+        if (nordicOcrDigitCandidate(a, b)) return 2;
         if (!isNumTok(a) && deaccent(a) === deaccent(b)) return 1;
-        if (!isNumTok(a) && !isNumTok(b) && a.length >= 3 && b.length >= 3 && lev1(a, b)) return 1;
+        if (
+          !isNumTok(a) &&
+          !isNumTok(b) &&
+          a.length >= 3 &&
+          b.length >= 3 &&
+          lev1(a, b)
+        )
+          return 1;
         return 0;
       }
       // Word-level alignment of a brief segment B against a slice W of the OCR text. Semi-global: every
@@ -1415,91 +1909,127 @@
         var j = strip(parts.join(""));
         var b = strip(bTok);
 
-        if (j === b || ocrSame(b, j) || accentLookalike(b, j) || codeSame(bTok, parts.join("")) || wideFontSame(b, j)) return 2;
+        if (
+          j === b ||
+          ocrSame(b, j) ||
+          accentLookalike(b, j) ||
+          codeSame(bTok, parts.join("")) ||
+          wideFontSame(b, j)
+        )
+          return 2;
 
         if (!isNumTok(b) && b.length >= 5 && lev1(b, j)) return 1;
 
         return 0;
       }
-      
-function numberContextSupported(B, W, i, j) {
-  var current = W[j - 1];
-  if (!current) return false;
+      function numberContextSupported(B, W, i, j) {
+        var current = W[j - 1];
 
-  var genericAnchors = new Set([
-    "usd", "eur", "gbp", "dkk", "sek", "nok",
-    "pln", "chf", "czk", "huf", "ron", "try",
-    "cad", "aud", "in", "on", "at", "of",
-    "to", "for", "and", "or", "the", "a",
-    "an", "i", "per", "each"
-  ]);
+        if (!current) return false;
 
-  function isNearCurrent(neighbor) {
-    if (
-      !neighbor ||
-      neighbor.img !== current.img ||
-      neighbor.x0 === undefined ||
-      neighbor.x1 === undefined ||
-      neighbor.y0 === undefined ||
-      neighbor.y1 === undefined ||
-      current.x0 === undefined ||
-      current.x1 === undefined ||
-      current.y0 === undefined ||
-      current.y1 === undefined
-    ) return false;
+        // Những từ này không đủ giá trị để xác nhận hai con số là cùng ngữ cảnh.
+        // Ví dụ: 50 USD và 4100 USD chỉ cùng có một đơn vị tiền tệ.
+        var genericAnchors = new Set([
+          "usd",
+          "eur",
+          "gbp",
+          "dkk",
+          "sek",
+          "nok",
+          "pln",
+          "chf",
+          "czk",
+          "huf",
+          "ron",
+          "try",
+          "cad",
+          "aud",
+          "in",
+          "on",
+          "at",
+          "of",
+          "to",
+          "for",
+          "and",
+          "or",
+          "the",
+          "a",
+          "an",
+          "i",
+          "per",
+          "each",
+        ]);
 
-    var h1 = Math.max(1, current.y1 - current.y0);
-    var h2 = Math.max(1, neighbor.y1 - neighbor.y0);
+        var meaningfulAnchors = 0;
+        var totalAnchors = 0;
 
-    var verticalGap = Math.max(
-      current.y0 - neighbor.y1,
-      neighbor.y0 - current.y1,
-      0
-    );
+        function isNearCurrent(neighbor) {
+          if (
+            !neighbor ||
+            neighbor.img !== current.img ||
+            neighbor.x0 === undefined ||
+            neighbor.x1 === undefined ||
+            neighbor.y0 === undefined ||
+            neighbor.y1 === undefined ||
+            current.x0 === undefined ||
+            current.x1 === undefined ||
+            current.y0 === undefined ||
+            current.y1 === undefined
+          ) {
+            return false;
+          }
 
-    var horizontalGap = Math.max(
-      current.x0 - neighbor.x1,
-      neighbor.x0 - current.x1,
-      0
-    );
+          var h1 = Math.max(1, current.y1 - current.y0);
+          var h2 = Math.max(1, neighbor.y1 - neighbor.y0);
 
-    return (
-      h1 / h2 < 1.8 &&
-      h2 / h1 < 1.8 &&
-      verticalGap <= 3.5 * Math.max(h1, h2) &&
-      horizontalGap <= 8 * Math.max(h1, h2)
-    );
-  }
+          var verticalGap = Math.max(
+            current.y0 - neighbor.y1,
+            neighbor.y0 - current.y1,
+            0,
+          );
 
-  var meaningfulAnchors = 0;
+          var horizontalGap = Math.max(
+            current.x0 - neighbor.x1,
+            neighbor.x0 - current.x1,
+            0,
+          );
 
-  // Tìm từ ngữ cảnh gần số hiện tại, không phụ thuộc
-  // hoàn toàn vào vị trí token tương ứng trong hai mảng.
-  for (var offset = -3; offset <= 3; offset++) {
-    if (offset === 0) continue;
+          return (
+            h1 / h2 < 1.8 &&
+            h2 / h1 < 1.8 &&
+            verticalGap <= 3.5 * Math.max(h1, h2) &&
+            horizontalGap <= 8 * Math.max(h1, h2)
+          );
+        }
 
-    var bi = i - 1 + offset;
-    var wi = j - 1 + offset;
+        // Kiểm tra tối đa hai từ ở mỗi phía của con số.
+        for (var offset = -2; offset <= 2; offset++) {
+          if (offset === 0) continue;
 
-    if (
-      bi < 0 || bi >= B.length ||
-      wi < 0 || wi >= W.length
-    ) continue;
+          var bi = i - 1 + offset;
+          var wi = j - 1 + offset;
 
-    var briefWord = String(B[bi] || "").toLowerCase();
-    var designWord = W[wi];
+          if (bi < 0 || bi >= B.length || wi < 0 || wi >= W.length) {
+            continue;
+          }
 
-    if (!designWord || !isNearCurrent(designWord)) continue;
-    if (genericAnchors.has(briefWord)) continue;
+          var briefWord = B[bi];
+          var designWord = W[wi];
 
-    if (tokEq(B[bi], designWord.t) === 2) {
-      meaningfulAnchors++;
-    }
-  }
+          if (tokEq(briefWord, designWord.t) !== 2) continue;
+          if (!isNearCurrent(designWord)) continue;
 
-  return meaningfulAnchors >= 1;
-}
+          totalAnchors++;
 
+          if (!genericAnchors.has(String(briefWord).toLowerCase())) {
+            meaningfulAnchors++;
+          }
+        }
+
+        // Phải có ít nhất một từ ngữ cảnh có ý nghĩa.
+        // USD, %, từ nối... không được tự mình xác nhận một số khác.
+        return meaningfulAnchors >= 1 && totalAnchors >= 1;
+      }
       function alignTokens(B, W) {
         var n = B.length,
           m = W.length,
@@ -1517,22 +2047,36 @@ function numberContextSupported(B, W, i, j) {
         }
         for (i = 1; i <= n; i++)
           for (j = 1; j <= m; j++) {
-           var briefToken = B[i - 1];
-var ocrToken = W[j - 1].t;
+            var briefToken = B[i - 1];
+            var ocrToken = W[j - 1].t;
 
-var numericBrief = isNumTok(briefToken);
-var numericOcr = isNumTok(ocrToken);
+            var numericBrief = isNumTok(briefToken);
+            var numericOcr = isNumTok(ocrToken);
 
-// Never treat a number and a letter as an exact OCR match.
-var e =
-  numericBrief !== numericOcr
-    ? 0
-    : tokEq(briefToken, ocrToken);
+            // Never treat a number and a letter as an exact OCR match.
+            var nordicDigitCandidate = nordicOcrDigitCandidate(
+              briefToken,
+              ocrToken,
+            );
 
-var weak = W[j - 1].weak;
-var numericPair = numericBrief && numericOcr;
-            var subCost = numericPair ? (numberContextSupported(B, W, i, j) ? AL.subNum : -1e9) : AL.sub;
-            var v = weak && e !== 2 ? -1e9 : D[i - 1][j - 1] + (e === 2 ? AL.same : e === 1 ? AL.typo : subCost),
+            var e =
+              numericBrief !== numericOcr && !nordicDigitCandidate
+                ? 0
+                : tokEq(briefToken, ocrToken);
+
+            var weak = W[j - 1].weak;
+            var numericPair = numericBrief && numericOcr;
+
+            var subCost = numericPair
+              ? numberContextSupported(B, W, i, j)
+                ? AL.subNum
+                : -1e9
+              : AL.sub;
+            var v =
+                weak && e !== 2
+                  ? -1e9
+                  : D[i - 1][j - 1] +
+                    (e === 2 ? AL.same : e === 1 ? AL.typo : subCost),
               pp = 3;
             var up = D[i - 1][j] + AL.missB,
               left = D[i][j - 1] + (W[j - 1].t === "l" || weak ? 0 : AL.extraW);
@@ -1564,7 +2108,11 @@ var numericPair = numericBrief && numericOcr;
             // …and the reverse: a missing space in the design ("ALSOA/S") — 2–3 brief words vs one design word
             for (var kb = 2; kb <= 3 && i - kb >= 0; kb++) {
               var bj = B.slice(i - kb, i).join("");
-              var be = bj.replace(/[-'’]/g, "") === W[j - 1].t.replace(/[-'’]/g, "") || (!weak && ocrSame(bj, W[j - 1].t)) ? 2 : 0;
+              var be =
+                bj.replace(/[-'’]/g, "") === W[j - 1].t.replace(/[-'’]/g, "") ||
+                (!weak && ocrSame(bj, W[j - 1].t))
+                  ? 2
+                  : 0;
               if (be) {
                 var bv = D[i - kb][j - 1] + kb * AL.same - 0.3;
                 if (bv > v) {
@@ -1773,8 +2321,18 @@ var numericPair = numericBrief && numericOcr;
         "betreff",
         "aiherivi",
       ];
-      var _briefLabelRe = new RegExp("^(?:[-*•·]\\s*)?(?:\\d+[.)]\\s*)?(?:" + BRIEF_LABELS.join("|") + ")(?:\\s*#?\\d+)?\\s*(?:[:|]\\s*|\\s[-–—]\\s*|$)", "i");
-      var _briefSkipRe = new RegExp("^(?:[-*•·]\\s*)?(?:" + BRIEF_SKIP_LINES.join("|") + ")(?:\\s*#?\\d+)?\\s*(?:[:|]|\\s[-–—]\\s)", "i");
+      var _briefLabelRe = new RegExp(
+        "^(?:[-*•·]\\s*)?(?:\\d+[.)]\\s*)?(?:" +
+          BRIEF_LABELS.join("|") +
+          ")(?:\\s*#?\\d+)?\\s*(?:[:|]\\s*|\\s[-–—]\\s*|$)",
+        "i",
+      );
+      var _briefSkipRe = new RegExp(
+        "^(?:[-*•·]\\s*)?(?:" +
+          BRIEF_SKIP_LINES.join("|") +
+          ")(?:\\s*#?\\d+)?\\s*(?:[:|]|\\s[-–—]\\s)",
+        "i",
+      );
       function cleanBrief(text) {
         var lines = [];
         var ignored = [];
@@ -1788,7 +2346,11 @@ var numericPair = numericBrief && numericOcr;
             if (!line) return;
 
             // Remove URL / hyperlink annotations before OCR comparison.
-            var annotationPatterns = [/<\s*(?:lenke|link|url|hyperlink)\s*:\s*[^>]*>/gi, /\[(?:lenke|link|url|hyperlink)\s*:\s*[^\]]*\]/gi, /(?:^|\s)(?:lenke|link|url|hyperlink)\s*:\s*(?:\[[^\]]*\]|https?:\/\/\S+|www\.\S+)/gi];
+            var annotationPatterns = [
+              /<\s*(?:lenke|länk|link|url|hyperlink)\s*:\s*[^>]*>/gi,
+              /\[(?:lenke|länk|link|url|hyperlink)\s*:\s*[^\]]*\]/gi,
+              /(?:^|\s)(?:lenke|länk|link|url|hyperlink)\s*:\s*(?:\[[^\]]*\]|https?:\/\/\S+|www\.\S+)/gi,
+            ];
 
             annotationPatterns.forEach(function (re) {
               var matches = line.match(re) || [];
@@ -1800,11 +2362,24 @@ var numericPair = numericBrief && numericOcr;
               line = line.replace(re, " ");
             });
 
+            // Remove an attached asset filename when it has been concatenated
+            // directly with the actual brief copy.
+            var attachedFilename = line.match(
+              /^(.+?\.(?:pdf|docx?|xlsx?|pptx?|png|jpe?g|webp|gif))(?=\s*[\p{L}])/iu,
+            );
+
+            if (attachedFilename && /[_&]/.test(attachedFilename[1])) {
+              line = line.slice(attachedFilename[0].length).trim();
+            }
+
             line = line.replace(/\s{2,}/g, " ").trim();
 
             if (!line) return;
-
-            if (_briefSkipRe.test(line) || /^(?:https?:\/\/|www\.)\S+$/i.test(line) || /^[\[{<].*[\]}>]$/.test(line)) {
+            if (
+              _briefSkipRe.test(line) ||
+              /^(?:https?:\/\/|www\.)\S+$/i.test(line) ||
+              /^[\[{<].*[\]}>]$/.test(line)
+            ) {
               ignored.push(line);
               return;
             }
@@ -1835,7 +2410,8 @@ var numericPair = numericBrief && numericOcr;
       function splitBrief(text) {
         var segs = [];
         cleanBrief(text).lines.forEach(function (line) {
-          var parts = cmpTokens(line).length > 25 ? line.split(/(?<=[.!?])\s+/) : [line];
+          var parts =
+            cmpTokens(line).length > 25 ? line.split(/(?<=[.!?])\s+/) : [line];
           parts.forEach(function (p) {
             if (cmpTokens(p).length) segs.push(p);
           });
@@ -1919,7 +2495,13 @@ var numericPair = numericBrief && numericOcr;
           for (var i = 0; i < O.length && !hit; i++) {
             var o = O[i];
             if (o.img !== img || taken.has(o) || o.y0 === undefined) continue;
-            if (o.y0 < yMin || o.y1 > yMax || o.x1 < xMin - pad || o.x0 > xMax + pad) continue;
+            if (
+              o.y0 < yMin ||
+              o.y1 > yMax ||
+              o.x1 < xMin - pad ||
+              o.x0 > xMax + pad
+            )
+              continue;
             if (tokEq(tok, o.t) === 2) hit = o;
           }
           if (hit) {
@@ -1942,7 +2524,12 @@ var numericPair = numericBrief && numericOcr;
           var same = eq.filter(function (x) {
             return x === 2;
           }).length;
-          if (same >= Math.ceil(n / 2) && same < n && (!bestL || same > bestL.same)) bestL = { W: W, eq: eq, same: same };
+          if (
+            same >= Math.ceil(n / 2) &&
+            same < n &&
+            (!bestL || same > bestL.same)
+          )
+            bestL = { W: W, eq: eq, same: same };
         });
         if (!bestL) return null;
         var seq = [],
@@ -1963,10 +2550,19 @@ var numericPair = numericBrief && numericOcr;
       // capitalisation check (c/C, o/O, s/S, v/V, w/W, x/X, z/Z have the same shape, i/I/l are confused).
       var CASE_DISTINCT = "abdefghkmnpqrtuy";
       function caseDiffers(b, w) {
-        if (!b || !w || b === w || b.length !== w.length || b.toLowerCase() !== w.toLowerCase()) return false;
-        if (w.length >= 2 && w === w.toUpperCase() && /[A-ZÆØÅÄÖÜ]/.test(w)) return false; // design word set in ALL CAPS on purpose
+        if (
+          !b ||
+          !w ||
+          b === w ||
+          b.length !== w.length ||
+          b.toLowerCase() !== w.toLowerCase()
+        )
+          return false;
+        if (w.length >= 2 && w === w.toUpperCase() && /[A-ZÆØÅÄÖÜ]/.test(w))
+          return false; // design word set in ALL CAPS on purpose
         for (var i = 0; i < b.length; i++) {
-          if (b[i] !== w[i] && CASE_DISTINCT.indexOf(b[i].toLowerCase()) >= 0) return true;
+          if (b[i] !== w[i] && CASE_DISTINCT.indexOf(b[i].toLowerCase()) >= 0)
+            return true;
         }
         return false;
       }
@@ -1991,14 +2587,23 @@ var numericPair = numericBrief && numericOcr;
         };
         var j = strip(toks.join("")),
           bb = strip(b);
-        return bb.length >= 3 && (j.indexOf(bb) === 0 || (j.length > bb.length && j.slice(-bb.length) === bb));
+        return (
+          bb.length >= 3 &&
+          (j.indexOf(bb) === 0 ||
+            (j.length > bb.length && j.slice(-bb.length) === bb))
+        );
       }
       function buildResult(seg, B, best, res) {
         var a = best.a,
           n = B.length;
         // a typo/change that the second reading of the same pixels doesn't have is a misread, not a difference
         a.seq.forEach(function (e) {
-          if ((e.op === "typo" || e.op === "sub") && e.b !== undefined && e.w !== undefined && (e.wk || 1) === 1) {
+          if (
+            (e.op === "typo" || e.op === "sub") &&
+            e.b !== undefined &&
+            e.w !== undefined &&
+            (e.wk || 1) === 1
+          ) {
             var tk = best.W[e.w];
             if (tk && tk.alt && altMatches(B[e.b], tk.alt)) {
               e.op = "same";
@@ -2011,7 +2616,10 @@ var numericPair = numericBrief && numericOcr;
           return x === "ok";
         }).length;
         a.seq = a.seq.filter(function (e) {
-          return !(e.op === "ins" && (best.W[e.w].t === "l" || best.W[e.w].weak));
+          return !(
+            e.op === "ins" &&
+            (best.W[e.w].t === "l" || best.W[e.w].weak)
+          );
         });
         res.__toks = [];
         best.W.forEach(function (w, idx) {
@@ -2045,7 +2653,11 @@ var numericPair = numericBrief && numericOcr;
         var bp = cmpTokensPunct(seg);
         if (bp.length !== n) bp = null;
         var boxOf = function (e) {
-          var ws = e.wTok ? [e.wTok] : e.w !== undefined ? best.W.slice(e.w, e.w + (e.wk || 1)) : [];
+          var ws = e.wTok
+            ? [e.wTok]
+            : e.w !== undefined
+              ? best.W.slice(e.w, e.w + (e.wk || 1))
+              : [];
           ws = ws.filter(function (w) {
             return w && w.y0 !== undefined;
           });
@@ -2097,7 +2709,8 @@ var numericPair = numericBrief && numericOcr;
             wp = (last && last.p) || "";
             wq = (last && last.q) || "";
           }
-          var confidenceToken = e.wTok || (e.w !== undefined ? best.W[e.w] : null);
+          var confidenceToken =
+            e.wTok || (e.w !== undefined ? best.W[e.w] : null);
 
           var item = {
             op: e.op,
@@ -2107,7 +2720,13 @@ var numericPair = numericBrief && numericOcr;
 
             ocrConfidence: confidenceToken ? confidenceToken.confidence : null,
 
-            uncertain: e.op !== "same" && e.op !== "case" && e.op !== "punct" && confidenceToken && !confidenceToken.weak && confidenceToken.confidence < 75,
+            uncertain:
+              e.op !== "same" &&
+              e.op !== "case" &&
+              e.op !== "punct" &&
+              confidenceToken &&
+              !confidenceToken.weak &&
+              confidenceToken.confidence < 75,
           };
           if (e.op === "same" && item.b && item.w) {
             // capitalisation the reader can trust ("Unsubscribe" vs "unsubscribe")
@@ -2122,13 +2741,32 @@ var numericPair = numericBrief && numericOcr;
               // OCR may read the final I in a short Latin abbreviation
               // as an exclamation mark, e.g. "AI" → Cyrillic "А!".
               // Treat it as an OCR character substitution, not punctuation.
-              if (!want && got === "!" && /i$/i.test(item.b) && cyrillicLookalike(item.b, item.w)) {
+              if (
+                !want &&
+                got === "!" &&
+                /i$/i.test(item.b) &&
+                cyrillicLookalike(item.b, item.w)
+              ) {
                 got = "";
               }
 
               // a "!" glued to the word is often read as a trailing l / I / 1
-              if (want === "!" && !got && /[l1I|i!]$/.test(item.w) && item.w.length === item.b.length + 1) got = "!";
-              if (want === "!" && !got && e.w !== undefined && best.W[e.w + (e.wk || 1)] && best.W[e.w + (e.wk || 1)].t === "l" && best.W[e.w + (e.wk || 1)].ln === best.W[e.w].ln) got = "!";
+              if (
+                want === "!" &&
+                !got &&
+                /[l1I|i!]$/.test(item.w) &&
+                item.w.length === item.b.length + 1
+              )
+                got = "!";
+              if (
+                want === "!" &&
+                !got &&
+                e.w !== undefined &&
+                best.W[e.w + (e.wk || 1)] &&
+                best.W[e.w + (e.wk || 1)].t === "l" &&
+                best.W[e.w + (e.wk || 1)].ln === best.W[e.w].ln
+              )
+                got = "!";
               if (want !== got && (want || got)) {
                 item.op = "punct";
                 item.b = item.b + want;
@@ -2138,10 +2776,29 @@ var numericPair = numericBrief && numericOcr;
                 var wantQ = bp[e.b].q || "",
                   gotQ = wq;
                 // the last word of a design line: OCR loses a final full stop more often than other marks
-                var isLastOnLine = e.w !== undefined && !(best.W[e.w + (e.wk || 1)] && best.W[e.w + (e.wk || 1)].ln === best.W[e.w].ln);
-                if (wantQ !== gotQ && !(isLastOnLine && e.b === n - 1 && wantQ === "." && !gotQ && false)) {
+                var isLastOnLine =
+                  e.w !== undefined &&
+                  !(
+                    best.W[e.w + (e.wk || 1)] &&
+                    best.W[e.w + (e.wk || 1)].ln === best.W[e.w].ln
+                  );
+                if (
+                  wantQ !== gotQ &&
+                  !(
+                    isLastOnLine &&
+                    e.b === n - 1 &&
+                    wantQ === "." &&
+                    !gotQ &&
+                    false
+                  )
+                ) {
                   // , and . look alike in small print: treat them as the same mark
-                  if (!((wantQ === "," && gotQ === ".") || (wantQ === "." && gotQ === ","))) {
+                  if (
+                    !(
+                      (wantQ === "," && gotQ === ".") ||
+                      (wantQ === "." && gotQ === ",")
+                    )
+                  ) {
                     item.op = "punct";
                     item.b = item.b + wantQ;
                     item.w = item.w + gotQ;
@@ -2163,7 +2820,14 @@ var numericPair = numericBrief && numericOcr;
         })[0];
         res.img = firstW ? best.W[firstW.w].img : res.img || 0;
         res.numberIssue = res.seq.some(function (e) {
-          return (e.op === "sub" || e.op === "del" || e.op === "ins" || e.op === "typo") && ((e.b && isNumTok(e.b)) || (e.w && isNumTok(e.w)));
+          return (
+            (e.op === "sub" ||
+              e.op === "del" ||
+              e.op === "ins" ||
+              e.op === "typo") &&
+            ((e.b && isNumTok(e.b) && !nordicOcrDigitCandidate(e.b, e.w)) ||
+              (e.w && isNumTok(e.w) && !nordicOcrDigitCandidate(e.b, e.w)))
+          );
         });
         res.typoOnly = res.seq.every(function (e) {
           return e.op === "same" || e.op === "typo";
@@ -2178,11 +2842,21 @@ var numericPair = numericBrief && numericOcr;
           res.seq.every(function (e) {
             return e.op === "same" || e.op === "punct";
           });
-        res.status = okCount === n && extras === 0 && bad === 0 ? "ok" : "differs";
+        res.status =
+          okCount === n && extras === 0 && bad === 0 ? "ok" : "differs";
         // Words matched only through an accent look-alike ("køb" read as "keb") — listed, not flagged.
         res.accentNotes = res.seq
           .filter(function (e) {
-            return e.op === "same" && e.b && e.w && e.b.toLowerCase() !== e.w.toLowerCase() && /[^\x00-\x7f]/.test(e.b) && accentLookalike(e.b.toLowerCase(), e.w.toLowerCase());
+            return (
+              (e.op === "same" || e.op === "punct") &&
+              e.b &&
+              e.w &&
+              ((e.b.toLowerCase() !== e.w.toLowerCase() &&
+                /[^\x00-\x7f]/.test(e.b) &&
+                accentLookalike(e.b.toLowerCase(), e.w.toLowerCase())) ||
+                accentTokenDiff(e.b, e.w) ||
+                nordicOcrDigitCandidate(e.b, e.w))
+            );
           })
           .map(function (e) {
             return { b: e.b, w: e.w };
@@ -2191,7 +2865,18 @@ var numericPair = numericBrief && numericOcr;
         // so "Studio" read as "studio" is listed for a manual look instead of flagged.
         res.caseNotes = res.seq
           .filter(function (e) {
-            return e.op === "same" && e.b && e.w && e.b !== e.w && e.b.toLowerCase() === e.w.toLowerCase() && !(e.w.length >= 2 && e.w === e.w.toUpperCase() && /[A-ZÆØÅÄÖÜ]/.test(e.w));
+            return (
+              e.op === "same" &&
+              e.b &&
+              e.w &&
+              e.b !== e.w &&
+              e.b.toLowerCase() === e.w.toLowerCase() &&
+              !(
+                e.w.length >= 2 &&
+                e.w === e.w.toUpperCase() &&
+                /[A-ZÆØÅÄÖÜ]/.test(e.w)
+              )
+            );
           })
           .map(function (e) {
             return { b: e.b, w: e.w, box: e.box };
@@ -2227,15 +2912,63 @@ var numericPair = numericBrief && numericOcr;
       // a word, so any "Also"/"also" is the brand written wrongly. In English "also" is an everyday word,
       // so only places where it is clearly the company are flagged: "Also A/S", "Also Cloud", "from also",
       // "at Also", or "Also" with a capital in the middle of a sentence. Checks the design and the brief.
-      var ALSO_NEXT = ["a/s", "as", "cloud", "elite", "holding", "holdings", "group", "marketplace", "technology", "technologies", "ag", "gmbh", "ab", "oy", "nordic", "denmark", "danmark", "norge", "norway", "sverige", "sweden", "suomi", "finland", "deutschland", "international", "academy", "partner", "partners", "event", "events", "webinar", "team", "shop", "connect", "copilot", "compass", "solutions"];
+      var ALSO_NEXT = [
+        "a/s",
+        "as",
+        "cloud",
+        "elite",
+        "holding",
+        "holdings",
+        "group",
+        "marketplace",
+        "technology",
+        "technologies",
+        "ag",
+        "gmbh",
+        "ab",
+        "oy",
+        "nordic",
+        "denmark",
+        "danmark",
+        "norge",
+        "norway",
+        "sverige",
+        "sweden",
+        "suomi",
+        "finland",
+        "deutschland",
+        "international",
+        "academy",
+        "partner",
+        "partners",
+        "event",
+        "events",
+        "webinar",
+        "team",
+        "shop",
+        "connect",
+        "copilot",
+        "compass",
+        "solutions",
+      ];
       function alsoIsBrand(raw, prev, next, lang, startOfSentence) {
         if (raw === "ALSO") return false;
         if (lang !== "eng") return true;
         var n = (next || "").toLowerCase(),
           p = (prev || "").toLowerCase();
         if (ALSO_NEXT.indexOf(n) >= 0) return true;
-        if (["at", "from", "by", "join", "contact", "visit", "via"].indexOf(p) >= 0) return true;
-        if (raw === "Also" && !startOfSentence && next && /^[A-ZÆØÅÄÖÜ]/.test(next)) return true; // "… with Also Cloud …"
+        if (
+          ["at", "from", "by", "join", "contact", "visit", "via"].indexOf(p) >=
+          0
+        )
+          return true;
+        if (
+          raw === "Also" &&
+          !startOfSentence &&
+          next &&
+          /^[A-ZÆØÅÄÖÜ]/.test(next)
+        )
+          return true; // "… with Also Cloud …"
         return false;
       }
       function brandCheck(O, segs, lang) {
@@ -2246,8 +2979,11 @@ var numericPair = numericBrief && numericOcr;
           var prev = O[i - 1] && O[i - 1].ln === o.ln ? O[i - 1] : null,
             next = O[i + 1] && O[i + 1].ln === o.ln ? O[i + 1] : null;
           var sos = !prev || /[.!?]/.test((prev.q || "") + (prev.p || ""));
-          if (!alsoIsBrand(o.r, prev && prev.r, next && next.r, lang, sos)) return;
-          var ctxt = [prev && prev.r, o.r, next && next.r].filter(Boolean).join(" ");
+          if (!alsoIsBrand(o.r, prev && prev.r, next && next.r, lang, sos))
+            return;
+          var ctxt = [prev && prev.r, o.r, next && next.r]
+            .filter(Boolean)
+            .join(" ");
           out.push({
             where: "design",
             text: o.r,
@@ -2263,7 +2999,9 @@ var numericPair = numericBrief && numericOcr;
           if (raw.length !== toks.length) return;
           raw.forEach(function (r, i) {
             if (r.toLowerCase() !== "also") return;
-            var sos = i === 0 || /[.!?]/.test((toks[i - 1].q || "") + (toks[i - 1].p || ""));
+            var sos =
+              i === 0 ||
+              /[.!?]/.test((toks[i - 1].q || "") + (toks[i - 1].p || ""));
             if (!alsoIsBrand(r, raw[i - 1], raw[i + 1], lang, sos)) return;
             out.push({
               where: "brief",
@@ -2320,7 +3058,10 @@ var numericPair = numericBrief && numericOcr;
           var best = null;
           Object.keys(starts).forEach(function (k) {
             var s = +k,
-              r = alignFocused(B, O.slice(Math.max(0, s - 3), s + Math.ceil(n * 1.5) + 12));
+              r = alignFocused(
+                B,
+                O.slice(Math.max(0, s - 3), s + Math.ceil(n * 1.5) + 12),
+              );
             // Equal matches: prefer the place where the brief line is a whole design line on its own
             // (the heading "Live-demo", not the word "live-demo" inside a paragraph).
             var lns = {},
@@ -2355,7 +3096,10 @@ var numericPair = numericBrief && numericOcr;
             a.bOps.filter(function (x) {
               return x === "typo";
             }).length;
-          if (hitCount / n < 0.5 || (n <= 2 && (hitCount < n || okCount === 0))) {
+          if (
+            hitCount / n < 0.5 ||
+            (n <= 2 && (hitCount < n || okCount === 0))
+          ) {
             // Short lines (buttons, headings): compare word by word against a design line of the same
             // length, so "Register Today" vs the button "Register Now" shows as a change — but "Learn more"
             // is never matched into a long sentence that happens to start with "Learn".
@@ -2375,7 +3119,13 @@ var numericPair = numericBrief && numericOcr;
         results = results.map(function (r) {
           if (r.status === "ok") return r;
           var m = r.seg.match(/^\s*([^:]{1,40}?):\s+(.+)$/);
-          if (!m || cmpTokens(m[1]).length > 5 || !cmpTokens(m[1]).length || !cmpTokens(m[2]).length) return r;
+          if (
+            !m ||
+            cmpTokens(m[1]).length > 5 ||
+            !cmpTokens(m[1]).length ||
+            !cmpTokens(m[2]).length
+          )
+            return r;
           var a = matchSeg(m[1] + ":", full),
             b = matchSeg(m[2], full);
           if (a.status !== "ok" || b.status !== "ok") return r;
@@ -2404,7 +3154,12 @@ var numericPair = numericBrief && numericOcr;
           if (!r.__toks || !r.__toks.length || !r.seq) return -1;
           var n = r.tokens.length || 1;
           var hit = r.seq.filter(function (e) {
-            return e.op === "same" || e.op === "case" || e.op === "punct" || e.op === "typo";
+            return (
+              e.op === "same" ||
+              e.op === "case" ||
+              e.op === "punct" ||
+              e.op === "typo"
+            );
           }).length;
           var ins = r.seq.filter(function (e) {
             return e.op === "ins";
@@ -2434,7 +3189,10 @@ var numericPair = numericBrief && numericOcr;
               return i;
             })
             .sort(function (p, q) {
-              return quality(results[q]) - quality(results[p]) || results[q].tokens.length - results[p].tokens.length;
+              return (
+                quality(results[q]) - quality(results[p]) ||
+                results[q].tokens.length - results[p].tokens.length
+              );
             });
           order.forEach(function (i) {
             var r = results[i];
@@ -2464,7 +3222,8 @@ var numericPair = numericBrief && numericOcr;
                 r.__own.every(function (w) {
                   return owner.has(w);
                 }) &&
-                results[+Object.keys(owners)[0]].tokens.length > r.tokens.length;
+                results[+Object.keys(owners)[0]].tokens.length >
+                  r.tokens.length;
               if (ok1) {
                 r.sharedWith = results[+Object.keys(owners)[0]].seg;
                 return;
@@ -2529,12 +3288,24 @@ var numericPair = numericBrief && numericOcr;
             // happened to put on the same row)
             var take = function (i, nb) {
               var w = L[i];
-              if (!w || !nb || w.__used || w.t === "l" || (w.t.length < 2 && !isNumTok(w.t))) return false;
+              if (
+                !w ||
+                !nb ||
+                w.__used ||
+                w.t === "l" ||
+                (w.t.length < 2 && !isNumTok(w.t))
+              )
+                return false;
               if (w.y0 !== undefined && nb.y0 !== undefined) {
                 var hw = w.y1 - w.y0,
                   hn = nb.y1 - nb.y0,
                   gap = Math.max(w.x0 - nb.x1, nb.x0 - w.x1);
-                if (hw > 1.7 * hn || hn > 1.7 * hw || gap > 1.5 * Math.max(hw, hn)) return false;
+                if (
+                  hw > 1.7 * hn ||
+                  hn > 1.7 * hw ||
+                  gap > 1.5 * Math.max(hw, hn)
+                )
+                  return false;
               }
               w.__used = true;
               return w;
@@ -2596,7 +3367,12 @@ var numericPair = numericBrief && numericOcr;
           // Ignore duplicate OCR lines detected at the same image position.
           var getLineBox = function (tokens) {
             var valid = tokens.filter(function (w) {
-              return w.x0 !== undefined && w.x1 !== undefined && w.y0 !== undefined && w.y1 !== undefined;
+              return (
+                w.x0 !== undefined &&
+                w.x1 !== undefined &&
+                w.y0 !== undefined &&
+                w.y1 !== undefined
+              );
             });
 
             if (!valid.length) return null;
@@ -2644,9 +3420,12 @@ var numericPair = numericBrief && numericOcr;
               var ix1 = Math.min(currentBox.x1, usedBox.x1);
               var iy1 = Math.min(currentBox.y1, usedBox.y1);
 
-              var intersection = Math.max(0, ix1 - ix0) * Math.max(0, iy1 - iy0);
+              var intersection =
+                Math.max(0, ix1 - ix0) * Math.max(0, iy1 - iy0);
 
-              var areaA = (currentBox.x1 - currentBox.x0) * (currentBox.y1 - currentBox.y0);
+              var areaA =
+                (currentBox.x1 - currentBox.x0) *
+                (currentBox.y1 - currentBox.y0);
 
               var areaB = (usedBox.x1 - usedBox.x0) * (usedBox.y1 - usedBox.y0);
 
@@ -2731,14 +3510,26 @@ var numericPair = numericBrief && numericOcr;
             var verticalGap = nextBox.y0 - prevBox.y1;
 
             // Reject lines that are too far apart or have very different text sizes.
-            if (verticalGap < -prevHeight * 0.5 || verticalGap > Math.max(prevHeight, nextHeight) * 2.2 || prevHeight > nextHeight * 1.8 || nextHeight > prevHeight * 1.8) break;
+            if (
+              verticalGap < -prevHeight * 0.5 ||
+              verticalGap > Math.max(prevHeight, nextHeight) * 2.2 ||
+              prevHeight > nextHeight * 1.8 ||
+              nextHeight > prevHeight * 1.8
+            )
+              break;
 
             // Reject lines belonging to different columns.
-            var horizontalOverlap = Math.min(prevBox.x1, nextBox.x1) - Math.max(prevBox.x0, nextBox.x0);
+            var horizontalOverlap =
+              Math.min(prevBox.x1, nextBox.x1) -
+              Math.max(prevBox.x0, nextBox.x0);
 
             var leftAlignment = Math.abs(prevBox.x0 - nextBox.x0);
 
-            if (horizontalOverlap <= 0 && leftAlignment > Math.max(prevHeight, nextHeight) * 2.5) break;
+            if (
+              horizontalOverlap <= 0 &&
+              leftAlignment > Math.max(prevHeight, nextHeight) * 2.5
+            )
+              break;
 
             combined = combined.concat(nextLine);
             candidates.push({ tokens: combined.slice() });
@@ -2748,7 +3539,12 @@ var numericPair = numericBrief && numericOcr;
             var candidateTokens = candidate.tokens;
 
             briefToks.forEach(function (B, si) {
-              if (!B.length || Math.abs(B.length - candidateTokens.length) > Math.max(2, B.length * 0.5)) return;
+              if (
+                !B.length ||
+                Math.abs(B.length - candidateTokens.length) >
+                  Math.max(2, B.length * 0.5)
+              )
+                return;
 
               var al = alignTokens(B, candidateTokens);
 
@@ -2762,11 +3558,12 @@ var numericPair = numericBrief && numericOcr;
                 return x === "ok";
               }).length;
 
-            // Require a stronger overall match for longer brief lines.
-// Two matching words alone are not enough to identify a second copy.
-var minSim = B.length <= 2 ? 0.5 : 0.75;
+              // Require a stronger overall match for longer brief lines.
+              // Two matching words alone are not enough to identify a second copy.
+              // Require a strong match, including for short phrases.
+              var minSim = B.length === 1 ? 1 : 0.75;
 
-if (sim < minSim) return;
+              if (sim < minSim) return;
 
               if (sim > bestSim) {
                 bestSim = sim;
@@ -2778,7 +3575,8 @@ if (sim < minSim) return;
           });
 
           if (bestSeg >= 0 && bestSim >= 0.5) {
-            var firstMissing = results[bestSeg] && results[bestSeg].status === "missing";
+            var firstMissing =
+              results[bestSeg] && results[bestSeg].status === "missing";
 
             var r2 = buildResult(
               segs[bestSeg],
@@ -2860,7 +3658,8 @@ if (sim < minSim) return;
           d = id.data,
           n = w * h,
           lum = new Float32Array(n);
-        for (var p = 0, q = 0; p < n; p++, q += 4) lum[p] = 0.299 * d[q] + 0.587 * d[q + 1] + 0.114 * d[q + 2];
+        for (var p = 0, q = 0; p < n; p++, q += 4)
+          lum[p] = 0.299 * d[q] + 0.587 * d[q + 1] + 0.114 * d[q + 2];
         var W1 = w + 1,
           I = new Float64Array(W1 * (h + 1)),
           x,
@@ -2884,7 +3683,12 @@ if (sim < minSim) return;
             var x0 = Math.max(0, x - r),
               x1 = Math.min(w, x + r + 1),
               i = y * w + x;
-            var mean = (I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0]) / ((y1 - y0) * (x1 - x0));
+            var mean =
+              (I[y1 * W1 + x1] -
+                I[y0 * W1 + x1] -
+                I[y1 * W1 + x0] +
+                I[y0 * W1 + x0]) /
+              ((y1 - y0) * (x1 - x0));
             if (lum[i] > mean + DELTA) light[i] = 1;
             else if (lum[i] < mean - DELTA / 2) dark[i] = 1;
           }
@@ -2924,7 +3728,10 @@ if (sim < minSim) return;
           }
         }
         for (p = 0; p < n; p++) {
-          var v = light[p] && L[p] <= K && R[p] <= K && U[p] <= K && Dn[p] <= K ? 0 : 255,
+          var v =
+              light[p] && L[p] <= K && R[p] <= K && U[p] <= K && Dn[p] <= K
+                ? 0
+                : 255,
             o = p * 4;
           d[o] = d[o + 1] = d[o + 2] = v;
           d[o + 3] = 255;
@@ -2946,7 +3753,8 @@ if (sim < minSim) return;
         var yTop = Math.round(bb.y0),
           yLow = Math.round(bb.y1 - 0.3 * h),
           yBot = Math.round(bb.y1 + 0.08 * h);
-        if (x1 >= ctx.canvas.width || yBot >= ctx.canvas.height || yTop < 0) return false;
+        if (x1 >= ctx.canvas.width || yBot >= ctx.canvas.height || yTop < 0)
+          return false;
         var d = ctx.getImageData(x0, yTop, x1 - x0 + 1, yBot - yTop + 1).data,
           W = x1 - x0 + 1;
         var lum = function (i) {
@@ -2961,9 +3769,15 @@ if (sim < minSim) return;
         // how dark this word's letters are (small print is often grey): the dot must be about as dark
         var wx0 = Math.max(0, Math.round(bb.x1 - 2 * h)),
           ww = Math.max(1, Math.round(bb.x1) - wx0);
-        var wd2 = ctx.getImageData(wx0, Math.round(bb.y0), ww, Math.max(1, Math.round(h))).data,
+        var wd2 = ctx.getImageData(
+            wx0,
+            Math.round(bb.y0),
+            ww,
+            Math.max(1, Math.round(h)),
+          ).data,
           wl = [];
-        for (var j = 0; j < wd2.length; j += 4) wl.push((wd2[j] * 299 + wd2[j + 1] * 587 + wd2[j + 2] * 114) / 1000);
+        for (var j = 0; j < wd2.length; j += 4)
+          wl.push((wd2[j] * 299 + wd2[j + 1] * 587 + wd2[j + 2] * 114) / 1000);
         wl.sort(function (a, b) {
           return a - b;
         });
@@ -3112,7 +3926,9 @@ if (sim < minSim) return;
           if (bw < 3 || bh < 3 || bw > 3 * bh || bh > 3 * bw) return;
           if (bw / bh < 0.6 || bw / bh > 1.6) return; // round or square
           var solid = 0;
-          for (var y2 = by0; y2 <= by1; y2++) for (var x2 = bx0; x2 <= bx1; x2++) if (vals[y2 * rw + x2] < thr) solid++;
+          for (var y2 = by0; y2 <= by1; y2++)
+            for (var x2 = bx0; x2 <= bx1; x2++)
+              if (vals[y2 * rw + x2] < thr) solid++;
           if (solid / (bw * bh) < 0.5) return; // a filled dot, not a ring ("o") or a stroke
           // symmetric left/right and top/bottom (a "d", "b" or "a" is not)
           var qL = 0,
@@ -3129,7 +3945,11 @@ if (sim < minSim) return;
                 if (y5 < my) qT++;
                 else if (y5 > my) qB++;
               }
-          if (Math.abs(qL - qR) > 0.25 * Math.max(qL, qR) || Math.abs(qT - qB) > 0.25 * Math.max(qT, qB)) return;
+          if (
+            Math.abs(qL - qR) > 0.25 * Math.max(qL, qR) ||
+            Math.abs(qT - qB) > 0.25 * Math.max(qT, qB)
+          )
+            return;
           var gx0 = rx0 + bx0,
             gy0 = ry0 + by0,
             gx1 = rx0 + bx1,
@@ -3153,7 +3973,11 @@ if (sim < minSim) return;
           if (firstCol < 1) return; // touching: part of a letter/symbol, or nothing there
           var ty0 = 1e9,
             ty1 = -1;
-          for (var x4 = firstCol; x4 < Math.min(RW, firstCol + 3 * bh + 6); x4++)
+          for (
+            var x4 = firstCol;
+            x4 < Math.min(RW, firstCol + 3 * bh + 6);
+            x4++
+          )
             for (var y4 = 0; y4 < RH; y4++)
               if (lumAt(R, (y4 * RW + x4) * 4) < thr) {
                 if (y4 < ty0) ty0 = y4;
@@ -3169,7 +3993,8 @@ if (sim < minSim) return;
             lx0 = Math.max(0, gx0 - 3 * bw - 10);
           if (lx1 > lx0) {
             var Ld = ctx.getImageData(lx0, gy0, lx1 - lx0 + 1, bh).data;
-            for (var j = 0; j < Ld.length; j += 4) if (lumAt(Ld, j) < thr) return;
+            for (var j = 0; j < Ld.length; j += 4)
+              if (lumAt(Ld, j) < thr) return;
           }
           var bgc = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
           for (var k = 0; k < d.length; k += 4) {
@@ -3217,7 +4042,8 @@ if (sim < minSim) return;
           if (y1 - y0 < 2) return;
           if ((!isFirst && y0 <= 1) || (!isLast && y1 >= gh - 2)) return; // cut by the tile edge
           var col = new Array(gw).fill(0);
-          for (var gy = y0; gy <= y1; gy++) for (var gx = 0; gx < gw; gx++) col[gx] += edge[gy * gw + gx];
+          for (var gy = y0; gy <= y1; gy++)
+            for (var gx = 0; gx < gw; gx++) col[gx] += edge[gy * gw + gx];
           var parts = [],
             p0 = -1,
             emptyRun = 0,
@@ -3263,7 +4089,17 @@ if (sim < minSim) return;
         // lines already read column by column count as read (boxes in tile pixels)
         (skip || []).forEach(function (bb) {
           var pad = Math.max(2, 0.3 * (bb.y1 - bb.y0));
-          for (var gy3 = Math.max(0, Math.floor((bb.y0 - pad) / C)); gy3 <= Math.min(gh - 1, Math.floor((bb.y1 + pad) / C)); gy3++) for (var gx3 = Math.max(0, Math.floor((bb.x0 - pad) / C)); gx3 <= Math.min(gw - 1, Math.floor((bb.x1 + pad) / C)); gx3++) edge[gy3 * gw + gx3] = 0;
+          for (
+            var gy3 = Math.max(0, Math.floor((bb.y0 - pad) / C));
+            gy3 <= Math.min(gh - 1, Math.floor((bb.y1 + pad) / C));
+            gy3++
+          )
+            for (
+              var gx3 = Math.max(0, Math.floor((bb.x0 - pad) / C));
+              gx3 <= Math.min(gw - 1, Math.floor((bb.x1 + pad) / C));
+              gx3++
+            )
+              edge[gy3 * gw + gx3] = 0;
         });
         // blank out everything Tesseract did read (any word, even ones later dropped as junk)
         (r.data.blocks || []).forEach(function (b) {
@@ -3272,7 +4108,17 @@ if (sim < minSim) return;
               (l.words || []).concat([l]).forEach(function (wd) {
                 var bb = wd.bbox,
                   pad = Math.max(2, 0.3 * (bb.y1 - bb.y0));
-                for (var gy2 = Math.max(0, Math.floor((bb.y0 - pad) / C)); gy2 <= Math.min(gh - 1, Math.floor((bb.y1 + pad) / C)); gy2++) for (var gx2 = Math.max(0, Math.floor((bb.x0 - pad) / C)); gx2 <= Math.min(gw - 1, Math.floor((bb.x1 + pad) / C)); gx2++) edge[gy2 * gw + gx2] = 0;
+                for (
+                  var gy2 = Math.max(0, Math.floor((bb.y0 - pad) / C));
+                  gy2 <= Math.min(gh - 1, Math.floor((bb.y1 + pad) / C));
+                  gy2++
+                )
+                  for (
+                    var gx2 = Math.max(0, Math.floor((bb.x0 - pad) / C));
+                    gx2 <= Math.min(gw - 1, Math.floor((bb.x1 + pad) / C));
+                    gx2++
+                  )
+                    edge[gy2 * gw + gx2] = 0;
               });
             });
           });
@@ -3322,7 +4168,9 @@ if (sim < minSim) return;
           var m = merged.filter(function (b) {
             var hb = b.y1 - b.y0 + 1,
               ov = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) + 1;
-            return ov > 0.5 * Math.min(h, hb) && a.x0 - b.x1 < 1.5 * Math.max(h, hb);
+            return (
+              ov > 0.5 * Math.min(h, hb) && a.x0 - b.x1 < 1.5 * Math.max(h, hb)
+            );
           })[0];
           if (m) {
             m.x0 = Math.min(m.x0, a.x0);
@@ -3330,14 +4178,23 @@ if (sim < minSim) return;
             m.y0 = Math.min(m.y0, a.y0);
             m.y1 = Math.max(m.y1, a.y1);
             m.n += a.n;
-          } else merged.push({ x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1, n: a.n });
+          } else
+            merged.push({ x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1, n: a.n });
         });
         areas = [];
         merged.forEach(function (a) {
           var hpx = (a.y1 - a.y0 + 1) * C,
             wpx = (a.x1 - a.x0 + 1) * C,
             dens = a.n / ((a.x1 - a.x0 + 1) * (a.y1 - a.y0 + 1));
-          if (a.n < 20 || hpx < 14 || hpx > 0.5 * H || wpx < 1.2 * hpx || dens < 0.12 || dens > 0.85) return;
+          if (
+            a.n < 20 ||
+            hpx < 14 ||
+            hpx > 0.5 * H ||
+            wpx < 1.2 * hpx ||
+            dens < 0.12 ||
+            dens > 0.85
+          )
+            return;
           if ((!isFirst && a.y0 <= 1) || (!isLast && a.y1 >= gh - 2)) return; // cut by the tile edge: the neighbour tile has it
           var pad2 = Math.round(0.4 * hpx);
           var L = Math.max(0, a.x0 * C - pad2),
@@ -3521,7 +4378,10 @@ if (sim < minSim) return;
                       (p.lines || []).forEach(function (l) {
                         var ws = l.words || [];
                         var good = ws.filter(function (wd) {
-                          return wd.confidence >= 75 && (wd.text.match(/[\p{L}\p{N}]/gu) || []).length >= 3;
+                          return (
+                            wd.confidence >= 75 &&
+                            (wd.text.match(/[\p{L}\p{N}]/gu) || []).length >= 3
+                          );
                         }).length;
                         ws.forEach(function (wd) {
                           if (wd.__confFixed) return;
@@ -3541,7 +4401,8 @@ if (sim < minSim) return;
                             sy.reduce(function (a, x) {
                               return a + x.confidence;
                             }, 0) / sy.length;
-                          if (mn >= 90 && mean - 5 > wd.confidence) wd.confidence = mean - 5;
+                          if (mn >= 90 && mean - 5 > wd.confidence)
+                            wd.confidence = mean - 5;
                         });
                       });
                     });
@@ -3554,14 +4415,31 @@ if (sim < minSim) return;
                         // back with very low confidence, or as 1–2 character scraps. The light-text pass (2) is
                         // stricter because it only exists to catch real text on buttons/banners.
                         var keepWord = function (wd) {
-                          var an = (wd.text.match(/[\p{L}\p{N}]/gu) || []).length;
+                          var an = (wd.text.match(/[\p{L}\p{N}]/gu) || [])
+                            .length;
                           // a lone "|" in a real line is usually a thin "I", "i" or "l" (kept as "l"; see ocrFold)
-                          if (/^[|¦]$/.test(wd.text)) return pass === 1 && wd.confidence >= 60;
+                          if (/^[|¦]$/.test(wd.text))
+                            return pass === 1 && wd.confidence >= 60;
                           if (!an) return false;
-                          if (pass === 1) return wd.confidence >= 45 && !(an <= 2 && wd.confidence < 75);
-                          if (pass === 4) return wd.confidence >= 65 && !(an <= 2 && wd.confidence < 85);
-                          if (pass === 3) return wd.confidence >= 60 && !(an <= 2 && wd.confidence < 85);
-                          return wd.confidence >= 70 && !(an <= 2 && wd.confidence < 90);
+                          if (pass === 1)
+                            return (
+                              wd.confidence >= 45 &&
+                              !(an <= 2 && wd.confidence < 75)
+                            );
+                          if (pass === 4)
+                            return (
+                              wd.confidence >= 65 &&
+                              !(an <= 2 && wd.confidence < 85)
+                            );
+                          if (pass === 3)
+                            return (
+                              wd.confidence >= 60 &&
+                              !(an <= 2 && wd.confidence < 85)
+                            );
+                          return (
+                            wd.confidence >= 70 &&
+                            !(an <= 2 && wd.confidence < 90)
+                          );
                         };
                         // Column splitting (below) looks at every word Tesseract saw, punctuation included, so a
                         // dropped "–" in "AB – 730" doesn't leave a gap that looks like a column break.
@@ -3575,7 +4453,12 @@ if (sim < minSim) return;
                         // a stand-alone "!" / "?" (bold headlines often space it out) belongs to the word before it
                         words = words.reduce(function (acc, wd) {
                           var prev = acc[acc.length - 1];
-                          if (prev && /^[!?]+$/.test(wd.text.trim()) && wd.bbox.x0 - prev.bbox.x1 < 1.2 * (prev.bbox.y1 - prev.bbox.y0)) {
+                          if (
+                            prev &&
+                            /^[!?]+$/.test(wd.text.trim()) &&
+                            wd.bbox.x0 - prev.bbox.x1 <
+                              1.2 * (prev.bbox.y1 - prev.bbox.y0)
+                          ) {
                             acc[acc.length - 1] = Object.assign({}, prev, {
                               text: prev.text + wd.text.trim(),
                               bbox: {
@@ -3596,7 +4479,12 @@ if (sim < minSim) return;
                         var textSize = function (wd) {
                           var t = wd.text,
                             h = wd.bbox.y1 - wd.bbox.y0;
-                          var asc = /[A-Z0-9bdfhklt|!?ÆØÅÄÖÜÉ\/()]|[\u00C0-\u00DE]/.test(t) || /[ijåäöüéèêàáíóúæø]/.test(t) ? 1 : 0.72;
+                          var asc =
+                            /[A-Z0-9bdfhklt|!?ÆØÅÄÖÜÉ\/()]|[\u00C0-\u00DE]/.test(
+                              t,
+                            ) || /[ijåäöüéèêàáíóúæø]/.test(t)
+                              ? 1
+                              : 0.72;
                           var desc = /[gjpqy,;()\/]/.test(t) ? 0.29 : 0;
                           return h / (asc + desc);
                         };
@@ -3608,9 +4496,13 @@ if (sim < minSim) return;
                           .sort(function (a, b2) {
                             return a - b2;
                           });
-                        var hMed = hs.length ? hs[Math.floor(hs.length / 2)] : l.bbox.y1 - l.bbox.y0;
+                        var hMed = hs.length
+                          ? hs[Math.floor(hs.length / 2)]
+                          : l.bbox.y1 - l.bbox.y0;
                         var wh = function (wd) {
-                          return /[\p{L}\p{N}]/u.test(wd.text) ? textSize(wd) : hMed;
+                          return /[\p{L}\p{N}]/u.test(wd.text)
+                            ? textSize(wd)
+                            : hMed;
                         }; // "–" is only 2px tall
                         var segs = [],
                           seg = [];
@@ -3632,7 +4524,11 @@ if (sim < minSim) return;
                             };
                             var leftSz = med(seg.slice(-3).map(wh)),
                               rightSz = med(words.slice(wi, wi + 3).map(wh));
-                            var sizeJump = Math.max(leftSz, rightSz) > 1.8 * Math.min(leftSz, rightSz) && hMax > 1.8 * hMin && gapX > 0.5 * hMin;
+                            var sizeJump =
+                              Math.max(leftSz, rightSz) >
+                                1.8 * Math.min(leftSz, rightSz) &&
+                              hMax > 1.8 * hMin &&
+                              gapX > 0.5 * hMin;
                             if (gapX > 1.5 * hMin || sizeJump) {
                               if (sizeJump) {
                                 seg.sizeSplit = true;
@@ -3687,7 +4583,10 @@ if (sim < minSim) return;
                               rx1 = Math.max(rx1, wd.bbox.x1);
                               ry1 = Math.max(ry1, wd.bbox.y1);
                             });
-                            var ph = Math.max(4, Math.round(0.35 * (ry1 - ry0))),
+                            var ph = Math.max(
+                                4,
+                                Math.round(0.35 * (ry1 - ry0)),
+                              ),
                               pw = Math.max(6, Math.round(0.6 * (ry1 - ry0)));
                             var left = Math.max(0, rx0 - pw),
                               top = Math.max(0, ry0 - ph);
@@ -3727,7 +4626,11 @@ if (sim < minSim) return;
                     // nothing (or too little) passed the junk filter
                     if (pass === 2 || rawAn < 6) return false;
                     sg = raw.filter(function (wd) {
-                      return wd.confidence >= 15 && /[\p{L}\p{N}]/u.test(wd.text) && !/^[|¦]$/.test(wd.text);
+                      return (
+                        wd.confidence >= 15 &&
+                        /[\p{L}\p{N}]/u.test(wd.text) &&
+                        !/^[|¦]$/.test(wd.text)
+                      );
                     });
                     if (!sg.length) return false;
                     allWeak = true;
@@ -3765,13 +4668,20 @@ if (sim < minSim) return;
                       by1 = Math.max(by1, wd.bbox.y1);
                     });
                   }
-                  if ((!isFirst && by0 <= 2) || (!isLast && by1 >= c.height - 2)) return;
+                  if (
+                    (!isFirst && by0 <= 2) ||
+                    (!isLast && by1 >= c.height - 2)
+                  )
+                    return;
                   var cy = y0 + (by0 + by1) / 2 / s;
                   if (cy < ownTop || cy > ownBot) return;
                   var wtext = function (wd, wi) {
                     if (/^[|¦]$/.test(wd.text)) return "l";
                     // a full stop at the end of a line that Tesseract dropped (common in small print)
-                    if (wi === sg.length - 1 && /[\p{L}\p{N}]$/u.test(wd.text)) {
+                    if (
+                      wi === sg.length - 1 &&
+                      /[\p{L}\p{N}]$/u.test(wd.text)
+                    ) {
                       var mk = hasDotAfter(dotCtx || ctx, wd.bbox, wd.text);
                       if (mk) return wd.text + mk;
                     }
@@ -3785,7 +4695,12 @@ if (sim < minSim) return;
                     });
                   else if (pass !== 2) {
                     var all = raw.filter(function (wd) {
-                      return keepWord(wd) || (wd.confidence >= 15 && /[\p{L}\p{N}]/u.test(wd.text) && !/^[|¦]$/.test(wd.text));
+                      return (
+                        keepWord(wd) ||
+                        (wd.confidence >= 15 &&
+                          /[\p{L}\p{N}]/u.test(wd.text) &&
+                          !/^[|¦]$/.test(wd.text))
+                      );
                     });
                     if (all.length > sg.length) {
                       sg = all.map(function (wd) {
@@ -3804,19 +4719,32 @@ if (sim < minSim) return;
                       ry0 = Math.max(0, Math.floor(by0 - fr));
                     var rx1 = Math.min(c.width - 1, Math.ceil(bx1 + fr)),
                       ry1 = Math.min(c.height - 1, Math.ceil(by1 + fr));
-                    var gd = ctx.getImageData(rx0, ry0, rx1 - rx0 + 1, ry1 - ry0 + 1).data,
+                    var gd = ctx.getImageData(
+                        rx0,
+                        ry0,
+                        rx1 - rx0 + 1,
+                        ry1 - ry0 + 1,
+                      ).data,
                       gw2 = rx1 - rx0 + 1;
                     for (var gy2 = 0; gy2 <= ry1 - ry0; gy2 += 2)
                       for (var gx2 = 0; gx2 < gw2; gx2 += 2) {
-                        var inside = gx2 >= bx0 - rx0 && gx2 <= bx1 - rx0 && gy2 >= by0 - ry0 && gy2 <= by1 - ry0;
+                        var inside =
+                          gx2 >= bx0 - rx0 &&
+                          gx2 <= bx1 - rx0 &&
+                          gy2 >= by0 - ry0 &&
+                          gy2 <= by1 - ry0;
                         if (inside) continue;
                         var gi = (gy2 * gw2 + gx2) * 4;
-                        lv.push((gd[gi] * 299 + gd[gi + 1] * 587 + gd[gi + 2] * 114) / 1000);
+                        lv.push(
+                          (gd[gi] * 299 + gd[gi + 1] * 587 + gd[gi + 2] * 114) /
+                            1000,
+                        );
                       }
                     lv.sort(function (a, b) {
                       return a - b;
                     });
-                    darkBg = lv.length > 0 && lv[Math.floor(lv.length / 2)] < 110;
+                    darkBg =
+                      lv.length > 0 && lv[Math.floor(lv.length / 2)] < 110;
                   }
                   sink.push({
                     x0: bx0 / s,
@@ -3854,7 +4782,12 @@ if (sim < minSim) return;
                 // the original reading of that part is kept.
                 // Reads one rectangle of the tile, optionally resized by f; boxes come back in tile pixels.
                 var readRect = function (rect, f) {
-                  if (f === 1) return worker.recognize(c, { rectangle: rect }, { text: true, blocks: true });
+                  if (f === 1)
+                    return worker.recognize(
+                      c,
+                      { rectangle: rect },
+                      { text: true, blocks: true },
+                    );
                   var cc = document.createElement("canvas");
                   cc.width = Math.max(1, Math.round(rect.width * f));
                   cc.height = Math.max(1, Math.round(rect.height * f));
@@ -3862,32 +4795,44 @@ if (sim < minSim) return;
                   cx.fillStyle = "#fff";
                   cx.fillRect(0, 0, cc.width, cc.height);
                   cx.imageSmoothingQuality = "high";
-                  cx.drawImage(c, rect.left, rect.top, rect.width, rect.height, 0, 0, cc.width, cc.height);
-                  return worker.recognize(cc, {}, { text: true, blocks: true }).then(function (r2) {
-                    var map = function (bb) {
-                      if (!bb) return;
-                      bb.x0 = rect.left + bb.x0 / f;
-                      bb.x1 = rect.left + bb.x1 / f;
-                      bb.y0 = rect.top + bb.y0 / f;
-                      bb.y1 = rect.top + bb.y1 / f;
-                    };
-                    (r2.data.blocks || []).forEach(function (b) {
-                      map(b.bbox);
-                      (b.paragraphs || []).forEach(function (p) {
-                        map(p.bbox);
-                        (p.lines || []).forEach(function (l) {
-                          map(l.bbox);
-                          (l.words || []).forEach(function (wd) {
-                            map(wd.bbox);
-                            (wd.symbols || []).forEach(function (sy) {
-                              map(sy.bbox);
+                  cx.drawImage(
+                    c,
+                    rect.left,
+                    rect.top,
+                    rect.width,
+                    rect.height,
+                    0,
+                    0,
+                    cc.width,
+                    cc.height,
+                  );
+                  return worker
+                    .recognize(cc, {}, { text: true, blocks: true })
+                    .then(function (r2) {
+                      var map = function (bb) {
+                        if (!bb) return;
+                        bb.x0 = rect.left + bb.x0 / f;
+                        bb.x1 = rect.left + bb.x1 / f;
+                        bb.y0 = rect.top + bb.y0 / f;
+                        bb.y1 = rect.top + bb.y1 / f;
+                      };
+                      (r2.data.blocks || []).forEach(function (b) {
+                        map(b.bbox);
+                        (b.paragraphs || []).forEach(function (p) {
+                          map(p.bbox);
+                          (p.lines || []).forEach(function (l) {
+                            map(l.bbox);
+                            (l.words || []).forEach(function (wd) {
+                              map(wd.bbox);
+                              (wd.symbols || []).forEach(function (sy) {
+                                map(sy.bbox);
+                              });
                             });
                           });
                         });
                       });
+                      return r2;
                     });
-                    return r2;
-                  });
                 };
                 // A re-read is only used when it is clearly better (more confident, no text lost) — otherwise
                 // the original reading of that part is kept.
@@ -3916,7 +4861,9 @@ if (sim < minSim) return;
                                       })
                                     )
                                       return;
-                                    var ov = Math.min(l.bbox.y1, it.box.y1) - Math.max(l.bbox.y0, it.box.y0);
+                                    var ov =
+                                      Math.min(l.bbox.y1, it.box.y1) -
+                                      Math.max(l.bbox.y0, it.box.y0);
                                     if (ov > 0.5 * bh && ov > pickOv) {
                                       pick = l;
                                       pickOv = ov;
@@ -3929,11 +4876,16 @@ if (sim < minSim) return;
                                 st2 = stats(ws);
                               var lh = pick.bbox.y1 - pick.bbox.y0;
                               if (lh > 1.6 * bh) return; // swallowed a neighbouring line
-                              if (st2.an >= 0.8 * before.an && (!best || st2.conf > best.st.conf)) {
+                              if (
+                                st2.an >= 0.8 * before.an &&
+                                (!best || st2.conf > best.st.conf)
+                              ) {
                                 best = {
                                   r: {
                                     data: {
-                                      blocks: [{ paragraphs: [{ lines: [pick] }] }],
+                                      blocks: [
+                                        { paragraphs: [{ lines: [pick] }] },
+                                      ],
                                     },
                                   },
                                   st: st2,
@@ -3943,7 +4895,12 @@ if (sim < minSim) return;
                           });
                         }, Promise.resolve())
                         .then(function () {
-                          if (best && best.st.conf >= before.conf + 10 && (!it.lowConf || best.st.conf >= 60)) collect(best.r, 1, true);
+                          if (
+                            best &&
+                            best.st.conf >= before.conf + 10 &&
+                            (!it.lowConf || best.st.conf >= 60)
+                          )
+                            collect(best.r, 1, true);
                           else pushSeg(it.raw, it.keepWord, 1);
                         });
                     });
@@ -3972,14 +4929,24 @@ if (sim < minSim) return;
                   );
                   return rects.reduce(function (pr, rect) {
                     return pr.then(function () {
-                      return worker.recognize(c, { rectangle: rect }, { text: true, blocks: true }).then(function (r3) {
-                        collect(r3, 3, true);
-                      });
+                      return worker
+                        .recognize(
+                          c,
+                          { rectangle: rect },
+                          { text: true, blocks: true },
+                        )
+                        .then(function (r3) {
+                          collect(r3, 3, true);
+                        });
                     });
                   }, Promise.resolve());
                 };
                 var readColumns = function () {
-                  colBands = findColumnBands(edgeGrid(ctx, c.width, c.height), isFirst, isLast);
+                  colBands = findColumnBands(
+                    edgeGrid(ctx, c.width, c.height),
+                    isFirst,
+                    isLast,
+                  );
                   var jobs = [];
                   colBands.forEach(function (bd) {
                     bd.parts.forEach(function (pt) {
@@ -3998,9 +4965,15 @@ if (sim < minSim) return;
                   return jobs.reduce(function (pr, rect, ji) {
                     return pr.then(function () {
                       curPart = ji;
-                      return worker.recognize(c, { rectangle: rect }, { text: true, blocks: true }).then(function (rc) {
-                        return rereadAll(collect(rc, 1));
-                      });
+                      return worker
+                        .recognize(
+                          c,
+                          { rectangle: rect },
+                          { text: true, blocks: true },
+                        )
+                        .then(function (rc) {
+                          return rereadAll(collect(rc, 1));
+                        });
                     });
                   }, Promise.resolve());
                 };
@@ -4015,7 +4988,11 @@ if (sim < minSim) return;
                   .then(function () {
                     sink = fullLines;
                     curPart = undefined;
-                    return worker.recognize(c, {}, { text: true, blocks: true });
+                    return worker.recognize(
+                      c,
+                      {},
+                      { text: true, blocks: true },
+                    );
                   })
                   .then(function (r) {
                     return rereadAll(collect(r, 1)).then(function () {
@@ -4038,7 +5015,11 @@ if (sim < minSim) return;
                       })
                       .catch(function () {})
                       .then(function () {
-                        return worker.recognize(c, {}, { text: true, blocks: true });
+                        return worker.recognize(
+                          c,
+                          {},
+                          { text: true, blocks: true },
+                        );
                       })
                       .then(function (rSparse) {
                         // Add the additional reading without replacing
@@ -4072,7 +5053,9 @@ if (sim < minSim) return;
                     var ovl = function (A, B) {
                       var ix = Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0),
                         iy = Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0);
-                      return ix > 0 && iy > 0.3 * Math.min(A.y1 - A.y0, B.y1 - B.y0);
+                      return (
+                        ix > 0 && iy > 0.3 * Math.min(A.y1 - A.y0, B.y1 - B.y0)
+                      );
                     };
                     var dropCol = new Set();
                     fullLines.forEach(function (F) {
@@ -4097,7 +5080,11 @@ if (sim < minSim) return;
                       });
                       var keep = hits[0],
                         other = F;
-                      if (strongF && hits.length === 1 && F.conf > hits[0].conf + 5) {
+                      if (
+                        strongF &&
+                        hits.length === 1 &&
+                        F.conf > hits[0].conf + 5
+                      ) {
                         dropCol.add(hits[0]);
                         lines.push(F);
                         keep = F;
@@ -4109,14 +5096,18 @@ if (sim < minSim) return;
                         (keep.words || []).forEach(function (w) {
                           var alt = (other.words || [])
                             .filter(function (o) {
-                              var ix = Math.min(w.x1, o.x1) - Math.max(w.x0, o.x0);
-                              return ix > 0.5 * Math.min(w.x1 - w.x0, o.x1 - o.x0);
+                              var ix =
+                                Math.min(w.x1, o.x1) - Math.max(w.x0, o.x0);
+                              return (
+                                ix > 0.5 * Math.min(w.x1 - w.x0, o.x1 - o.x0)
+                              );
                             })
                             .map(function (o) {
                               return o.text;
                             })
                             .join(" ");
-                          if (alt && alt !== w.text) w.alt = w.alt ? w.alt + " | " + alt : alt;
+                          if (alt && alt !== w.text)
+                            w.alt = w.alt ? w.alt + " | " + alt : alt;
                         });
                     });
                     colLines.forEach(function (L) {
@@ -4132,14 +5123,22 @@ if (sim < minSim) return;
                     var whole = true; // reading only the dark areas was not faster in tests, and cut text at their edges
                     var readAreas = function (canvas, pass) {
                       if (whole)
-                        return worker.recognize(canvas, {}, { text: true, blocks: true }).then(function (r) {
-                          collect(r, pass, pass === 4);
-                        });
-                      return regs.reduce(function (pr, rect) {
-                        return pr.then(function () {
-                          return worker.recognize(canvas, { rectangle: rect }, { text: true, blocks: true }).then(function (r) {
+                        return worker
+                          .recognize(canvas, {}, { text: true, blocks: true })
+                          .then(function (r) {
                             collect(r, pass, pass === 4);
                           });
+                      return regs.reduce(function (pr, rect) {
+                        return pr.then(function () {
+                          return worker
+                            .recognize(
+                              canvas,
+                              { rectangle: rect },
+                              { text: true, blocks: true },
+                            )
+                            .then(function (r) {
+                              collect(r, pass, pass === 4);
+                            });
                         });
                       }, Promise.resolve());
                     };
@@ -4152,7 +5151,10 @@ if (sim < minSim) return;
                       id = ctx.getImageData(0, 0, c.width, c.height),
                       dd = id.data;
                     for (var q = 0; q < dd.length; q += 4) {
-                      var v = 255 - (dd[q] * 299 + dd[q + 1] * 587 + dd[q + 2] * 114) / 1000;
+                      var v =
+                        255 -
+                        (dd[q] * 299 + dd[q + 1] * 587 + dd[q + 2] * 114) /
+                          1000;
                       dd[q] = dd[q + 1] = dd[q + 2] = v;
                     }
                     ix.putImageData(id, 0, 0);
@@ -4212,7 +5214,9 @@ if (sim < minSim) return;
         var hit = function (K, L) {
           var ix = Math.min(K.x1, L.x1) - Math.max(K.x0, L.x0),
             iy = Math.min(K.y1, L.y1) - Math.max(K.y0, L.y0);
-          return ix > 0 && iy > 0 && (ix * iy) / Math.min(area(K), area(L)) > 0.3;
+          return (
+            ix > 0 && iy > 0 && (ix * iy) / Math.min(area(K), area(L)) > 0.3
+          );
         };
         var p1 = lines.filter(function (L) {
           return !isExtra(L);
@@ -4232,7 +5236,12 @@ if (sim < minSim) return;
                 return o.text;
               })
               .join(" ");
-            if (alt && alt !== w.text && !(w.alt && w.alt.split(" | ").indexOf(alt) >= 0)) w.alt = w.alt ? w.alt + " | " + alt : alt;
+            if (
+              alt &&
+              alt !== w.text &&
+              !(w.alt && w.alt.split(" | ").indexOf(alt) >= 0)
+            )
+              w.alt = w.alt ? w.alt + " | " + alt : alt;
           });
         };
         lines
@@ -4265,7 +5274,11 @@ if (sim < minSim) return;
               var overChars = over.reduce(function (a, K) {
                 return a + chars(K);
               }, 0);
-              if (over.length === 1 && overChars > 1.2 * chars(L) && (over[0].conf || 0) >= 60) {
+              if (
+                over.length === 1 &&
+                overChars > 1.2 * chars(L) &&
+                (over[0].conf || 0) >= 60
+              ) {
                 addAlt(over[0], L);
                 return;
               }
@@ -4276,9 +5289,14 @@ if (sim < minSim) return;
                 (K.words || []).forEach(function (w) {
                   if (w.weak) return;
                   var ovw = (L.words || []).filter(function (o) {
-                    return Math.min(w.x1, o.x1) - Math.max(w.x0, o.x0) > 0.3 * Math.min(w.x1 - w.x0, o.x1 - o.x0);
+                    return (
+                      Math.min(w.x1, o.x1) - Math.max(w.x0, o.x0) >
+                      0.3 * Math.min(w.x1 - w.x0, o.x1 - o.x0)
+                    );
                   });
-                  var sameRow = Math.min(w.y1, L.y1) - Math.max(w.y0, L.y0) > 0.5 * (w.y1 - w.y0);
+                  var sameRow =
+                    Math.min(w.y1, L.y1) - Math.max(w.y0, L.y0) >
+                    0.5 * (w.y1 - w.y0);
                   if (!sameRow) return;
                   if (!ovw.length) {
                     L.words.push(w);
@@ -4363,7 +5381,13 @@ if (sim < minSim) return;
             var hK = K.y1 - K.y0,
               ov = Math.min(K.y1, L.y1) - Math.max(K.y0, L.y0),
               gap = L.x0 - K.x1;
-            return ov > 0.6 * Math.min(hK, hL) && hL < 1.4 * hK && hK < 1.4 * hL && gap > -0.5 * hL && gap < 1.2 * Math.max(hK, hL);
+            return (
+              ov > 0.6 * Math.min(hK, hL) &&
+              hL < 1.4 * hK &&
+              hK < 1.4 * hL &&
+              gap > -0.5 * hL &&
+              gap < 1.2 * Math.max(hK, hL)
+            );
           })[0];
           if (R) {
             R.words = (R.words || []).concat(L.words || []);
@@ -4371,7 +5395,8 @@ if (sim < minSim) return;
             R.x1 = Math.max(R.x1, L.x1);
             R.y0 = Math.min(R.y0, L.y0);
             R.y1 = Math.max(R.y1, L.y1);
-          } else rows.push(Object.assign({}, L, { words: (L.words || []).slice() }));
+          } else
+            rows.push(Object.assign({}, L, { words: (L.words || []).slice() }));
         });
         kept = rows;
         // 2. Group lines into blocks: a line continues a block when it sits just below the block's last
@@ -4391,7 +5416,14 @@ if (sim < minSim) return;
             var gap = L.y0 - P.y1,
               ratio = hL / Math.max(1, hP);
             var xOverlap = Math.min(L.x1, P.x1) - Math.max(L.x0, P.x0);
-            if (gap > -0.4 * hP && gap < 1.2 * Math.max(hL, hP) && ratio > 0.33 && ratio < 3 && xOverlap > 0 && gap < bestGap) {
+            if (
+              gap > -0.4 * hP &&
+              gap < 1.2 * Math.max(hL, hP) &&
+              ratio > 0.33 &&
+              ratio < 3 &&
+              xOverlap > 0 &&
+              gap < bestGap
+            ) {
               best = B;
               bestGap = gap;
             }
@@ -4403,17 +5435,32 @@ if (sim < minSim) return;
         blocks.sort(function (a, b) {
           var A = a.lines[0],
             B2 = b.lines[0];
-          return Math.abs(A.y0 - B2.y0) < 0.5 * (A.y1 - A.y0) ? A.x0 - B2.x0 : A.y0 - B2.y0;
+          return Math.abs(A.y0 - B2.y0) < 0.5 * (A.y1 - A.y0)
+            ? A.x0 - B2.x0
+            : A.y0 - B2.y0;
         });
         var out = [];
         blocks.forEach(function (B) {
           B.lines.forEach(function (L) {
             var ln = ++_ocrLineSeq;
-            var ws = (L.words || [{ text: L.text, x0: L.x0, x1: L.x1, y0: L.y0, y1: L.y1 }]).slice();
+            var ws = (
+              L.words || [
+                { text: L.text, x0: L.x0, x1: L.x1, y0: L.y0, y1: L.y1 },
+              ]
+            ).slice();
             // a list bullet read as a letter ("e", "o", "*") in front of the first word is not text
-            if (ws.length >= 2 && /^[eo*«»°©•·▪●■◦-]$/i.test(ws[0].text) && ws[0].y1 - ws[0].y0 <= 0.8 * (ws[1].y1 - ws[1].y0) && (!/^[eo]$/i.test(ws[0].text) || /^[\p{Lu}\p{N}]/u.test(ws[1].text)))
+            if (
+              ws.length >= 2 &&
+              /^[eo*«»°©•·▪●■◦-]$/i.test(ws[0].text) &&
+              ws[0].y1 - ws[0].y0 <= 0.8 * (ws[1].y1 - ws[1].y0) &&
+              (!/^[eo]$/i.test(ws[0].text) ||
+                /^[\p{Lu}\p{N}]/u.test(ws[1].text))
+            )
               ws.shift(); // ("e"/"o" only before a capital or number: Italian "e", Spanish "o" are words)
-            else if (ws.length && /^[•·▪●■◦«»]+(?=[\p{L}\p{N}])/u.test(ws[0].text))
+            else if (
+              ws.length &&
+              /^[•·▪●■◦«»]+(?=[\p{L}\p{N}])/u.test(ws[0].text)
+            )
               ws[0] = Object.assign({}, ws[0], {
                 text: ws[0].text.replace(/^[•·▪●■◦«»]+/, ""),
               });
@@ -4444,7 +5491,15 @@ if (sim < minSim) return;
       // the OCR read from each image. Marks: ✓ every word matched the brief · ~ partly matched ·
       // · not used by any brief line. Words in (brackets?) were read with low confidence.
       function buildOcrLog(O, images, langLabel) {
-        var out = ["QC brief check — text read from the images", "Read as: " + (langLabel || "?") + " · " + new Date().toLocaleString(), "Marks: ✓ matched the brief · ~ partly matched · · not used by any brief line · (word?) = low confidence", ""];
+        var out = [
+          "QC brief check — text read from the images",
+          "Read as: " +
+            (langLabel || "?") +
+            " · " +
+            new Date().toLocaleString(),
+          "Marks: ✓ matched the brief · ~ partly matched · · not used by any brief line · (word?) = low confidence",
+          "",
+        ];
         var byImg = {};
         O.forEach(function (o) {
           (byImg[o.img] = byImg[o.img] || []).push(o);
@@ -4456,7 +5511,13 @@ if (sim < minSim) return;
           })
           .forEach(function (ii) {
             var im = images[ii] || {};
-            out.push("==== Image " + (ii + 1) + (im.name ? " — " + im.name : "") + (im.w ? " (" + im.w + "×" + im.h + "px)" : "") + " ====");
+            out.push(
+              "==== Image " +
+                (ii + 1) +
+                (im.name ? " — " + im.name : "") +
+                (im.w ? " (" + im.w + "×" + im.h + "px)" : "") +
+                " ====",
+            );
             var lines = [],
               cur = null;
             byImg[ii].forEach(function (o) {
@@ -4473,7 +5534,13 @@ if (sim < minSim) return;
               var used = strong.filter(function (o) {
                 return o.__used;
               }).length;
-              var mark = !strong.length ? " " : used === strong.length ? "✓" : used ? "~" : "·";
+              var mark = !strong.length
+                ? " "
+                : used === strong.length
+                  ? "✓"
+                  : used
+                    ? "~"
+                    : "·";
               var y = Math.round(
                 Math.min.apply(
                   null,
@@ -4519,14 +5586,29 @@ if (sim < minSim) return;
             var m = line.match(/^([✓~· ]) y=\s*(\d+)  (.*)$/);
 
             if (!m) {
-              return line.trim() && !/^(Marks:|QC brief check —)/.test(line) ? '<p class="meta">' + e(line) + "</p>" : "";
+              return line.trim() && !/^(Marks:|QC brief check —)/.test(line)
+                ? '<p class="meta">' + e(line) + "</p>"
+                : "";
             }
 
             var cls = m[1] === "✓" ? "ok" : m[1] === "~" ? "part" : "none";
 
-            var txt = e(m[3]).replace(/\(([^()]*?)\?\)/g, '<span class="weak" title="read with low confidence">$1</span>');
+            var txt = e(m[3]).replace(
+              /\(([^()]*?)\?\)/g,
+              '<span class="weak" title="read with low confidence">$1</span>',
+            );
 
-            return '<div class="row ' + cls + '"><span class="mk">' + (m[1].trim() || "&nbsp;") + '</span><span class="y">y ' + m[2] + '</span><span class="tx">' + txt + "</span></div>";
+            return (
+              '<div class="row ' +
+              cls +
+              '"><span class="mk">' +
+              (m[1].trim() || "&nbsp;") +
+              '</span><span class="y">y ' +
+              m[2] +
+              '</span><span class="tx">' +
+              txt +
+              "</span></div>"
+            );
           })
           .join("\n");
 
@@ -4562,19 +5644,18 @@ if (sim < minSim) return;
         var jobs = [];
         results.forEach(function (r) {
           (r.seq || []).forEach(function (e) {
-          if (
-  (
-    e.op === "sub" ||
-    e.op === "typo" ||
-    (e.op === "punct" && punctuationOnlyDiff(e.b, e.w))
-  ) &&
-  e.b &&
-  e.w &&
-  e.box &&
-  r.img !== undefined
-)
-  jobs.push({ r: r, e: e });
-
+            if (
+              (e.op === "sub" ||
+                e.op === "typo" ||
+                (e.op === "punct" &&
+                  (punctuationOnlyDiff(e.b, e.w) ||
+                    accentTokenDiff(e.b, e.w)))) &&
+              e.b &&
+              e.w &&
+              e.box &&
+              r.img !== undefined
+            )
+              jobs.push({ r: r, e: e });
           });
         });
         if (!jobs.length || !worker) return Promise.resolve();
@@ -4612,7 +5693,8 @@ if (sim < minSim) return;
                     py = Math.round(0.3 * h);
                   var sx = Math.max(0, Math.floor(bx.x0 - px)),
                     sy = Math.max(0, Math.floor(bx.y0 - py));
-                  var sw = Math.min(im.naturalWidth, Math.ceil(bx.x1 + px)) - sx,
+                  var sw =
+                      Math.min(im.naturalWidth, Math.ceil(bx.x1 + px)) - sx,
                     sh = Math.min(im.naturalHeight, Math.ceil(bx.y1 + py)) - sy;
                   if (sw < 4 || sh < 4) return;
                   var base = Math.max(0.5, Math.min(4, 48 / h));
@@ -4640,22 +5722,23 @@ if (sim < minSim) return;
                     return worker
                       .recognize(c, {}, { text: true })
                       .then(function (rr) {
-                        var toks = cmpTokens((rr && rr.data && rr.data.text) || "");
+                        var toks = cmpTokens(
+                          (rr && rr.data && rr.data.text) || "",
+                        );
                         var want = cmpTokens(jb.e.b);
-                       var hit =
-  want.length &&
-  want.every(function (t2) {
-    return toks.some(function (t3) {
-      return (
-        t3 === t2 ||
-        punctuationOnlyDiff(t2, t3)
-      );
-    });
-  });
+                        var hit =
+                          want.length &&
+                          want.every(function (t2) {
+                            return toks.some(function (t3) {
+                              return t3 === t2 || punctuationOnlyDiff(t2, t3);
+                            });
+                          });
                         if (!hit && want.length === 1) {
                           // pieces of one word ("Opp dag")
                           var j = toks.join("").replace(/[-'’\/.]/g, "");
-                          hit = j.indexOf(want[0].replace(/[-'’\/.]/g, "")) >= 0 && j.length <= want[0].length + 4;
+                          hit =
+                            j.indexOf(want[0].replace(/[-'’\/.]/g, "")) >= 0 &&
+                            j.length <= want[0].length + 4;
                         }
                         if (hit) found = true;
                       })
@@ -4679,28 +5762,32 @@ if (sim < minSim) return;
                     if (dark) steps.push([f, true]);
                     steps.push([f, false]);
                   });
-                 return steps.reduce(function (p2, stp) {
-  return p2.then(function () {
-    if (found) return;
-    tried++;
-    return readOne(stp[0], stp[1]);
-  });
-}, Promise.resolve()).then(function () {
-  if (found) {
-    jb.e.op = "same";
-    jb.e.verified = true;
-    jb.e.uncertain = false;
-    jb.e.w = jb.e.b;
-    changed.add(jb.r);
-  }
-});
+                  return steps
+                    .reduce(function (p2, stp) {
+                      return p2.then(function () {
+                        if (found) return;
+                        tried++;
+                        return readOne(stp[0], stp[1]);
+                      });
+                    }, Promise.resolve())
+                    .then(function () {
+                      if (found) {
+                        jb.e.op = "same";
+                        jb.e.verified = true;
+                        jb.e.uncertain = false;
+                        jb.e.w = jb.e.b;
+                        changed.add(jb.r);
+                      }
+                    });
                 });
               });
             }, Promise.resolve());
           })
           .then(function () {
             // back to tesseract.js's default (single block): the reader is reused by the next compare
-            return worker.setParameters({ tessedit_pageseg_mode: "6" }).catch(function () {});
+            return worker
+              .setParameters({ tessedit_pageseg_mode: "6" })
+              .catch(function () {});
           })
           .then(function () {
             changed.forEach(function (res) {
@@ -4721,7 +5808,13 @@ if (sim < minSim) return;
                   return e.op === "same" || e.op === "punct";
                 });
               res.numberIssue = res.seq.some(function (e) {
-                return (e.op === "sub" || e.op === "del" || e.op === "ins" || e.op === "typo") && ((e.b && isNumTok(e.b)) || (e.w && isNumTok(e.w)));
+                return (
+                  (e.op === "sub" ||
+                    e.op === "del" ||
+                    e.op === "ins" ||
+                    e.op === "typo") &&
+                  ((e.b && isNumTok(e.b)) || (e.w && isNumTok(e.w)))
+                );
               });
               if (!bad) res.status = "ok";
             });
@@ -4733,7 +5826,9 @@ if (sim < minSim) return;
       var _ocrPool = { langs: null, workers: null, timer: null, busy: 0 };
 
       function ocrWorkerCount() {
-        var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var ios =
+          /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
         if (ios) return 1;
 
@@ -4771,21 +5866,23 @@ if (sim < minSim) return;
 
         // The first worker downloads language data.
         // Additional workers reuse the browser cache.
-        _ocrPool.workers = T.createWorker(langs.split("+")).then(function (first) {
-          var more = [];
+        _ocrPool.workers = T.createWorker(langs.split("+")).then(
+          function (first) {
+            var more = [];
 
-          for (var i = 1; i < n; i++) {
-            more.push(
-              T.createWorker(langs.split("+")).catch(function () {
-                return null;
-              }),
-            );
-          }
+            for (var i = 1; i < n; i++) {
+              more.push(
+                T.createWorker(langs.split("+")).catch(function () {
+                  return null;
+                }),
+              );
+            }
 
-          return Promise.all(more).then(function (rest) {
-            return [first].concat(rest.filter(Boolean));
-          });
-        });
+            return Promise.all(more).then(function (rest) {
+              return [first].concat(rest.filter(Boolean));
+            });
+          },
+        );
 
         _ocrPool.workers.catch(function () {
           _ocrPool.workers = null;
@@ -4864,7 +5961,10 @@ if (sim < minSim) return;
           if (!w) return;
           var re;
           try {
-            re = new RegExp("\\b" + String(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+            re = new RegExp(
+              "\\b" + String(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b",
+              "i",
+            );
           } catch (e) {
             return;
           }
@@ -4885,7 +5985,10 @@ if (sim < minSim) return;
             resolve({ ok: null, message: "No URL set" });
             return;
           }
-          let controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+          let controller =
+            typeof AbortController !== "undefined"
+              ? new AbortController()
+              : null;
           let timer = setTimeout(() => {
             if (controller) controller.abort();
           }, 8000);
@@ -4898,14 +6001,18 @@ if (sim < minSim) return;
               clearTimeout(timer);
               resolve({
                 ok: true,
-                message: "A server responded (exact status code cannot be read from the browser)",
+                message:
+                  "A server responded (exact status code cannot be read from the browser)",
               });
             })
             .catch((err) => {
               clearTimeout(timer);
               resolve({
                 ok: false,
-                message: err && err.name === "AbortError" ? "Timed out after 8s" : "Unreachable, or blocked by the browser",
+                message:
+                  err && err.name === "AbortError"
+                    ? "Timed out after 8s"
+                    : "Unreachable, or blocked by the browser",
               });
             });
         });
@@ -4947,9 +6054,13 @@ if (sim < minSim) return;
         const normalizedOne = normalizeComparableUrl(linkOne);
         const normalizedTwo = normalizeComparableUrl(linkTwo);
 
-        const isValid = normalizedOne.startsWith("http://") || normalizedOne.startsWith("https://");
+        const isValid =
+          normalizedOne.startsWith("http://") ||
+          normalizedOne.startsWith("https://");
 
-        const isValidTwo = normalizedTwo.startsWith("http://") || normalizedTwo.startsWith("https://");
+        const isValidTwo =
+          normalizedTwo.startsWith("http://") ||
+          normalizedTwo.startsWith("https://");
 
         if (!isValid || !isValidTwo) {
           toast("Please enter valid URLs.");
@@ -4989,26 +6100,33 @@ if (sim < minSim) return;
       };
 
       function renderReviewNotes() {
-        $("reviewNotes").innerHTML = reviewNotes.length ? reviewNotes.map((n, i) => `<article class="result"><div class="resulthead"><strong>${esc(n.title)}</strong><span class="pill ${n.kind === "missing" ? "bad" : "warn"}">${esc(n.kindLabel)}</span></div><p>${esc(n.text)}</p></article>`).join("") : '<div class="empty">No review notes generated yet.</div>';
+        $("reviewNotes").innerHTML = reviewNotes.length
+          ? reviewNotes
+              .map(
+                (n, i) =>
+                  `<article class="result"><div class="resulthead"><strong>${esc(n.title)}</strong><span class="pill ${n.kind === "missing" ? "bad" : "warn"}">${esc(n.kindLabel)}</span></div><p>${esc(n.text)}</p></article>`,
+              )
+              .join("")
+          : '<div class="empty">No review notes generated yet.</div>';
       }
       function renderImageResults() {
         let extra = currentResults.extraDesign || [],
-  brands = currentResults.brandIssues || [];
+          brands = currentResults.brandIssues || [];
 
-// Only count actual content differences.
-// Missing results without a real text difference are excluded.
-let actualIssues = currentResults.filter(function (r) {
-  if (r.status === "ok") return false;
+        // Only count actual content differences.
+        // Missing results without a real text difference are excluded.
+        let actualIssues = currentResults.filter(function (r) {
+          if (r.status === "ok") return false;
 
-  let seq = r.seq || [];
+          let seq = r.seq || [];
 
-  return seq.some(function (e) {
-    return e.op !== "same";
-  });
-});
+          return seq.some(function (e) {
+            return e.op !== "same";
+          });
+        });
 
-let good = currentResults.filter((r) => r.status === "ok").length;
-let issues = actualIssues.length;
+        let good = currentResults.filter((r) => r.status === "ok").length;
+        let issues = actualIssues.length;
         $("statImages").textContent = images.length;
         $("statMatched").textContent = good;
         $("statIssues").textContent = issues;
@@ -5018,79 +6136,613 @@ let issues = actualIssues.length;
         currentResults.forEach((r, i) => {
           let seq = r.seq || [],
             changes = seq.filter((e) => e.op !== "same");
-          let cls = r.status === "ok" ? "good" : "bad";
+
           let hasUncertainty = seq.some(function (e) {
             return e.uncertain;
           });
 
-          let label = r.status === "missing" ? "Not found in images" : hasUncertainty ? "OCR reading uncertain · Review" : r.numberIssue ? "Number / date / price differs" : r.caseOnly ? "Capitalisation differs" : r.punctOnly ? "Punctuation differs" : r.typoOnly ? "Possible typo" : "Differs from brief";
-          let line = seq.map((e) => (e.op === "same" ? `<span>${esc(e.b || "")}</span>` : `<del>${esc(e.b || "∅")}</del> <ins>${esc(e.w || "∅")}</ins>`)).join(" ");
+          let hasWarning =
+            hasUncertainty ||
+            (r.accentNotes && r.accentNotes.length > 0) ||
+            (r.caseNotes && r.caseNotes.length > 0);
+
+          let hasMissingOrDiffers = changes.length > 0;
+
+          // Missing / differs: only actual content differences.
+          if (imageResultsFilter === "missing" && !hasMissingOrDiffers) {
+            return;
+          }
+
+          // Issues & warnings: content differences and review warnings.
+          if (
+            imageResultsFilter === "warnings" &&
+            !hasMissingOrDiffers &&
+            !hasWarning
+          ) {
+            return;
+          }
+
+          let cls = r.status !== "ok" ? "bad" : hasWarning ? "warn" : "good";
+          let hasAccentPunctuation = seq.some(function (e) {
+            return e.op === "punct" && accentTokenDiff(e.b, e.w);
+          });
+
+          let label = hasUncertainty
+            ? "OCR reading uncertain · Review"
+            : r.numberIssue
+              ? "Number / date / price differs"
+              : r.caseOnly
+                ? "Capitalisation differs"
+                : r.punctOnly
+                  ? "Punctuation differs"
+                  : r.typoOnly
+                    ? "Possible typo"
+                    : hasWarning && changes.length === 0
+                      ? "Review warning"
+                      : "Differs from brief";
+          let line = seq
+            .map((e) =>
+              e.op === "same"
+                ? `<span>${esc(e.b || "")}</span>`
+                : `<del>${esc(e.b || "∅")}</del> <ins>${esc(e.w || "∅")}</ins>`,
+            )
+            .join(" ");
           rows.push(
-            `<article class="result"><div class="resulthead"><strong>${esc(r.seg)}</strong><span class="pill ${cls}">${esc(label)}</span></div><p>${r.status === "missing" ? "No suitable text line was found in the OCR output." : `Image ${Number(r.img || 0) + 1} · ${changes.length} difference(s)${r.secondCopy ? " · second copy" : ""}`}</p>${line ? `<div class="diffline">${line}</div>` : ""}${
-              hasUncertainty ? `<p class="muted">OCR confidence is low for one or more mismatched words. Please verify the original image before treating this as a real content difference.</p>` : ""
+            `<article class="result qc-result-card" data-result-index="${i}" title="Click to inspect this issue in the image"><div class="resulthead"><strong>${esc(r.seg)}</strong><span class="pill ${cls}">${esc(label)}</span></div><p>${r.status === "missing" ? "No suitable text line was found in the OCR output." : `Image ${Number(r.img || 0) + 1} · ${changes.length} difference(s)${r.secondCopy ? " · second copy" : ""}`}</p>${line ? `<div class="diffline">${line}</div>` : ""}${
+              hasUncertainty
+                ? `<p class="muted">OCR confidence is low for one or more mismatched words. Please verify the original image before treating this as a real content difference.</p>`
+                : ""
             }${r.accentNotes && r.accentNotes.length ? `<p class="muted">Accent/look-alike to review: ${r.accentNotes.map((n) => esc(n.b + " → " + n.w)).join(", ")}</p>` : ""}${r.caseNotes && r.caseNotes.length ? `<p class="muted">Capitalisation cannot be confirmed by OCR: ${r.caseNotes.map((n) => esc(n.b + " → " + n.w)).join(", ")}</p>` : ""}</article>`,
           );
         });
-        brands.forEach((b) => rows.push(`<article class="result"><div class="resulthead"><strong>Brand name should be ALSO</strong><span class="pill warn">${b.where === "design" ? "Design" : "Brief"}</span></div><p>${esc(b.text)} · ${esc(b.context || "")}</p></article>`));
-        extra.forEach((x) => rows.push(`<article class="result"><div class="resulthead"><strong>Text not found in brief</strong><span class="pill warn">Image ${x.img + 1}</span></div><p>${esc(x.text)}</p></article>`));
-        $("imageResults").innerHTML = rows.length ? rows.join("") : '<div class="result"><span class="pill good">No issues detected</span><p>All brief lines were found in the images. Still review the image and OCR log for reading errors.</p></div>';
+        if (imageResultsFilter !== "missing") {
+          brands.forEach((b) =>
+            rows.push(
+              `<article class="result"><div class="resulthead"><strong>Brand name should be ALSO</strong><span class="pill warn">${b.where === "design" ? "Design" : "Brief"}</span></div><p>${esc(b.text)} · ${esc(b.context || "")}</p></article>`,
+            ),
+          );
+
+          extra.forEach((x) =>
+            rows.push(
+              `<article class="result"><div class="resulthead"><strong>Text not found in brief</strong><span class="pill warn">Image ${x.img + 1}</span></div><p>${esc(x.text)}</p></article>`,
+            ),
+          );
+        }
+        $("resultFilterCount").textContent =
+          `${rows.length} item${rows.length === 1 ? "" : "s"} shown`;
+
+        $("imageResults").innerHTML = rows.length
+          ? rows.join("")
+          : imageResultsFilter === "missing"
+            ? `<div class="empty">
+    No differences found.
+  </div>`
+            : imageResultsFilter === "warnings"
+              ? `<div class="empty">
+          No issues or warnings to review.
+        </div>`
+              : `<div class="empty">
+          No results available yet.
+        </div>`;
         renderReviewNotes();
+
+        // Rebuild image review markers
+        imageReviewItems = [];
+
+        images.forEach((im, imageIndex) => {
+          currentResults.forEach((r, resultIndex) => {
+            if ((r.img || 0) !== imageIndex) return;
+
+            (r.seq || []).forEach((e, seqIndex) => {
+              if (e.op === "same") return;
+              if (!e.box && !e.anchor) return;
+
+              imageReviewItems.push({
+                id: imageReviewItems.length,
+                imageIndex,
+                resultIndex,
+                seqIndex,
+                type: "diff",
+                kind: "bad",
+                title: e.uncertain
+                  ? "OCR reading uncertain"
+                  : "Content differs from brief",
+                brief: e.b || "",
+                ocr: e.w || "",
+                box: e.box || null,
+                anchor: e.anchor || null,
+              });
+            });
+          });
+
+          // ALSO brand capitalisation warnings
+          (currentResults.brandIssues || [])
+            .filter(
+              (b) => b.where === "design" && b.img === imageIndex && b.box,
+            )
+            .forEach((b) => {
+              imageReviewItems.push({
+                id: imageReviewItems.length,
+                imageIndex,
+                resultIndex: null,
+                type: "brand",
+                kind: "warn",
+                title: "ALSO brand capitalisation",
+                brief: "ALSO",
+                ocr: b.text || "",
+                box: b.box,
+                anchor: null,
+              });
+            });
+
+          // Extra design text
+          (currentResults.extraDesign || [])
+            .filter((x) => x.img === imageIndex && x.box)
+            .forEach((x) => {
+              imageReviewItems.push({
+                id: imageReviewItems.length,
+                imageIndex,
+                resultIndex: null,
+                type: "extra",
+                kind: "warn",
+                title: "Extra design text",
+                brief: "Not found in brief",
+                ocr: x.text || "",
+                box: x.box,
+                anchor: null,
+              });
+            });
+        });
+
+        // Render thumbnails and bounding boxes
         $("imagePreview").innerHTML = images.length
           ? images
               .map((im, i) => {
-                let pins = [];
-                currentResults.forEach((r, ri) => {
-                  if ((r.img || 0) !== i) return;
-                  (r.seq || [])
-                    .filter((e) => e.op !== "same" && e.box)
-                    .forEach((e) =>
-                      pins.push({
-                        x: (e.box.x0 + e.box.x1) / 2,
-                        y: (e.box.y0 + e.box.y1) / 2,
-                        kind: "bad",
-                        title: (e.b || "") + " → " + (e.w || ""),
-                      }),
-                    );
-                  (r.seq || [])
-                    .filter((e) => e.op !== "same" && e.anchor && !e.box)
-                    .forEach((e) =>
-                      pins.push({
-                        x: e.anchor.x,
-                        y: e.anchor.y,
-                        kind: "bad",
-                        title: e.b || "Missing",
-                      }),
-                    );
-                });
-                (currentResults.brandIssues || [])
-                  .filter((b) => b.where === "design" && b.img === i && b.box)
-                  .forEach((b) =>
-                    pins.push({
-                      x: (b.box.x0 + b.box.x1) / 2,
-                      y: (b.box.y0 + b.box.y1) / 2,
-                      kind: "warn",
-                      title: "ALSO brand capitalisation",
-                    }),
-                  );
-                (currentResults.extraDesign || [])
-                  .filter((x) => x.img === i && x.box)
-                  .forEach((x) =>
-                    pins.push({
-                      x: (x.box.x0 + x.box.x1) / 2,
-                      y: (x.box.y0 + x.box.y1) / 2,
-                      kind: "warn",
-                      title: "Extra design text",
-                    }),
-                  );
-                return `<div class="preview-card"><div class="preview-img"><div class="image-stage"><img src="${im.url}" alt="${esc(im.name)}" data-preview-img="${i}">${pins
-                  .slice(0, 80)
-                  .map((p) => `<span class="pin ${p.kind === "warn" ? "warn" : ""}" title="${esc(p.title)}" style="left:${Math.max(0, Math.min(100, (p.x / im.w) * 100))}%;top:${Math.max(0, Math.min(100, (p.y / im.h) * 100))}%"></span>`)
-                  .join("")}</div></div><div class="preview-meta"><b>${esc(im.name)}</b><span>${pins.length} QC marker(s)</span></div></div>`;
+                let markers = imageReviewItems.filter(
+                  (item) => item.imageIndex === i,
+                );
+
+                let markerHtml = markers
+                  .slice(0, 120)
+                  .map((item) => {
+                    if (item.box) {
+                      let box = item.box;
+                      // Tighten OCR bounding boxes while keeping their original center.
+                      let boxWidth = box.x1 - box.x0;
+                      let boxHeight = box.y1 - box.y0;
+
+                      let insetX = boxWidth * 0.04;
+                      let insetY = boxHeight * 0.45;
+                      let left = Math.max(
+                        0,
+                        Math.min(100, ((box.x0 + insetX) / im.w) * 100),
+                      );
+
+                      let top = Math.max(
+                        0,
+                        Math.min(100, ((box.y0 + insetY) / im.h) * 100),
+                      );
+
+                      let width = Math.max(
+                        0.4,
+                        Math.min(
+                          100 - left,
+                          ((boxWidth - insetX * 2) / im.w) * 100,
+                        ),
+                      );
+
+                      let height = Math.max(
+                        0.1,
+                        Math.min(
+                          100 - top,
+                          ((boxHeight - insetY * 2) / im.h) * 100,
+                        ),
+                      );
+
+                      return `
+                <button
+                  type="button"
+                  class="issue-box ${item.kind === "warn" ? "warn" : ""}"
+                  data-issue-id="${item.id}"
+                  title="${esc(item.title + ": " + (item.ocr || item.brief))}"
+                  aria-label="${esc(item.title)}"
+                  style="
+                    left:${left}%;
+                    top:${top}%;
+                    width:${width}%;
+                    height:${height}%;
+                  "
+                ></button>
+              `;
+                    }
+
+                    if (item.anchor) {
+                      return `
+                <button
+                  type="button"
+                  class="pin"
+                  data-issue-id="${item.id}"
+                  title="${esc(item.title)}"
+                  aria-label="${esc(item.title)}"
+                  style="
+                    left:${Math.max(0, Math.min(100, (item.anchor.x / im.w) * 100))}%;
+                    top:${Math.max(0, Math.min(100, (item.anchor.y / im.h) * 100))}%;
+                  "
+                ></button>
+              `;
+                    }
+
+                    return "";
+                  })
+                  .join("");
+
+                return `
+          <div class="preview-card" data-image-index="${i}">
+            <div class="preview-img">
+              <div class="image-stage">
+                <img
+                  src="${im.url}"
+                  alt="${esc(im.name)}"
+                  data-preview-img="${i}"
+                >
+                ${markerHtml}
+              </div>
+            </div>
+
+            <div class="preview-meta">
+              <b>${esc(im.name)}</b>
+              <span>${markers.length} QC marker(s)</span>
+            </div>
+          </div>
+        `;
               })
               .join("")
           : '<div class="empty" style="grid-column:1/-1">No images loaded.</div>';
       }
 
+      function renderLightboxIssue(item) {
+        if (!item) {
+          $("lightboxIssue").innerHTML = `
+      <span class="muted">
+        Select a highlighted region to inspect its text.
+      </span>
+    `;
+          return;
+        }
+
+        $("lightboxIssue").innerHTML = `
+    <div class="issue-heading">
+      <span class="pill ${item.kind === "warn" ? "warn" : "bad"}">
+        ${esc(item.title)}
+      </span>
+    </div>
+
+    <div class="issue-detail-grid">
+      <div>
+        <span class="issue-detail-label">Brief</span>
+        <div class="issue-detail-value">${esc(item.brief || "—")}</div>
+      </div>
+
+      <div>
+        <span class="issue-detail-label">OCR detected</span>
+        <div class="issue-detail-value">${esc(item.ocr || "—")}</div>
+      </div>
+    </div>
+  `;
+      }
+
+      function renderLightboxStage() {
+        let im = images[activeLightboxImage];
+
+        if (!im) return;
+
+        let viewport = $("lightboxViewport");
+
+        // Fit image into the available viewport.
+        let availableWidth = Math.max(200, viewport.clientWidth - 40);
+        let availableHeight = Math.max(200, viewport.clientHeight - 40);
+
+        let fitZoom = Math.min(
+          availableWidth / im.w,
+          availableHeight / im.h,
+          1,
+        );
+
+        let zoom = lightboxZoom === 0 ? fitZoom : lightboxZoom;
+
+        let width = im.w * zoom;
+        let height = im.h * zoom;
+
+        let markers = imageReviewItems.filter(
+          (item) => item.imageIndex === activeLightboxImage,
+        );
+
+        let markerHtml = markers
+          .map((item) => {
+            if (item.box) {
+              let box = item.box;
+              let originalWidth = box.x1 - box.x0;
+              let originalHeight = box.y1 - box.y0;
+
+              let insetX = originalWidth * 0.04;
+              let insetY = originalHeight * 0.45;
+              let left = Math.max(
+                0,
+                Math.min(100, ((box.x0 + insetX) / im.w) * 100),
+              );
+
+              let top = Math.max(
+                0,
+                Math.min(100, ((box.y0 + insetY) / im.h) * 100),
+              );
+
+              let boxWidth = Math.max(
+                0.4,
+                Math.min(
+                  100 - left,
+                  ((originalWidth - insetX * 2) / im.w) * 100,
+                ),
+              );
+
+              let boxHeight = Math.max(
+                0.1,
+                Math.min(
+                  100 - top,
+                  ((originalHeight - insetY * 2) / im.h) * 100,
+                ),
+              );
+
+              return `
+          <button
+            type="button"
+            class="issue-box ${item.kind === "warn" ? "warn" : ""} ${
+              activeLightboxIssue === item.id ? "selected" : ""
+            }"
+            data-lightbox-issue="${item.id}"
+            title="${esc(item.title)}"
+            style="
+              left:${left}%;
+              top:${top}%;
+              width:${boxWidth}%;
+              height:${boxHeight}%;
+            "
+          ></button>
+        `;
+            }
+
+            if (item.anchor) {
+              return `
+          <button
+            type="button"
+            class="pin ${item.kind === "warn" ? "warn" : ""}"
+            data-lightbox-issue="${item.id}"
+            title="${esc(item.title)}"
+            style="
+              left:${(item.anchor.x / im.w) * 100}%;
+              top:${(item.anchor.y / im.h) * 100}%;
+            "
+          ></button>
+        `;
+            }
+
+            return "";
+          })
+          .join("");
+
+        $("lightboxStage").style.width = width + "px";
+        $("lightboxStage").style.height = height + "px";
+
+        $("lightboxStage").innerHTML = `
+    <img
+      src="${im.url}"
+      alt="${esc(im.name)}"
+      draggable="false"
+    >
+    ${markerHtml}
+  `;
+
+        $("lightboxTitle").textContent =
+          im.name + " · " + im.w + " × " + im.h + " px";
+
+        let selectedItem = imageReviewItems.find(
+          (item) => item.id === activeLightboxIssue,
+        );
+
+        renderLightboxIssue(selectedItem);
+      }
+
+      function openImageLightbox(imageIndex, issueId = null) {
+        let im = images[imageIndex];
+
+        if (!im) return;
+
+        activeLightboxImage = imageIndex;
+        activeLightboxIssue = issueId;
+        lightboxZoom = 0;
+
+        $("imageLightbox").classList.add("open");
+        $("imageLightbox").setAttribute("aria-hidden", "false");
+
+        renderLightboxStage();
+
+        // Scroll to the selected OCR region after the stage is rendered.
+        if (issueId !== null) {
+          requestAnimationFrame(() => {
+            focusLightboxIssue(issueId);
+          });
+        }
+      }
+
+      function focusLightboxIssue(issueId) {
+        let item = imageReviewItems.find((x) => x.id === issueId);
+
+        if (!item || item.imageIndex !== activeLightboxImage) return;
+
+        activeLightboxIssue = issueId;
+
+        renderLightboxStage();
+
+        let im = images[activeLightboxImage];
+        let viewport = $("lightboxViewport");
+        let stage = $("lightboxStage");
+
+        if (!im || !stage) return;
+
+        let availableWidth = Math.max(200, viewport.clientWidth - 40);
+        let availableHeight = Math.max(200, viewport.clientHeight - 40);
+
+        let fitZoom = Math.min(
+          availableWidth / im.w,
+          availableHeight / im.h,
+          1,
+        );
+
+        let zoom = lightboxZoom === 0 ? fitZoom : lightboxZoom;
+
+        let x;
+        let y;
+
+        if (item.box) {
+          x = (item.box.x0 + item.box.x1) / 2;
+          y = (item.box.y0 + item.box.y1) / 2;
+        } else if (item.anchor) {
+          x = item.anchor.x;
+          y = item.anchor.y;
+        } else {
+          return;
+        }
+
+        let centerX = x * zoom;
+        let centerY = y * zoom;
+
+        viewport.scrollTo({
+          left: Math.max(0, centerX - viewport.clientWidth / 2),
+          top: Math.max(0, centerY - viewport.clientHeight / 2),
+          behavior: "smooth",
+        });
+      }
+
+      function closeImageLightbox() {
+        $("imageLightbox").classList.remove("open");
+        $("imageLightbox").setAttribute("aria-hidden", "true");
+
+        activeLightboxImage = -1;
+        activeLightboxIssue = null;
+      }
+
+      function changeLightboxZoom(amount) {
+        if (activeLightboxImage < 0) return;
+
+        let im = images[activeLightboxImage];
+        if (!im) return;
+
+        let viewport = $("lightboxViewport");
+
+        let availableWidth = Math.max(200, viewport.clientWidth - 40);
+        let availableHeight = Math.max(200, viewport.clientHeight - 40);
+
+        let fitZoom = Math.min(
+          availableWidth / im.w,
+          availableHeight / im.h,
+          1,
+        );
+
+        let currentZoom = lightboxZoom === 0 ? fitZoom : lightboxZoom;
+
+        lightboxZoom = Math.max(0.1, Math.min(4, currentZoom + amount));
+
+        renderLightboxStage();
+
+        if (activeLightboxIssue !== null) {
+          focusLightboxIssue(activeLightboxIssue);
+        }
+      }
+
+      // Close controls
+      $("closeImageLightbox").onclick = closeImageLightbox;
+
+      $("imageLightbox").addEventListener("click", (e) => {
+        if (e.target === $("imageLightbox")) {
+          closeImageLightbox();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Escape" &&
+          $("imageLightbox").classList.contains("open")
+        ) {
+          closeImageLightbox();
+        }
+      });
+
+      // Zoom controls
+      $("lightboxZoomIn").onclick = () => changeLightboxZoom(0.25);
+      $("lightboxZoomOut").onclick = () => changeLightboxZoom(-0.25);
+
+      $("lightboxZoomReset").onclick = () => {
+        if (activeLightboxImage < 0) return;
+
+        lightboxZoom = 0;
+        renderLightboxStage();
+      };
+
+      // Click thumbnail or thumbnail bounding box
+      $("imagePreview").addEventListener("click", (e) => {
+        let marker = e.target.closest("[data-issue-id]");
+
+        if (marker) {
+          let issueId = Number(marker.dataset.issueId);
+          let item = imageReviewItems.find((x) => x.id === issueId);
+
+          if (item) {
+            openImageLightbox(item.imageIndex, issueId);
+          }
+
+          return;
+        }
+
+        let card = e.target.closest("[data-image-index]");
+
+        if (card) {
+          openImageLightbox(Number(card.dataset.imageIndex));
+        }
+      });
+
+      // Click bounding box inside the lightbox
+      $("lightboxStage").addEventListener("click", (e) => {
+        let marker = e.target.closest("[data-lightbox-issue]");
+
+        if (!marker) return;
+
+        let issueId = Number(marker.dataset.lightboxIssue);
+
+        focusLightboxIssue(issueId);
+      });
+
+      // Click a QC result to open its corresponding image and issue
+      $("imageResults").addEventListener("click", (e) => {
+        let card = e.target.closest("[data-result-index]");
+
+        if (!card) return;
+
+        let resultIndex = Number(card.dataset.resultIndex);
+        let result = currentResults[resultIndex];
+
+        if (!result) return;
+
+        let matchingIssue = imageReviewItems.find(
+          (item) =>
+            item.resultIndex === resultIndex &&
+            item.imageIndex === (result.img || 0),
+        );
+
+        if (matchingIssue) {
+          openImageLightbox(matchingIssue.imageIndex, matchingIssue.id);
+        } else {
+          openImageLightbox(result.img || 0);
+        }
+      });
       async function runImageQc() {
         if (workerBusy) return;
 
@@ -5116,7 +6768,8 @@ let issues = actualIssues.length;
           x.result = null;
         });
 
-        $("imageResults").innerHTML = '<div class="empty">Reading images…</div>';
+        $("imageResults").innerHTML =
+          '<div class="empty">Reading images…</div>';
 
         $("imagePreview").innerHTML = "";
 
@@ -5180,7 +6833,10 @@ let issues = actualIssues.length;
           for (let i = 0; i < images.length; i++) {
             let entry = images[i];
 
-            updateProgress(5 + (75 * i) / images.length, `OCR image ${i + 1}/${images.length}: ${entry.name}`);
+            updateProgress(
+              5 + (75 * i) / images.length,
+              `OCR image ${i + 1}/${images.length}: ${entry.name}`,
+            );
 
             // Pass the entire worker pool.
             // Tiles inside ocrImageTokens() are processed in parallel.
@@ -5194,7 +6850,10 @@ let issues = actualIssues.length;
               function (done, total) {
                 let p = 5 + (75 * (i + done / total)) / images.length;
 
-                updateProgress(p, `Image ${i + 1}/${images.length} · tile ${done}/${total} · ${entry.name}`);
+                updateProgress(
+                  p,
+                  `Image ${i + 1}/${images.length} · tile ${done}/${total} · ${entry.name}`,
+                );
               },
             );
 
@@ -5221,7 +6880,10 @@ let issues = actualIssues.length;
           // 6. Verify possible OCR misreads
           // --------------------------------
 
-          updateProgress(85, "Verifying possible OCR misreads on the original image crops…");
+          updateProgress(
+            85,
+            "Verifying possible OCR misreads on the original image crops…",
+          );
 
           await verifyDifferences(worker, results, images);
 
@@ -5278,7 +6940,10 @@ let issues = actualIssues.length;
             ocrLog: lastLog,
           };
 
-          updateProgress(100, "QC completed. Review all flags against the actual artwork — OCR can still misread stylised text.");
+          updateProgress(
+            100,
+            "QC completed. Review all flags against the actual artwork — OCR can still misread stylised text.",
+          );
 
           persistInputs();
         } catch (err) {
@@ -5286,7 +6951,9 @@ let issues = actualIssues.length;
 
           updateProgress(0, "OCR failed: " + ((err && err.message) || err));
 
-          toast("OCR could not complete. Check the browser console for details.");
+          toast(
+            "OCR could not complete. Check the browser console for details.",
+          );
         } finally {
           // Do not terminate workers after every run.
           // Return them to the shared pool and let the idle timer clean them up.
@@ -5312,9 +6979,16 @@ let issues = actualIssues.length;
               .join("; ");
             reviewNotes.push({
               kind: r.status === "missing" ? "missing" : "differs",
-              kindLabel: r.status === "missing" ? "Missing in design" : "Needs review",
+              kindLabel:
+                r.status === "missing" ? "Missing in design" : "Needs review",
               title: r.seg,
-              text: r.status === "missing" ? "Please add or locate this approved brief copy in the artwork: " + r.seg : "Please review this copy against the approved brief: " + r.seg + (changed ? " · " + changed : ""),
+              text:
+                r.status === "missing"
+                  ? "Please add or locate this approved brief copy in the artwork: " +
+                    r.seg
+                  : "Please review this copy against the approved brief: " +
+                    r.seg +
+                    (changed ? " · " + changed : ""),
             });
           }
         });
@@ -5323,7 +6997,11 @@ let issues = actualIssues.length;
             kind: "brand",
             kindLabel: "Brand style",
             title: "ALSO capitalisation",
-            text: "Please ensure the brand name is written as ALSO in capitals. Found: " + b.text + " · " + (b.context || ""),
+            text:
+              "Please ensure the brand name is written as ALSO in capitals. Found: " +
+              b.text +
+              " · " +
+              (b.context || ""),
           }),
         );
         (currentResults.extraDesign || []).forEach((x) =>
@@ -5331,7 +7009,9 @@ let issues = actualIssues.length;
             kind: "extra",
             kindLabel: "Extra design copy",
             title: "Text not in brief · image " + (x.img + 1),
-            text: "Please confirm this text is intentional and belongs in the design: " + x.text,
+            text:
+              "Please confirm this text is intentional and belongs in the design: " +
+              x.text,
           }),
         );
         renderReviewNotes();
@@ -5342,7 +7022,9 @@ let issues = actualIssues.length;
           toast("Generate review notes first.");
           return;
         }
-        let txt = reviewNotes.map((n, i) => i + 1 + ". " + n.title + "\n" + n.text).join("\n\n");
+        let txt = reviewNotes
+          .map((n, i) => i + 1 + ". " + n.title + "\n" + n.text)
+          .join("\n\n");
         try {
           await navigator.clipboard.writeText(txt);
           toast("Review notes copied.");
@@ -5368,7 +7050,9 @@ let issues = actualIssues.length;
           return;
         }
         let a = document.createElement("a"),
-          u = URL.createObjectURL(new Blob([lastLog], { type: "text/plain;charset=utf-8" }));
+          u = URL.createObjectURL(
+            new Blob([lastLog], { type: "text/plain;charset=utf-8" }),
+          );
         a.href = u;
         a.download = "qc-ocr-log.txt";
         a.click();
@@ -5418,7 +7102,12 @@ let issues = actualIssues.length;
         URL.revokeObjectURL(u);
       };
       $("clearAll").onclick = () => {
-        if (!confirm("Clear all inputs, images, QC results and local workspace data?")) return;
+        if (
+          !confirm(
+            "Clear all inputs, images, QC results and local workspace data?",
+          )
+        )
+          return;
         $("briefCopy").value = "";
         $("linkOne").value = "";
         $("linkTwo").value = "";
@@ -5430,7 +7119,10 @@ let issues = actualIssues.length;
         renderReviewNotes();
         localStorage.removeItem("qc_toolkit_local_v2");
         $("clearImages").click();
-        updateProgress(0, "Workspace cleared. Add images and paste the approved brief to start again.");
+        updateProgress(
+          0,
+          "Workspace cleared. Add images and paste the approved brief to start again.",
+        );
       };
       restoreInputs();
       renderQueue();
