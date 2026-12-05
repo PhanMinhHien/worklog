@@ -859,6 +859,41 @@
         color: var(--muted);
         font-size: 12px;
       }
+      /* Brief source tabs */
+.brief-source-tabs {
+  margin-bottom: 10px;
+}
+
+.brief-source-tabs .btn.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #091321;
+}
+
+.pptx-drop {
+  padding: 20px 12px;
+  border-radius: 9px;
+}
+
+#pptxFileInfo {
+  overflow-wrap: anywhere;
+}
+
+#pptxStatus {
+  line-height: 1.6;
+}
+
+#pptxExtractPreview {
+  min-height: 220px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+#usePptxBrief:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
     </style>
   </head>
   <body>
@@ -895,17 +930,188 @@
             </div>
             <div class="pb">
               <div class="field">
-                <label for="briefCopy">Approved brief copy</label
-                ><textarea
-                  class="brief"
-                  id="briefCopy"
-                  placeholder="Paste approved copy here. Use one headline, paragraph or CTA per line…"
-                ></textarea
-                ><span class="hint"
-                  >The brief is the source of truth. Only brief copy is compared
-                  as expected content.</span
-                >
-              </div>
+  <label>Approved brief copy</label>
+
+  <div class="toolbar brief-source-tabs">
+    <button
+      class="btn active"
+      id="briefPasteTab"
+      type="button"
+    >
+      Paste text
+    </button>
+
+   <button
+  class="btn"
+  id="briefPptxTab"
+  type="button"
+>
+  Import PPTX
+</button>
+
+<button
+  class="btn"
+  id="briefDocxTab"
+  type="button"
+>
+  Import DOCX
+</button>
+  </div>
+
+  <!-- Paste text mode -->
+  <div id="briefPastePanel">
+    <textarea
+      class="brief"
+      id="briefCopy"
+      placeholder="Paste approved copy here. Use one headline, paragraph or CTA per line…"
+    ></textarea>
+
+    <span class="hint">
+      The brief is the source of truth. Only brief copy is compared
+      as expected content.
+    </span>
+  </div>
+
+  <!-- PPTX import mode -->
+  <div id="briefPptxPanel" class="hidden">
+
+    <div class="drop pptx-drop" id="pptxDrop">
+      <strong>Import PowerPoint presentation</strong>
+      <br>
+      <span class="hint">
+        Select or drop a .pptx file
+      </span>
+
+      <br><br>
+
+      <button
+        class="btn"
+        id="pickPptx"
+        type="button"
+      >
+        Choose PPTX file
+      </button>
+
+      <input
+        type="file"
+        id="pptxFile"
+        class="hidden"
+        accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      >
+    </div>
+
+    <div id="pptxFileInfo" class="hint" style="margin-top:8px">
+      No PowerPoint file selected.
+    </div>
+
+    <div class="toolbar" style="margin-top:10px">
+      <button
+        class="btn primary"
+        id="extractPptx"
+        type="button"
+        disabled
+      >
+        Extract text
+      </button>
+
+      <button
+        class="btn"
+        id="clearPptx"
+        type="button"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div id="pptxStatus" class="hint" style="margin-top:10px">
+      Text will be extracted locally in your browser.
+    </div>
+
+    <div class="field" style="margin-top:12px">
+      <label for="pptxExtractPreview">
+        Extracted text preview
+      </label>
+
+      <textarea
+        id="pptxExtractPreview"
+        class="brief"
+        readonly
+        placeholder="Extracted slide text will appear here..."
+      ></textarea>
+    </div>
+
+    <button
+      class="btn primary"
+      id="usePptxBrief"
+      type="button"
+      disabled
+      style="width:100%"
+    >
+      Use as approved brief
+    </button>
+
+  </div>
+  <div id="briefDocxPanel" class="hidden">
+
+  <div class="drop pptx-drop" id="docxDrop">
+    <strong>Import Word document</strong>
+    <br>
+    <span class="hint">Select or drop a .docx file</span>
+    <br><br>
+
+    <button class="btn" id="pickDocx" type="button">
+      Choose DOCX file
+    </button>
+
+    <input
+      type="file"
+      id="docxFile"
+      class="hidden"
+      accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    >
+  </div>
+
+  <div id="docxFileInfo" class="hint" style="margin-top:8px">
+    No Word file selected.
+  </div>
+
+  <div class="toolbar" style="margin-top:10px">
+    <button class="btn primary" id="extractDocx" type="button" disabled>
+      Extract text
+    </button>
+
+    <button class="btn" id="clearDocx" type="button">
+      Clear
+    </button>
+  </div>
+
+  <div id="docxStatus" class="hint" style="margin-top:10px">
+    Word content will be extracted locally in your browser.
+  </div>
+
+  <div class="field" style="margin-top:12px">
+    <label for="docxExtractPreview">Extracted text preview</label>
+
+    <textarea
+      id="docxExtractPreview"
+      class="brief"
+      readonly
+      placeholder="Extracted Word content will appear here..."
+    ></textarea>
+  </div>
+
+  <button
+    class="btn primary"
+    id="useDocxBrief"
+    type="button"
+    disabled
+    style="width:100%"
+  >
+    Use as approved brief
+  </button>
+
+</div>
+</div>
               <div class="field">
                 <label for="ocrLanguage">OCR language</label>
                 <select id="ocrLanguage">
@@ -1141,9 +1347,11 @@
       </main>
     </div>
     <div class="toast" id="toast"></div>
-    <script>
-      "use strict";
-      const $ = (id) => document.getElementById(id);
+   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
+<script>
+  "use strict";
+  const $ = (id) => document.getElementById(id);
       const esc = (s) =>
         String(s == null ? "" : s).replace(
           /[&<>"']/g,
@@ -1205,6 +1413,620 @@
           });
         } catch (e) {}
       }
+
+      // ========================================
+// PPTX TEXT EXTRACTOR
+// ========================================
+
+let selectedPptxFile = null;
+let extractedPptxText = "";
+
+// Switch between paste and PPTX modes.
+function setBriefSourceMode(mode) {
+  let isPptx = mode === "pptx";
+
+  $("briefPastePanel").classList.toggle("hidden", isPptx);
+  $("briefPptxPanel").classList.toggle("hidden", !isPptx);
+
+  $("briefPasteTab").classList.toggle("active", !isPptx);
+  $("briefPptxTab").classList.toggle("active", isPptx);
+}
+
+$("briefPasteTab").onclick = () => {
+  setBriefSourceMode("paste");
+};
+
+$("briefPptxTab").onclick = () => {
+  setBriefSourceMode("pptx");
+};
+
+// Select file.
+$("pickPptx").onclick = () => {
+  $("pptxFile").click();
+};
+
+$("pptxFile").addEventListener("change", () => {
+  let file = $("pptxFile").files[0];
+
+  if (!file) return;
+
+  selectedPptxFile = file;
+  extractedPptxText = "";
+
+  $("pptxFileInfo").textContent =
+    file.name + " · " + (file.size / 1024 / 1024).toFixed(2) + " MB";
+
+  $("pptxStatus").textContent =
+    "File selected. Ready to extract.";
+
+  $("pptxExtractPreview").value = "";
+  $("extractPptx").disabled = false;
+  $("usePptxBrief").disabled = true;
+});
+
+// Drag and drop.
+$("pptxDrop").addEventListener("dragover", (e) => {
+  e.preventDefault();
+  $("pptxDrop").classList.add("drag");
+});
+
+$("pptxDrop").addEventListener("dragleave", () => {
+  $("pptxDrop").classList.remove("drag");
+});
+
+$("pptxDrop").addEventListener("drop", (e) => {
+  e.preventDefault();
+  $("pptxDrop").classList.remove("drag");
+
+  let file = Array.from(e.dataTransfer.files || []).find(
+    (f) => /\.pptx$/i.test(f.name),
+  );
+
+  if (!file) {
+    toast("Please drop a valid PPTX file.");
+    return;
+  }
+
+  selectedPptxFile = file;
+  extractedPptxText = "";
+
+  $("pptxFile").value = "";
+
+  $("pptxFileInfo").textContent =
+    file.name + " · " + (file.size / 1024 / 1024).toFixed(2) + " MB";
+
+  $("pptxStatus").textContent =
+    "File selected. Ready to extract.";
+
+  $("pptxExtractPreview").value = "";
+  $("extractPptx").disabled = false;
+  $("usePptxBrief").disabled = true;
+});
+
+// Parse XML safely.
+function parsePptxXml(xmlText, fileName) {
+  let parser = new DOMParser();
+
+  let xml = parser.parseFromString(
+    xmlText,
+    "application/xml",
+  );
+
+  if (xml.getElementsByTagName("parsererror").length) {
+    throw new Error("Invalid XML in " + fileName);
+  }
+
+  return xml;
+}
+
+// Get text paragraphs from a PowerPoint XML document.
+function getPptxParagraphs(xmlText, fileName) {
+  let xml = parsePptxXml(xmlText, fileName);
+
+  let paragraphs = Array.from(
+    xml.getElementsByTagNameNS(
+      "http://schemas.openxmlformats.org/drawingml/2006/main",
+      "p",
+    ),
+  );
+
+  return paragraphs
+    .map((paragraph) => {
+      let textNodes = Array.from(
+        paragraph.getElementsByTagNameNS(
+          "http://schemas.openxmlformats.org/drawingml/2006/main",
+          "t",
+        ),
+      );
+
+      return textNodes
+        .map((node) => node.textContent || "")
+        .join("");
+    })
+    .map((text) => text.trim())
+    .filter(Boolean);
+}
+
+// Natural sorting: slide2.xml before slide10.xml.
+function sortPptxSlidePaths(paths) {
+  return paths.sort((a, b) => {
+    let numberA = Number(
+      (a.match(/slide(\d+)\.xml$/i) || [])[1] || 0,
+    );
+
+    let numberB = Number(
+      (b.match(/slide(\d+)\.xml$/i) || [])[1] || 0,
+    );
+
+    return numberA - numberB;
+  });
+}
+
+// Get slides in actual presentation order.
+async function getPptxSlidePaths(zip) {
+  let presentationFile = zip.file("ppt/presentation.xml");
+  let relationshipsFile = zip.file(
+    "ppt/_rels/presentation.xml.rels",
+  );
+
+  if (!presentationFile || !relationshipsFile) {
+    throw new Error("PowerPoint presentation structure not found.");
+  }
+
+  let presentationXml = parsePptxXml(
+    await presentationFile.async("text"),
+    "presentation.xml",
+  );
+
+  let relationshipsXml = parsePptxXml(
+    await relationshipsFile.async("text"),
+    "presentation.xml.rels",
+  );
+
+  let relationshipMap = {};
+
+  Array.from(
+    relationshipsXml.getElementsByTagName("Relationship"),
+  ).forEach((rel) => {
+    let id = rel.getAttribute("Id");
+    let target = rel.getAttribute("Target");
+    let type = rel.getAttribute("Type") || "";
+
+    if (!id || !target || !type.endsWith("/slide")) return;
+
+    let path = target.startsWith("/")
+      ? target.slice(1)
+      : "ppt/" + target.replace(/^\/+/, "");
+
+    path = path.replace(/\\/g, "/");
+
+    relationshipMap[id] = path;
+  });
+
+  let slideIds = Array.from(
+    presentationXml.getElementsByTagNameNS(
+      "http://schemas.openxmlformats.org/presentationml/2006/main",
+      "sldId",
+    ),
+  );
+
+  let orderedPaths = slideIds
+    .map((node) => {
+      return (
+        node.getAttributeNS(
+          "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+          "id",
+        ) ||
+        node.getAttribute("r:id")
+      );
+    })
+    .map((id) => relationshipMap[id])
+    .filter((path) => path && zip.file(path));
+
+  if (orderedPaths.length) return orderedPaths;
+
+  // Fallback if relationship mapping is unavailable.
+  return sortPptxSlidePaths(
+    Object.keys(zip.files).filter((path) =>
+      /^ppt\/slides\/slide\d+\.xml$/i.test(path),
+    ),
+  );
+}
+
+// Extract all slide text.
+async function extractPptxText(file) {
+  if (!window.JSZip) {
+    throw new Error(
+      "JSZip could not load. Please check your internet connection.",
+    );
+  }
+
+  let zip = await JSZip.loadAsync(file);
+
+  let slidePaths = await getPptxSlidePaths(zip);
+
+  if (!slidePaths.length) {
+    throw new Error("No slides found in this presentation.");
+  }
+
+  let output = [];
+
+  for (let i = 0; i < slidePaths.length; i++) {
+    let path = slidePaths[i];
+    let slideFile = zip.file(path);
+
+    if (!slideFile) continue;
+
+    let xmlText = await slideFile.async("text");
+
+    let paragraphs = getPptxParagraphs(xmlText, path);
+
+    output.push(
+      [
+        "========================================",
+        "SLIDE " + (i + 1),
+        "========================================",
+        paragraphs.length
+          ? paragraphs.join("\n")
+          : "[No extractable text]",
+      ].join("\n"),
+    );
+
+    $("pptxStatus").textContent =
+      "Extracting slide " + (i + 1) + "/" + slidePaths.length + "...";
+  }
+
+  return output.join("\n\n");
+}
+
+// Run extraction.
+$("extractPptx").onclick = async () => {
+  if (!selectedPptxFile) {
+    toast("Please select a PPTX file first.");
+    return;
+  }
+
+  $("extractPptx").disabled = true;
+  $("usePptxBrief").disabled = true;
+
+  $("pptxStatus").textContent =
+    "Reading PowerPoint structure...";
+
+  $("pptxExtractPreview").value = "";
+
+  try {
+    extractedPptxText = await extractPptxText(
+      selectedPptxFile,
+    );
+
+    if (!extractedPptxText.trim()) {
+      throw new Error("No text could be extracted.");
+    }
+
+    $("pptxExtractPreview").value = extractedPptxText;
+
+    let slideCount = (
+      extractedPptxText.match(/^SLIDE \d+$/gm) || []
+    ).length;
+
+    let wordCount = extractedPptxText
+      .replace(/^=+$/gm, "")
+      .split(/\s+/)
+      .filter(Boolean).length;
+
+    $("pptxStatus").textContent =
+      "Extraction complete · " +
+      slideCount +
+      " slides · " +
+      wordCount +
+      " words.";
+
+    $("usePptxBrief").disabled = false;
+
+    toast("PPTX text extracted successfully.");
+  } catch (error) {
+    console.error("PPTX extraction error:", error);
+
+    $("pptxStatus").textContent =
+      "Extraction failed: " + error.message;
+
+    toast("Could not extract PPTX text.");
+  } finally {
+    $("extractPptx").disabled = false;
+  }
+};
+
+// Use extracted text as the approved brief.
+$("usePptxBrief").onclick = () => {
+  if (!extractedPptxText.trim()) return;
+
+  $("briefCopy").value = extractedPptxText;
+
+  persistInputs();
+
+  setBriefSourceMode("paste");
+
+  toast("PPTX text added to Approved brief copy.");
+};
+
+// Clear PPTX selection and extraction.
+$("clearPptx").onclick = () => {
+  selectedPptxFile = null;
+  extractedPptxText = "";
+
+  $("pptxFile").value = "";
+  $("pptxFileInfo").textContent = "No PowerPoint file selected.";
+  $("pptxStatus").textContent =
+    "Text will be extracted locally in your browser.";
+
+  $("pptxExtractPreview").value = "";
+  $("extractPptx").disabled = true;
+  $("usePptxBrief").disabled = true;
+};
+
+// ========================================
+// DOCX TEXT EXTRACTOR
+// ========================================
+
+let selectedDocxFile = null;
+let extractedDocxText = "";
+
+// Switch brief source.
+$("briefDocxTab").onclick = () => {
+  $("briefPastePanel").classList.add("hidden");
+  $("briefPptxPanel").classList.add("hidden");
+  $("briefDocxPanel").classList.remove("hidden");
+
+  $("briefPasteTab").classList.remove("active");
+  $("briefPptxTab").classList.remove("active");
+  $("briefDocxTab").classList.add("active");
+};
+
+// Select file.
+$("pickDocx").onclick = () => {
+  $("docxFile").click();
+};
+
+$("docxFile").addEventListener("change", () => {
+  let file = $("docxFile").files[0];
+
+  if (!file) return;
+
+  if (!/\.docx$/i.test(file.name)) {
+    toast("Please select a DOCX file.");
+    return;
+  }
+
+  selectedDocxFile = file;
+  extractedDocxText = "";
+
+  $("docxFileInfo").textContent =
+    file.name + " · " +
+    (file.size / 1024 / 1024).toFixed(2) + " MB";
+
+  $("docxStatus").textContent =
+    "File selected. Ready to extract.";
+
+  $("docxExtractPreview").value = "";
+  $("extractDocx").disabled = false;
+  $("useDocxBrief").disabled = true;
+});
+
+// Drag and drop.
+$("docxDrop").addEventListener("dragover", (e) => {
+  e.preventDefault();
+  $("docxDrop").classList.add("drag");
+});
+
+$("docxDrop").addEventListener("dragleave", () => {
+  $("docxDrop").classList.remove("drag");
+});
+
+$("docxDrop").addEventListener("drop", (e) => {
+  e.preventDefault();
+  $("docxDrop").classList.remove("drag");
+
+  let file = Array.from(e.dataTransfer.files || []).find(
+    (f) => /\.docx$/i.test(f.name),
+  );
+
+  if (!file) {
+    toast("Please drop a valid DOCX file.");
+    return;
+  }
+
+  selectedDocxFile = file;
+  extractedDocxText = "";
+
+  $("docxFile").value = "";
+
+  $("docxFileInfo").textContent =
+    file.name + " · " +
+    (file.size / 1024 / 1024).toFixed(2) + " MB";
+
+  $("docxStatus").textContent =
+    "File selected. Ready to extract.";
+
+  $("docxExtractPreview").value = "";
+  $("extractDocx").disabled = false;
+  $("useDocxBrief").disabled = true;
+});
+
+// Extract Word content.
+async function extractDocxText(file) {
+  if (!window.mammoth) {
+    throw new Error(
+      "Mammoth.js could not load. Check your internet connection.",
+    );
+  }
+
+  let arrayBuffer = await file.arrayBuffer();
+
+  // Convert DOCX to HTML to preserve paragraph and table order.
+  let result = await mammoth.convertToHtml({
+    arrayBuffer,
+  });
+
+  let parser = new DOMParser();
+
+  let doc = parser.parseFromString(
+    result.value,
+    "text/html",
+  );
+
+  let output = [];
+
+  function walk(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      return node.textContent || "";
+    }
+
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      return "";
+    }
+
+    let tag = node.tagName.toLowerCase();
+
+    if (tag === "br") return "\n";
+
+    let children = Array.from(node.childNodes)
+      .map(walk)
+      .join("");
+
+    if (/^h[1-6]$/.test(tag)) {
+      return "\n" + children.trim() + "\n";
+    }
+
+    if (tag === "p" || tag === "div") {
+      return children.trim()
+        ? children.trim() + "\n"
+        : "";
+    }
+
+    if (tag === "li") {
+      return "• " + children.trim() + "\n";
+    }
+
+    if (tag === "tr") {
+      return children.trim() + "\n";
+    }
+
+    if (tag === "td" || tag === "th") {
+      return children.trim() + " | ";
+    }
+
+    return children;
+  }
+
+  Array.from(doc.body.childNodes).forEach((node) => {
+    output.push(walk(node));
+  });
+
+  let text = output
+    .join("")
+    .replace(/\u00a0/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  if (!text) {
+    throw new Error("No extractable text found in this document.");
+  }
+
+  return {
+    text,
+    warnings: result.messages || [],
+  };
+}
+
+// Run extraction.
+$("extractDocx").onclick = async () => {
+  if (!selectedDocxFile) {
+    toast("Please select a DOCX file first.");
+    return;
+  }
+
+  $("extractDocx").disabled = true;
+  $("useDocxBrief").disabled = true;
+
+  $("docxStatus").textContent =
+    "Reading Word document...";
+
+  $("docxExtractPreview").value = "";
+
+  try {
+    let result = await extractDocxText(selectedDocxFile);
+
+    extractedDocxText = result.text;
+
+    $("docxExtractPreview").value = extractedDocxText;
+
+    let wordCount = extractedDocxText
+      .split(/\s+/)
+      .filter(Boolean).length;
+
+    $("docxStatus").textContent =
+      "Extraction complete · " +
+      wordCount +
+      " words · " +
+      result.warnings.length +
+      " conversion message(s).";
+
+    $("useDocxBrief").disabled = false;
+
+    toast("DOCX text extracted successfully.");
+
+    if (result.warnings.length) {
+      console.warn(
+        "DOCX conversion messages:",
+        result.warnings,
+      );
+    }
+  } catch (error) {
+    console.error("DOCX extraction error:", error);
+
+    $("docxStatus").textContent =
+      "Extraction failed: " + error.message;
+
+    toast("Could not extract DOCX text.");
+  } finally {
+    $("extractDocx").disabled = false;
+  }
+};
+
+// Use extracted content as approved brief.
+$("useDocxBrief").onclick = () => {
+  if (!extractedDocxText.trim()) return;
+
+  $("briefCopy").value = extractedDocxText;
+
+  persistInputs();
+
+  $("briefDocxPanel").classList.add("hidden");
+  $("briefPastePanel").classList.remove("hidden");
+
+  $("briefDocxTab").classList.remove("active");
+  $("briefPasteTab").classList.add("active");
+
+  toast("DOCX text added to Approved brief copy.");
+};
+
+// Clear DOCX.
+$("clearDocx").onclick = () => {
+  selectedDocxFile = null;
+  extractedDocxText = "";
+
+  $("docxFile").value = "";
+  $("docxFileInfo").textContent = "No Word file selected.";
+
+  $("docxStatus").textContent =
+    "Word content will be extracted locally in your browser.";
+
+  $("docxExtractPreview").value = "";
+
+  $("extractDocx").disabled = true;
+  $("useDocxBrief").disabled = true;
+};
       ["briefCopy", "ocrLanguage", "briefOnly", "linkOne", "linkTwo"].forEach(
         (id) => $(id).addEventListener("change", persistInputs),
       );
