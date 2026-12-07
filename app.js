@@ -1,17 +1,5 @@
 import { db } from "./firebase.js";
-import {
-  collection,
-  addDoc,
-  doc,
-  updateDoc,
-  deleteDoc,
-  onSnapshot,
-  serverTimestamp,
-  getDocs,
-  getDoc,
-  setDoc,
-  writeBatch,
-} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
+import { collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, getDocs, getDoc, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
 
 // ==================== BASIC UI PROTECTION ====================
 
@@ -65,9 +53,7 @@ function readUiPreferences() {
   try {
     const value = JSON.parse(localStorage.getItem(UI_PREFERENCES_KEY) || "{}");
 
-    return value && typeof value === "object" && !Array.isArray(value)
-      ? value
-      : {};
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
   } catch (err) {
     console.warn("Could not read saved UI preferences:", err);
     return {};
@@ -117,9 +103,7 @@ function restoreTaskFilterPreferences() {
 
     const targetValue = value || fallback;
 
-    if (
-      Array.from(select.options).some((option) => option.value === targetValue)
-    ) {
+    if (Array.from(select.options).some((option) => option.value === targetValue)) {
       select.value = targetValue;
     } else {
       select.value = fallback;
@@ -140,8 +124,7 @@ function restoreTaskFilterPreferences() {
   if ($("taskCustomDate")) {
     $("taskCustomDate").value = saved.customDate || "";
 
-    $("taskCustomDate").style.display =
-      $("taskDateFilter")?.value === "custom" ? "" : "none";
+    $("taskCustomDate").style.display = $("taskDateFilter")?.value === "custom" ? "" : "none";
   }
 }
 
@@ -341,9 +324,7 @@ function renderDataLockCountdown() {
 
   if (!el) return;
 
-  const expiresAt = Number(
-    sessionStorage.getItem(DATA_UNLOCK_EXPIRES_KEY) || 0,
-  );
+  const expiresAt = Number(sessionStorage.getItem(DATA_UNLOCK_EXPIRES_KEY) || 0);
 
   if (!dataUnlocked || !expiresAt) {
     el.textContent = "Locked";
@@ -379,8 +360,7 @@ const DATA_SESSION_MS = DATA_SESSION_MINUTES * 60 * 1000;
 
 const DATA_UNLOCK_EXPIRES_KEY = "worklog-data-unlock-expires-at";
 
-let dataUnlocked =
-  Number(sessionStorage.getItem(DATA_UNLOCK_EXPIRES_KEY) || 0) > Date.now();
+let dataUnlocked = Number(sessionStorage.getItem(DATA_UNLOCK_EXPIRES_KEY) || 0) > Date.now();
 
 let dataLockTimer = null;
 
@@ -455,9 +435,7 @@ function renderTaskDefaultsSettings() {
 
   if (!select) return;
 
-  const clients = [...state.clients].sort((a, b) =>
-    String(a.name || "").localeCompare(String(b.name || "")),
-  );
+  const clients = [...state.clients].sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
 
   select.innerHTML =
     `<option value="">No default client</option>` +
@@ -541,10 +519,7 @@ async function saveWorkHoursSettings(e) {
 
   const dailyTarget = Math.max(0, Number($("dailyTargetMinutes")?.value) || 0);
 
-  const openingFlexi = Math.max(
-    0,
-    Number($("openingFlexiMinutes")?.value) || 0,
-  );
+  const openingFlexi = Math.max(0, Number($("openingFlexiMinutes")?.value) || 0);
 
   try {
     await setDoc(
@@ -630,8 +605,7 @@ const timeAgo = (ts) => {
 
   // Firebase Timestamp-like object
   else if (typeof ts === "object" && Number.isFinite(Number(ts.seconds))) {
-    millis =
-      Number(ts.seconds) * 1000 + Math.floor(Number(ts.nanoseconds || 0) / 1e6);
+    millis = Number(ts.seconds) * 1000 + Math.floor(Number(ts.nanoseconds || 0) / 1e6);
   }
 
   // JavaScript Date
@@ -679,11 +653,7 @@ function getClientTypes(clientId) {
 function getClientFixedTimes(clientId) {
   const client = getClient(clientId);
 
-  if (
-    !client ||
-    !client.fixedTimeTypes ||
-    typeof client.fixedTimeTypes !== "object"
-  ) {
+  if (!client || !client.fixedTimeTypes || typeof client.fixedTimeTypes !== "object") {
     return {};
   }
 
@@ -740,13 +710,7 @@ function getClientByName(name) {
 }
 
 function getAllClientTypes() {
-  return [
-    ...new Set(
-      state.clients.flatMap((client) =>
-        Array.isArray(client.types) ? client.types : [],
-      ),
-    ),
-  ].sort();
+  return [...new Set(state.clients.flatMap((client) => (Array.isArray(client.types) ? client.types : [])))].sort();
 }
 // const taskMinutes = (id) => state.workSessions.filter((x) => x.taskId === id).reduce((s, x) => s + (Number(x.duration) || 0), 0) + state.corrections.filter((x) => x.taskId === id).reduce((s, x) => s + (Number(x.duration) || 0), 0);
 // const normalMinutes = (id) => state.workSessions.filter((x) => x.taskId === id).reduce((s, x) => s + (Number(x.duration) || 0), 0);
@@ -842,9 +806,7 @@ function getWorkDay(date) {
 
 function getWeekWorkDays(date = today()) {
   const dates = new Set(getWeekDates(date));
-  return state.workDays
-    .filter((x) => dates.has(x.date))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  return state.workDays.filter((x) => dates.has(x.date)).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 // function weekFlexiMinutes(date = today()) {
@@ -871,23 +833,15 @@ function getWorkDayFlexiMinutes(day) {
 }
 
 function weekFlexiMinutes(date = today()) {
-  return getWeekWorkDays(date).reduce(
-    (sum, day) => sum + getWorkDayFlexiMinutes(day),
-    0,
-  );
+  return getWeekWorkDays(date).reduce((sum, day) => sum + getWorkDayFlexiMinutes(day), 0);
 }
 
 function weekActualMinutes(date = today()) {
-  return getWeekWorkDays(date).reduce(
-    (sum, day) => sum + (Number(day.actualMinutes) || 0),
-    0,
-  );
+  return getWeekWorkDays(date).reduce((sum, day) => sum + (Number(day.actualMinutes) || 0), 0);
 }
 
 function availableFlexiMinutes(date = today()) {
-  const accumulatedFlexi = state.workDays
-    .filter((day) => day.date && day.date <= date)
-    .reduce((sum, day) => sum + getWorkDayFlexiMinutes(day), 0);
+  const accumulatedFlexi = state.workDays.filter((day) => day.date && day.date <= date).reduce((sum, day) => sum + getWorkDayFlexiMinutes(day), 0);
 
   return openingFlexiMinutes + accumulatedFlexi;
 }
@@ -1050,9 +1004,7 @@ function getNotificationContainer() {
 }
 
 function notify(message, type = "success", duration = 3200) {
-  const normalizedType = ["success", "error", "warning", "info"].includes(type)
-    ? type
-    : "info";
+  const normalizedType = ["success", "error", "warning", "info"].includes(type) ? type : "info";
 
   ensureNotificationToastStyles();
 
@@ -1109,7 +1061,6 @@ function notify(message, type = "success", duration = 3200) {
   return item;
 }
 
-
 function openModal(id) {
   $(id)?.classList.remove("hidden");
 }
@@ -1122,16 +1073,12 @@ function statusBadge(status) {
 }
 
 function taskDates(id) {
-  const dates = [...state.workSessions, ...state.corrections]
-    .filter((x) => x.taskId === id && x.date)
-    .map((x) => x.date);
+  const dates = [...state.workSessions, ...state.corrections].filter((x) => x.taskId === id && x.date).map((x) => x.date);
 
   return [...new Set(dates)].sort().reverse();
 }
 function lastActivity(id) {
-  const a = state.activities
-    .filter((x) => x.taskId === id)
-    .sort((x, y) => dateValue(y.createdAt) - dateValue(x.createdAt))[0];
+  const a = state.activities.filter((x) => x.taskId === id).sort((x, y) => dateValue(y.createdAt) - dateValue(x.createdAt))[0];
   return a ? timeAgo(a.createdAt) : "No activity yet";
 }
 function dateValue(ts) {
@@ -1146,9 +1093,7 @@ function dateValue(ts) {
   }
 
   if (typeof ts === "object" && Number.isFinite(Number(ts.seconds))) {
-    return (
-      Number(ts.seconds) * 1000 + Math.floor(Number(ts.nanoseconds || 0) / 1e6)
-    );
+    return Number(ts.seconds) * 1000 + Math.floor(Number(ts.nanoseconds || 0) / 1e6);
   }
 
   if (ts instanceof Date) {
@@ -1184,23 +1129,16 @@ function getTaskTimeSummary(taskOrId) {
 
   // Normal WorkLog entries only.
   // "fixed" shadow WorkLog must not be counted.
-  const workLogSessions = state.workSessions.filter(
-    (x) => x.taskId === task.id && x.source !== "fixed",
-  );
+  const workLogSessions = state.workSessions.filter((x) => x.taskId === task.id && x.source !== "fixed");
 
   // Actual WorkLog duration
-  const workLogDurationMinutes = workLogSessions.reduce(
-    (sum, x) => sum + (Number(x.duration) || 0),
-    0,
-  );
+  const workLogDurationMinutes = workLogSessions.reduce((sum, x) => sum + (Number(x.duration) || 0), 0);
 
   // Required Time is ONE current value stored on the task.
   // It is NOT summed from individual WorkLog entries.
   const workLogRequiredMinutes = Math.max(0, Number(task.requiredMinutes) || 0);
 
-  const correctionMinutesValue = state.corrections
-    .filter((x) => x.taskId === task.id)
-    .reduce((sum, x) => sum + (Number(x.duration) || 0), 0);
+  const correctionMinutesValue = state.corrections.filter((x) => x.taskId === task.id).reduce((sum, x) => sum + (Number(x.duration) || 0), 0);
 
   const loggedMinutes = Math.max(0, Number(task.loggedMinutes) || 0);
 
@@ -1281,9 +1219,7 @@ const normalMinutes = (id) => {
 };
 
 const correctionMinutes = (id) => {
-  return state.corrections
-    .filter((x) => x.taskId === id)
-    .reduce((sum, x) => sum + (Number(x.duration) || 0), 0);
+  return state.corrections.filter((x) => x.taskId === id).reduce((sum, x) => sum + (Number(x.duration) || 0), 0);
 };
 // function renderTask(task, compact = false) {
 //   const total = taskMinutes(task.id),
@@ -1532,24 +1468,13 @@ function renderTask(task, compact = false, comboSubtask = false) {
 
   // Prefer the latest actual WorkLog / Correction date.
   // If there is no work record yet, use the Task creation date.
-  const createdDate = task.createdAt
-    ? dateToLocalString(new Date(dateValue(task.createdAt)))
-    : "";
+  const createdDate = task.createdAt ? dateToLocalString(new Date(dateValue(task.createdAt))) : "";
 
   const firstWorkDate = dates.length ? dates[0] : createdDate;
 
   const worked = firstWorkDate ? shortDate(firstWorkDate) : "No work date yet";
 
-  const {
-    fixedMinutes,
-    isFixedTask,
-    workLogDurationMinutes,
-    workLogRequiredMinutes,
-    correctionMinutes: taskCorrectionMinutes,
-    requiredMinutes,
-    loggedMinutes,
-    remainingMinutes,
-  } = summary;
+  const { fixedMinutes, isFixedTask, workLogDurationMinutes, workLogRequiredMinutes, correctionMinutes: taskCorrectionMinutes, requiredMinutes, loggedMinutes, remainingMinutes } = summary;
 
   /*
    * Fixed Time:
@@ -1595,16 +1520,10 @@ function renderTask(task, compact = false, comboSubtask = false) {
   if (statusRequiredMinutes > 0 && loggedMinutes <= 0) {
     logStatus = "NOT LOGGED";
     logStatusClass = "not-logged";
-  } else if (
-    statusRequiredMinutes > 0 &&
-    loggedMinutes < statusRequiredMinutes
-  ) {
+  } else if (statusRequiredMinutes > 0 && loggedMinutes < statusRequiredMinutes) {
     logStatus = "INCOMPLETE";
     logStatusClass = "incomplete";
-  } else if (
-    statusRequiredMinutes > 0 &&
-    loggedMinutes >= statusRequiredMinutes
-  ) {
+  } else if (statusRequiredMinutes > 0 && loggedMinutes >= statusRequiredMinutes) {
     logStatus = "LOGGED";
     logStatusClass = "complete";
   }
@@ -1963,9 +1882,7 @@ function renderTaskBoardControls(types) {
 
   const selectedCount = selectedTaskIds.size;
 
-  const allSelected =
-    currentVisibleTaskIds.length > 0 &&
-    currentVisibleTaskIds.every((id) => selectedTaskIds.has(id));
+  const allSelected = currentVisibleTaskIds.length > 0 && currentVisibleTaskIds.every((id) => selectedTaskIds.has(id));
 
   controls.innerHTML = `
 
@@ -2040,7 +1957,7 @@ function renderTaskBoardControls(types) {
     <div class="task-bulk-toolbar">
 
      ${
-taskViewMode === "asset"
+       taskViewMode === "asset"
          ? `
       <label class="task-select-all">
 
@@ -2113,9 +2030,7 @@ Select visible
 
 async function bulkQuickLogVisibleTasks() {
   // Chỉ lấy task đang hiển thị sau khi áp dụng bộ lọc.
-  const visibleTasks = currentVisibleTaskIds
-    .map((id) => getTask(id))
-    .filter((task) => task && task.status !== STATUS.ARCHIVED);
+  const visibleTasks = currentVisibleTaskIds.map((id) => getTask(id)).filter((task) => task && task.status !== STATUS.ARCHIVED);
 
   // Chỉ xử lý task còn thiếu Logged Time.
   // Bao gồm cả Fixed Time.
@@ -2124,26 +2039,14 @@ async function bulkQuickLogVisibleTasks() {
       task,
       summary: getTaskTimeSummary(task),
     }))
-    .filter(({ summary }) =>
-      summary.requiredMinutes > summary.loggedMinutes
-    );
+    .filter(({ summary }) => summary.requiredMinutes > summary.loggedMinutes);
 
   if (!eligible.length) {
-    notify(
-      "No remaining time to Quick Log in the current filtered tasks.",
-      "info"
-    );
+    notify("No remaining time to Quick Log in the current filtered tasks.", "info");
     return;
   }
 
-  const totalRemaining = eligible.reduce(
-    (sum, item) =>
-      sum + Math.max(
-        0,
-        item.summary.requiredMinutes - item.summary.loggedMinutes
-      ),
-    0
-  );
+  const totalRemaining = eligible.reduce((sum, item) => sum + Math.max(0, item.summary.requiredMinutes - item.summary.loggedMinutes), 0);
 
   confirmAction(
     "Quick Log visible tasks?",
@@ -2170,15 +2073,9 @@ async function bulkQuickLogVisibleTasks() {
         const batch = writeBatch(db);
 
         chunk.forEach(({ task, summary }) => {
-          const required = Math.max(
-            0,
-            Number(summary.requiredMinutes) || 0
-          );
+          const required = Math.max(0, Number(summary.requiredMinutes) || 0);
 
-          const remaining = Math.max(
-            0,
-            required - (Number(summary.loggedMinutes) || 0)
-          );
+          const remaining = Math.max(0, required - (Number(summary.loggedMinutes) || 0));
 
           if (remaining <= 0) return;
 
@@ -2212,17 +2109,12 @@ async function bulkQuickLogVisibleTasks() {
       }
 
       if (failedCount) {
-        notify(
-          `Quick Logged ${successCount} task(s); ${failedCount} failed.`,
-          "warning"
-        );
+        notify(`Quick Logged ${successCount} task(s); ${failedCount} failed.`, "warning");
       } else {
-        notify(
-          `Quick Logged ${successCount} task(s) successfully.`
-        );
+        notify(`Quick Logged ${successCount} task(s) successfully.`);
       }
     },
-    "Quick Log"
+    "Quick Log",
   );
 }
 
@@ -2234,9 +2126,7 @@ async function bulkChangeTaskStatus() {
   const statusSelect = $("taskBulkStatus");
   const newStatus = statusSelect?.value || "";
 
-  const ids = [...selectedTaskIds].filter((id) =>
-    currentVisibleTaskIds.includes(id),
-  );
+  const ids = [...selectedTaskIds].filter((id) => currentVisibleTaskIds.includes(id));
 
   if (!ids.length) {
     return notify("Please select at least one task.", "warning");
@@ -2300,10 +2190,10 @@ async function applyBulkTaskStatus(tasksToUpdate, newStatus, targetMeta) {
         bulk: true,
       });
       await updateDoc(doc(db, "tasks", task.id), {
-  status: newStatus,
-  statusChangedAt: serverTimestamp(),
-  updatedAt: serverTimestamp(),
-});
+        status: newStatus,
+        statusChangedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
 
       successCount++;
     } catch (err) {
@@ -2374,21 +2264,18 @@ function renderComboBoard(tasks, container) {
       const timeMode = combo?.timeMode || "fixed";
       const isIndividual = timeMode === "individual";
 
-      const totalMinutes = subtasks.reduce((sum, task) => {
-        const minutes = isIndividual
-          ? Number(task.requiredMinutes) || 0
-          : Number(task.fixedMinutes) || 0;
+      // Calculate total and logged time for all Subtasks.
+      const comboTimeSummaries = subtasks.map((task) => getTaskTimeSummary(task));
 
-        return sum + minutes;
-      }, 0);
+      const totalMinutes = comboTimeSummaries.reduce((sum, summary) => sum + (Number(summary.requiredMinutes) || 0), 0);
 
-      const timeLabel = isIndividual ? "Total Required Time" : "Fixed Time";
+      const loggedMinutes = comboTimeSummaries.reduce((sum, summary) => sum + (Number(summary.loggedMinutes) || 0), 0);
+
+      const timeLabel = isIndividual ? "Total Required Time" : "Total Fixed Time";
 
       const isExpanded = expandedComboIds.has(comboId);
 
-      const allComboSelected =
-        subtasks.length > 0 &&
-        subtasks.every((task) => selectedTaskIds.has(task.id));
+      const allComboSelected = subtasks.length > 0 && subtasks.every((task) => selectedTaskIds.has(task.id));
 
       return `
         <section class="combo-card">
@@ -2401,11 +2288,7 @@ function renderComboBoard(tasks, container) {
 
               <h3>${escapeHtml(name)}</h3>
 
-${
-  combo?.note
-    ? `<div class="combo-main-note">${escapeHtml(combo.note)}</div>`
-    : ""
-}
+${combo?.note ? `<div class="combo-main-note">${escapeHtml(combo.note)}</div>` : ""}
 
               <div class="combo-meta">
                 <span>${escapeHtml(clientName)}</span>
@@ -2414,12 +2297,14 @@ ${
                 <span>·</span>
                 <span>${escapeHtml(date)}</span>
               </div>
-
-              <div class="combo-summary">
-                <span>${subtasks.length} Subtasks</span>
-                <span>·</span>
-                <span>${timeLabel}: ${formatDuration(totalMinutes)}</span>
-              </div>
+<div class="combo-summary">
+  <span>${subtasks.length} Subtasks</span>
+  <span>·</span>
+  <span>
+    Logged: ${formatDuration(loggedMinutes)} /
+    ${timeLabel}: ${formatDuration(totalMinutes)}
+  </span>
+</div>
 
             </div>
 
@@ -2436,7 +2321,7 @@ ${
 
   ${
     mainUrl
-                  ? `
+      ? `
                     <a
                       class="combo-link-btn"
                       href="${escapeHtml(mainUrl)}"
@@ -2454,8 +2339,8 @@ ${
                       Copy Link
                     </button>
                   `
-                  : ""
-              }
+      : ""
+  }
 
               <button
                 type="button"
@@ -2561,15 +2446,7 @@ function renderTasks() {
   // SEARCH
   if (q) {
     tasks = tasks.filter((t) =>
-      [
-        t.title,
-        t.project,
-        t.note,
-        t.type,
-        t.url,
-        t.comboName,
-        t.countryCode,
-      ].some((value) =>
+      [t.title, t.project, t.note, t.type, t.url, t.comboName, t.countryCode].some((value) =>
         String(value || "")
           .toLowerCase()
           .includes(q),
@@ -2612,10 +2489,7 @@ function renderTasks() {
       return dateB.localeCompare(dateA);
     }
 
-    return (
-      dateValue(b.updatedAt || b.createdAt) -
-      dateValue(a.updatedAt || a.createdAt)
-    );
+    return dateValue(b.updatedAt || b.createdAt) - dateValue(a.updatedAt || a.createdAt);
   });
 
   const container = $("tasksList");
@@ -2677,28 +2551,16 @@ function renderTasks() {
 
   // KEEP ONLY VISIBLE SELECTIONS
   if (taskViewMode === "combo") {
-    currentVisibleTaskIds = tasks
-      .filter((task) => Boolean(task.comboId))
-      .map((task) => task.id);
+    currentVisibleTaskIds = tasks.filter((task) => Boolean(task.comboId)).map((task) => task.id);
   } else {
     currentVisibleTaskIds = tasks.map((task) => task.id);
   }
 
   if (taskViewMode === "asset" && selectedAssetType !== "all") {
-    currentVisibleTaskIds = tasks
-      .filter(
-        (task) =>
-          (String(task.type || "").trim() || "Other") === selectedAssetType,
-      )
-      .map((task) => task.id);
+    currentVisibleTaskIds = tasks.filter((task) => (String(task.type || "").trim() || "Other") === selectedAssetType).map((task) => task.id);
   }
   if (taskViewMode === "asset" && selectedAssetType !== "all") {
-    currentVisibleTaskIds = tasks
-      .filter(
-        (task) =>
-          (String(task.type || "").trim() || "Other") === selectedAssetType,
-      )
-      .map((task) => task.id);
+    currentVisibleTaskIds = tasks.filter((task) => (String(task.type || "").trim() || "Other") === selectedAssetType).map((task) => task.id);
   }
 
   [...selectedTaskIds].forEach((id) => {
@@ -2722,13 +2584,7 @@ function renderTasks() {
   // ========================================
 
   if (taskViewMode === "status") {
-    const statusOrder = [
-      STATUS.OPEN,
-      STATUS.IN_PRODUCTION,
-      STATUS.IN_APPROVAL,
-      STATUS.EXECUTION_PROOF,
-      STATUS.COMPLETED,
-    ];
+    const statusOrder = [STATUS.OPEN, STATUS.IN_PRODUCTION, STATUS.IN_APPROVAL, STATUS.EXECUTION_PROOF, STATUS.COMPLETED];
 
     container.innerHTML = `
 
@@ -2809,10 +2665,7 @@ function renderTasks() {
     let visibleTasks = tasks;
 
     if (selectedAssetType !== "all") {
-      visibleTasks = tasks.filter(
-        (task) =>
-          (String(task.type || "").trim() || "Other") === selectedAssetType,
-      );
+      visibleTasks = tasks.filter((task) => (String(task.type || "").trim() || "Other") === selectedAssetType);
     }
 
     container.innerHTML = `
@@ -4418,9 +4271,7 @@ function taskMatchesDateFilter(task, filter, customDate = "") {
   const workDates = taskDates(task.id);
 
   // Combo Main Ticket Date is also a valid filter date.
-  const combo = task.comboId
-    ? state.combos.find((item) => item.id === task.comboId)
-    : null;
+  const combo = task.comboId ? state.combos.find((item) => item.id === task.comboId) : null;
 
   const baseDate = combo?.date || task.fixedDate || "";
 
@@ -4446,32 +4297,18 @@ function taskMatchesDateFilter(task, filter, customDate = "") {
 function renderDashboardTasks() {
   const tasks = state.tasks
     .filter((t) => t.status !== STATUS.ARCHIVED)
-    .sort(
-      (a, b) =>
-        dateValue(b.updatedAt || b.createdAt) -
-        dateValue(a.updatedAt || a.createdAt),
-    )
+    .sort((a, b) => dateValue(b.updatedAt || b.createdAt) - dateValue(a.updatedAt || a.createdAt))
     .slice(0, 5);
-  $("dashboardTasks").innerHTML = tasks.length
-    ? tasks.map((t) => renderTask(t, true)).join("")
-    : `<div class="empty-state"><div class="empty-title">No tasks yet</div><div class="empty-text">Create your first task to get started.</div></div>`;
+  $("dashboardTasks").innerHTML = tasks.length ? tasks.map((t) => renderTask(t, true)).join("") : `<div class="empty-state"><div class="empty-title">No tasks yet</div><div class="empty-text">Create your first task to get started.</div></div>`;
 }
 
 function renderToday() {
   const date = today();
-  const entries = [
-    ...state.workSessions
-      .filter((x) => x.date === date)
-      .map((x) => ({ ...x, kind: "normal" })),
-    ...state.corrections
-      .filter((x) => x.date === date)
-      .map((x) => ({ ...x, kind: "correction" })),
-  ].sort((a, b) => dateValue(b.createdAt) - dateValue(a.createdAt));
+  const entries = [...state.workSessions.filter((x) => x.date === date).map((x) => ({ ...x, kind: "normal" })), ...state.corrections.filter((x) => x.date === date).map((x) => ({ ...x, kind: "correction" }))].sort((a, b) => dateValue(b.createdAt) - dateValue(a.createdAt));
   const total = entries.reduce((s, x) => s + (Number(x.duration) || 0), 0);
   $("todayTimelineTotal").textContent = formatDuration(total);
   if (!entries.length) {
-    $("todayWorkList").innerHTML =
-      `<div class="empty-state"><div class="empty-title">No work logged today</div><div class="empty-text">Add time to a task and your daily timeline will appear here.</div></div>`;
+    $("todayWorkList").innerHTML = `<div class="empty-state"><div class="empty-title">No work logged today</div><div class="empty-text">Add time to a task and your daily timeline will appear here.</div></div>`;
     return;
   }
   const groups = [];
@@ -4598,7 +4435,6 @@ function activityLabel(a) {
   return "Task created";
 }
 
-
 // ========================================
 // TASK HEALTH MONITOR
 // ========================================
@@ -4609,32 +4445,17 @@ function getTaskLastStatusChange(task) {
   }
 
   // Hỗ trợ task cũ chưa có statusChangedAt.
-  const latestStatusActivity = state.activities
-    .filter(
-      (activity) =>
-        activity.taskId === task?.id &&
-        activity.action === "status_changed"
-    )
-    .sort(
-      (a, b) =>
-        dateValue(b.createdAt) - dateValue(a.createdAt)
-    )[0];
+  const latestStatusActivity = state.activities.filter((activity) => activity.taskId === task?.id && activity.action === "status_changed").sort((a, b) => dateValue(b.createdAt) - dateValue(a.createdAt))[0];
 
   // Nếu chưa từng đổi Status thì lấy ngày tạo task.
-  return dateValue(
-    latestStatusActivity?.createdAt || task?.createdAt
-  );
+  return dateValue(latestStatusActivity?.createdAt || task?.createdAt);
 }
 
 // Kiểm tra Task đã có Work Log thực tế hay chưa.
 function taskHasWorkHours(task) {
-  const hasSession = state.workSessions.some(
-    (entry) => entry.taskId === task.id,
-  );
+  const hasSession = state.workSessions.some((entry) => entry.taskId === task.id);
 
-  const hasCorrection = state.corrections.some(
-    (entry) => entry.taskId === task.id,
-  );
+  const hasCorrection = state.corrections.some((entry) => entry.taskId === task.id);
 
   return hasSession || hasCorrection;
 }
@@ -4795,8 +4616,6 @@ function ensureTaskHealthStyles() {
   document.head.appendChild(style);
 }
 
-
-
 function updateDashboard() {
   const d = today();
   const normal = state.workSessions.filter((x) => x.date === d);
@@ -4809,9 +4628,7 @@ function updateDashboard() {
 
   const total = nm + cm;
 
-  const ids = new Set(
-    [...normal, ...corr].map((x) => x.taskId).filter((id) => getTask(id)),
-  );
+  const ids = new Set([...normal, ...corr].map((x) => x.taskId).filter((id) => getTask(id)));
 
   $("statTodayTime").textContent = formatDuration(total);
 
@@ -4819,16 +4636,9 @@ function updateDashboard() {
 
   $("statCorrections").textContent = corr.length;
 
-  const activeStatuses = [
-    STATUS.OPEN,
-    STATUS.IN_PRODUCTION,
-    STATUS.IN_APPROVAL,
-    STATUS.EXECUTION_PROOF,
-  ];
+  const activeStatuses = [STATUS.OPEN, STATUS.IN_PRODUCTION, STATUS.IN_APPROVAL, STATUS.EXECUTION_PROOF];
 
-  $("statOpenTasks").textContent = state.tasks.filter((t) =>
-    activeStatuses.includes(t.status),
-  ).length;
+  $("statOpenTasks").textContent = state.tasks.filter((t) => activeStatuses.includes(t.status)).length;
 
   $("summaryWorked").textContent = formatDuration(total);
 
@@ -4907,12 +4717,10 @@ function ensureWorkWeekNavigation() {
     changeSelectedWorkWeek(1);
   };
 
-  nav
-    .querySelector('[data-week-nav="current"]')
-    ?.addEventListener("click", () => {
-      selectedWorkWeekDate = today();
-      renderWorkHours();
-    });
+  nav.querySelector('[data-week-nav="current"]')?.addEventListener("click", () => {
+    selectedWorkWeekDate = today();
+    renderWorkHours();
+  });
 }
 
 function changeSelectedWorkWeek(offset) {
@@ -5011,14 +4819,11 @@ function renderWorkHours() {
   // SELECTED WEEK DATA
   // =========================
 
-  $("workWeekActual").textContent = formatDuration(
-    weekActualMinutes(selectedDate),
-  );
+  $("workWeekActual").textContent = formatDuration(weekActualMinutes(selectedDate));
 
   $("flexiWeekAdded").textContent = formatFlexi(weekFlexiMinutes(selectedDate));
 
-  $("workWeekFlexi").textContent =
-    `${formatFlexi(weekFlexiMinutes(selectedDate))} flexi`;
+  $("workWeekFlexi").textContent = `${formatFlexi(weekFlexiMinutes(selectedDate))} flexi`;
 
   // =========================
   // CURRENT FLEXI BALANCE
@@ -5030,22 +4835,16 @@ function renderWorkHours() {
   // Dashboard Flexi Balance follows the selected week
   const selectedWeekEnd = getSunday(selectedDate);
 
-  $("flexiAvailable").textContent = formatFlexi(
-    availableFlexiMinutes(selectedWeekEnd),
-  );
+  $("flexiAvailable").textContent = formatFlexi(availableFlexiMinutes(selectedWeekEnd));
 
-  $("workAvailableFlexi").textContent = formatFlexi(
-    availableFlexiMinutes(todayDate),
-  );
+  $("workAvailableFlexi").textContent = formatFlexi(availableFlexiMinutes(todayDate));
 
   // $("workFlexiHelper").textContent =
   //   `${formatFlexi(openingFlexiMinutes)} opening + ${formatFlexi(weekFlexiMinutes(todayDate))} this week`;
 
-  const accumulatedFlexi =
-    availableFlexiMinutes(todayDate) - openingFlexiMinutes;
+  const accumulatedFlexi = availableFlexiMinutes(todayDate) - openingFlexiMinutes;
 
-  $("workFlexiHelper").textContent =
-    `${formatFlexi(openingFlexiMinutes)} opening + ${formatFlexi(accumulatedFlexi)} accumulated`;
+  $("workFlexiHelper").textContent = `${formatFlexi(openingFlexiMinutes)} opening + ${formatFlexi(accumulatedFlexi)} accumulated`;
 
   // =========================
   // WEEK LABEL
@@ -5054,8 +4853,7 @@ function renderWorkHours() {
   const monday = getMonday(selectedDate);
   const sunday = getSunday(selectedDate);
 
-  $("workWeekLabel").textContent =
-    `${dateLabel(monday)} → ${dateLabel(sunday)}`;
+  $("workWeekLabel").textContent = `${dateLabel(monday)} → ${dateLabel(sunday)}`;
 
   // =========================
   // RENDER
@@ -5196,18 +4994,9 @@ function renderWorkWeekTable(date = today()) {
         `;
       }
 
-      const calc = calculateWorkDay(
-        item.checkIn,
-        item.checkOut,
-        item.lunchMinutes,
-      );
+      const calc = calculateWorkDay(item.checkIn, item.checkOut, item.lunchMinutes);
 
-      const flexiClass =
-        calc.flexiMinutes > 0
-          ? "flexi-positive"
-          : calc.flexiMinutes < 0
-            ? "below-target"
-            : "";
+      const flexiClass = calc.flexiMinutes > 0 ? "flexi-positive" : calc.flexiMinutes < 0 ? "below-target" : "";
 
       return `
         <tr>
@@ -5376,17 +5165,16 @@ function openWorkDayModal(date = today()) {
   ensureWorkDayLeaveOption();
 
   $("workDayDate").value = date;
-$("workDayCheckIn").value = item?.checkIn || "";
-$("workDayCheckOut").value = item?.checkOut || "";
-$("workDayLunch").value = item?.lunchMinutes ?? 60;
+  $("workDayCheckIn").value = item?.checkIn || "";
+  $("workDayCheckOut").value = item?.checkOut || "";
+  $("workDayLunch").value = item?.lunchMinutes ?? 60;
 
-// Existing saved Check-out must not be overwritten automatically.
-$("workDayCheckOut").dataset.autoGenerated = "false";
+  // Existing saved Check-out must not be overwritten automatically.
+  $("workDayCheckOut").dataset.autoGenerated = "false";
 
   $("workDayIsLeave").checked = Boolean(item?.isLeave);
 
-  $("workDayModalTitle").textContent =
-    date === today() ? "Today's Work Hours" : `Work Hours · ${dateLabel(date)}`;
+  $("workDayModalTitle").textContent = date === today() ? "Today's Work Hours" : `Work Hours · ${dateLabel(date)}`;
 
   updateWorkDayPreview();
 
@@ -5421,10 +5209,7 @@ function syncAutoWorkDayCheckOut() {
   const lunchMinutes = Math.max(0, Number(lunch?.value) || 0);
   const targetMinutes = dailyTargetMinutes || 480;
 
-  checkOut.value = addMinutesToTime(
-    checkIn.value,
-    targetMinutes + lunchMinutes
-  );
+  checkOut.value = addMinutesToTime(checkIn.value, targetMinutes + lunchMinutes);
 
   checkOut.dataset.autoGenerated = "true";
 }
@@ -5464,8 +5249,7 @@ function updateWorkDayPreview() {
   const calc = calculateWorkDay(checkIn.value, checkOut.value, lunch.value);
 
   if (!calc.valid) {
-    $("workDayPreview").innerHTML =
-      "Enter check-in and check-out to see the calculation.";
+    $("workDayPreview").innerHTML = "Enter check-in and check-out to see the calculation.";
 
     return;
   }
@@ -5568,11 +5352,7 @@ async function saveWorkDay(e) {
 
     closeModal("workDayModal");
 
-    notify(
-      isLeave
-        ? "Leave day saved. 8h deducted from Flexi."
-        : "Work hours saved.",
-    );
+    notify(isLeave ? "Leave day saved. 8h deducted from Flexi." : "Work hours saved.");
 
     renderWorkHours();
   } catch (err) {
@@ -5589,9 +5369,7 @@ function populateTaskClients(selectedClientId = "") {
 
   if (!select) return;
 
-  const clients = [...state.clients].sort((a, b) =>
-    String(a.name || "").localeCompare(String(b.name || "")),
-  );
+  const clients = [...state.clients].sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
 
   select.innerHTML =
     `<option value="">Select client</option>` +
@@ -5604,10 +5382,7 @@ function populateTaskClients(selectedClientId = "") {
       )
       .join("");
 
-  if (
-    selectedClientId &&
-    clients.some((client) => client.id === selectedClientId)
-  ) {
+  if (selectedClientId && clients.some((client) => client.id === selectedClientId)) {
     select.value = selectedClientId;
   }
 }
@@ -5663,12 +5438,7 @@ function populateTaskTypeFilter() {
    * Include configured client types
    * + legacy types still used by old tasks.
    */
-  const types = [
-    ...new Set([
-      ...getAllClientTypes(),
-      ...state.tasks.map((task) => task.type).filter(Boolean),
-    ]),
-  ].sort();
+  const types = [...new Set([...getAllClientTypes(), ...state.tasks.map((task) => task.type).filter(Boolean)])].sort();
 
   select.innerHTML =
     `<option value="all">All types</option>` +
@@ -5712,10 +5482,7 @@ function populateTaskStatusFilter() {
       )
       .join("");
 
-  if (
-    selectedStatus === "all" ||
-    statuses.some((status) => status.value === selectedStatus)
-  ) {
+  if (selectedStatus === "all" || statuses.some((status) => status.value === selectedStatus)) {
     select.value = selectedStatus;
   } else {
     select.value = "all";
@@ -5750,10 +5517,7 @@ function populateTaskLogFilter() {
       )
       .join("");
 
-  if (
-    selectedLog === "all" ||
-    options.some((option) => option.value === selectedLog)
-  ) {
+  if (selectedLog === "all" || options.some((option) => option.value === selectedLog)) {
     select.value = selectedLog;
   } else {
     select.value = "all";
@@ -5803,9 +5567,7 @@ function renderClients() {
     return;
   }
 
-  const clients = [...state.clients].sort((a, b) =>
-    String(a.name || "").localeCompare(String(b.name || "")),
-  );
+  const clients = [...state.clients].sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
 
   container.innerHTML = clients
     .map((client) => {
@@ -5850,10 +5612,7 @@ function renderClients() {
               types.length
                 ? types
                     .map((type) => {
-                      const fixedMinutes = getFixedMinutesPerAsset(
-                        client.id,
-                        type,
-                      );
+                      const fixedMinutes = getFixedMinutesPerAsset(client.id, type);
 
                       return `
       <span class="client-type-chip">
@@ -5884,25 +5643,21 @@ function renderClients() {
     })
     .join("");
 
-  container
-    .querySelectorAll('[data-client-action="edit"]')
-    .forEach((button) => {
-      button.onclick = () => {
-        const client = getClient(button.dataset.clientId);
+  container.querySelectorAll('[data-client-action="edit"]').forEach((button) => {
+    button.onclick = () => {
+      const client = getClient(button.dataset.clientId);
 
-        if (client) {
-          openClientModal(client);
-        }
-      };
-    });
+      if (client) {
+        openClientModal(client);
+      }
+    };
+  });
 
-  container
-    .querySelectorAll('[data-client-action="delete"]')
-    .forEach((button) => {
-      button.onclick = () => {
-        deleteClient(button.dataset.clientId);
-      };
-    });
+  container.querySelectorAll('[data-client-action="delete"]').forEach((button) => {
+    button.onclick = () => {
+      deleteClient(button.dataset.clientId);
+    };
+  });
 }
 
 function renderClientTypeDraft() {
@@ -5922,10 +5677,7 @@ function renderClientTypeDraft() {
 
   container.innerHTML = clientTypesDraft
     .map((type, index) => {
-      const fixedEnabled = Object.prototype.hasOwnProperty.call(
-        clientFixedTimesDraft,
-        type,
-      );
+      const fixedEnabled = Object.prototype.hasOwnProperty.call(clientFixedTimesDraft, type);
 
       const minutes = Number(clientFixedTimesDraft[type]) || 0;
 
@@ -6019,9 +5771,7 @@ function renderClientTypeDraft() {
          * For legacy types, use the old global
          * Fixed Time value as the initial value.
          */
-        if (
-          !Object.prototype.hasOwnProperty.call(clientFixedTimesDraft, type)
-        ) {
+        if (!Object.prototype.hasOwnProperty.call(clientFixedTimesDraft, type)) {
           clientFixedTimesDraft[type] = Number(FIXED_ASSET_TIMES[type]) || 0;
         }
       } else {
@@ -6064,11 +5814,7 @@ function openClientModal(client = null) {
    */
   clientFixedTimesDraft = {};
 
-  if (
-    client &&
-    client.fixedTimeTypes &&
-    typeof client.fixedTimeTypes === "object"
-  ) {
+  if (client && client.fixedTimeTypes && typeof client.fixedTimeTypes === "object") {
     Object.entries(client.fixedTimeTypes).forEach(([type, value]) => {
       if (clientTypesDraft.includes(type)) {
         const minutes = Math.max(0, Number(value) || 0);
@@ -6109,9 +5855,7 @@ function addClientType() {
     return notify("Enter a task type first.", "warning");
   }
 
-  const exists = clientTypesDraft.some(
-    (type) => type.toLowerCase() === value.toLowerCase(),
-  );
+  const exists = clientTypesDraft.some((type) => type.toLowerCase() === value.toLowerCase());
 
   if (exists) {
     return notify("This task type already exists.", "warning");
@@ -6259,10 +6003,7 @@ async function deleteClient(clientId) {
   );
 
   if (affectedTasks.length) {
-    return notify(
-      `Cannot delete "${client.name}" because ${affectedTasks.length} task(s) are using this client.`,
-      "warning",
-    );
+    return notify(`Cannot delete "${client.name}" because ${affectedTasks.length} task(s) are using this client.`, "warning");
   }
 
   state.pendingConfirm = async () => {
@@ -6279,12 +6020,7 @@ async function deleteClient(clientId) {
     }
   };
 
-confirmAction(
-  "Delete Client",
-  `Delete "${client.name}" and all of its task type settings?`,
-  state.pendingConfirm,
-  "Delete"
-);
+  confirmAction("Delete Client", `Delete "${client.name}" and all of its task type settings?`, state.pendingConfirm, "Delete");
 }
 
 function fillSelects() {
@@ -6309,14 +6045,7 @@ function fillSelects() {
 
 const ACTIVE_PAGE_STORAGE_KEY = "worklog_active_page";
 
-const VALID_APP_PAGES = [
-  "dashboard",
-  "work-hours",
-  "tasks",
-  "reports",
-  "tools",
-  "settings",
-];
+const VALID_APP_PAGES = ["dashboard", "work-hours", "tasks", "reports", "tools", "settings"];
 
 const TOOL_REGISTRY = [
   {
@@ -6349,7 +6078,7 @@ const TOOL_REGISTRY = [
     icon: "🔍",
     path: "./tools/QC/index.html",
   },
-   {
+  {
     id: "ACMP tool",
     name: "ACMP tool",
     icon: "🔍",
@@ -6373,7 +6102,7 @@ function saveToolTabsState() {
       JSON.stringify({
         openTabs: openToolTabs.map((tool) => tool.id),
         activeTab: activeToolTabId,
-      })
+      }),
     );
   } catch (err) {
     console.warn("Could not save tool tabs:", err);
@@ -6387,7 +6116,9 @@ function renderToolTabs() {
 
   if (!tabsContainer || !panelsContainer) return;
 
-  tabsContainer.innerHTML = openToolTabs.map((tool) => `
+  tabsContainer.innerHTML = openToolTabs
+    .map(
+      (tool) => `
     <div
       class="tool-tab ${tool.id === activeToolTabId ? "active" : ""}"
       data-tool-tab="${escapeHtml(tool.id)}"
@@ -6408,13 +6139,12 @@ function renderToolTabs() {
         title="Close tab"
       >×</button>
     </div>
-  `).join("");
+  `,
+    )
+    .join("");
 
   panelsContainer.querySelectorAll(".tool-tab-panel").forEach((panel) => {
-    panel.classList.toggle(
-      "active",
-      panel.dataset.toolPanel === activeToolTabId
-    );
+    panel.classList.toggle("active", panel.dataset.toolPanel === activeToolTabId);
   });
 
   if (emptyState) {
@@ -6429,12 +6159,12 @@ function renderToolAddMenu() {
 
   if (!menu) return;
 
-  const availableTools = TOOL_REGISTRY.filter(
-    (tool) => !openToolTabs.some((opened) => opened.id === tool.id)
-  );
+  const availableTools = TOOL_REGISTRY.filter((tool) => !openToolTabs.some((opened) => opened.id === tool.id));
 
   menu.innerHTML = availableTools.length
-    ? availableTools.map((tool) => `
+    ? availableTools
+        .map(
+          (tool) => `
         <button
           type="button"
           class="tool-add-option"
@@ -6443,7 +6173,9 @@ function renderToolAddMenu() {
           <span>${tool.icon}</span>
           <span>${escapeHtml(tool.name)}</span>
         </button>
-      `).join("")
+      `,
+        )
+        .join("")
     : `<div class="tool-add-empty">All tools are already open.</div>`;
 }
 
@@ -6455,12 +6187,12 @@ function openToolTab(toolId) {
   // Nếu tool đã mở, chỉ chuyển sang tab đó
   const existing = openToolTabs.find((item) => item.id === toolId);
 
-if (existing) {
-  activeToolTabId = toolId;
-  saveToolTabsState();
-  renderToolTabs();
-  return;
-}
+  if (existing) {
+    activeToolTabId = toolId;
+    saveToolTabsState();
+    renderToolTabs();
+    return;
+  }
 
   openToolTabs.push(tool);
   activeToolTabId = toolId;
@@ -6478,11 +6210,11 @@ if (existing) {
   iframe.src = tool.path;
   iframe.title = tool.name;
 
-panel.appendChild(iframe);
-panelsContainer.appendChild(panel);
+  panel.appendChild(iframe);
+  panelsContainer.appendChild(panel);
 
-saveToolTabsState();
-renderToolTabs();
+  saveToolTabsState();
+  renderToolTabs();
 }
 
 function switchToolTab(toolId) {
@@ -6501,9 +6233,7 @@ function closeToolTab(toolId) {
 
   const wasActive = activeToolTabId === toolId;
 
-  const panel = $("toolTabPanels")?.querySelector(
-    `[data-tool-panel="${CSS.escape(toolId)}"]`
-  );
+  const panel = $("toolTabPanels")?.querySelector(`[data-tool-panel="${CSS.escape(toolId)}"]`);
 
   panel?.remove();
 
@@ -6518,8 +6248,8 @@ function closeToolTab(toolId) {
     }
   }
 
-saveToolTabsState();
-renderToolTabs();
+  saveToolTabsState();
+  renderToolTabs();
 }
 
 function initToolTabs() {
@@ -6539,17 +6269,11 @@ function initToolTabs() {
   // ========================================
 
   try {
-    const savedState = JSON.parse(
-      localStorage.getItem(TOOL_TABS_STORAGE_KEY) || "{}"
-    );
+    const savedState = JSON.parse(localStorage.getItem(TOOL_TABS_STORAGE_KEY) || "{}");
 
-    const savedIds = Array.isArray(savedState.openTabs)
-      ? savedState.openTabs
-      : [];
+    const savedIds = Array.isArray(savedState.openTabs) ? savedState.openTabs : [];
 
-    const validIds = savedIds.filter((id) =>
-      TOOL_REGISTRY.some((tool) => tool.id === id)
-    );
+    const validIds = savedIds.filter((id) => TOOL_REGISTRY.some((tool) => tool.id === id));
 
     // Reset current state before restoring
     openToolTabs = [];
@@ -6579,14 +6303,11 @@ function initToolTabs() {
     if (validIds.includes(savedState.activeTab)) {
       activeToolTabId = savedState.activeTab;
     } else {
-      activeToolTabId = openToolTabs.length
-        ? openToolTabs[0].id
-        : null;
+      activeToolTabId = openToolTabs.length ? openToolTabs[0].id : null;
     }
 
     renderToolTabs();
     saveToolTabsState();
-
   } catch (err) {
     console.warn("Could not restore tool tabs:", err);
   }
@@ -6623,17 +6344,13 @@ function initToolTabs() {
   });
 
   document.addEventListener("click", (event) => {
-    if (
-      !addMenu.contains(event.target) &&
-      !addButton.contains(event.target)
-    ) {
+    if (!addMenu.contains(event.target) && !addButton.contains(event.target)) {
       addMenu.classList.add("hidden");
     }
   });
 
   renderToolTabs();
 }
-
 
 // ========================================
 // HOVER / PIN SIDEBAR
@@ -6656,10 +6373,7 @@ function applySidebarState(collapsed, { reveal = false } = {}) {
 
     button.setAttribute("aria-expanded", String(pinned || Boolean(reveal)));
 
-    button.setAttribute(
-      "aria-label",
-      pinned ? "Unpin sidebar" : "Pin sidebar open",
-    );
+    button.setAttribute("aria-label", pinned ? "Unpin sidebar" : "Pin sidebar open");
 
     button.title = pinned ? "Unpin sidebar" : "Pin sidebar open";
 
@@ -6692,11 +6406,7 @@ function initSidebarToggle() {
     }
 
     // Rời Sidebar và nút ghim thì tự ẩn
-    if (
-      app.classList.contains("sidebar-peek") &&
-      !sidebar.contains(event.target) &&
-      !button.contains(event.target)
-    ) {
+    if (app.classList.contains("sidebar-peek") && !sidebar.contains(event.target) && !button.contains(event.target)) {
       applySidebarState(true);
     }
   });
@@ -6741,13 +6451,9 @@ function setPage(page) {
     console.warn("Could not save the active page:", err);
   }
 
-  document
-    .querySelectorAll(".page")
-    .forEach((x) => x.classList.toggle("active", x.id === `page-${page}`));
+  document.querySelectorAll(".page").forEach((x) => x.classList.toggle("active", x.id === `page-${page}`));
 
-  document
-    .querySelectorAll(".nav-item")
-    .forEach((x) => x.classList.toggle("active", x.dataset.page === page));
+  document.querySelectorAll(".nav-item").forEach((x) => x.classList.toggle("active", x.dataset.page === page));
 
   const meta = {
     dashboard: ["Dashboard", "Track your work, rework, and daily progress."],
@@ -6774,7 +6480,8 @@ function renderTools() {
   const container = $("toolsGrid");
   if (!container) return;
 
-  container.innerHTML = TOOL_REGISTRY.map((tool) => `
+  container.innerHTML = TOOL_REGISTRY.map(
+    (tool) => `
     <button
       type="button"
       class="tool-card"
@@ -6789,7 +6496,8 @@ function renderTools() {
 
       <div class="tool-card-arrow">→</div>
     </button>
-  `).join("");
+  `,
+  ).join("");
 }
 function openTool(path, name) {
   const frame = $("toolFrame");
@@ -6828,16 +6536,14 @@ function updateAssetTimePreview() {
   $("assetAmountField").style.display = "";
 
   if (!amount) {
-    $("assetTimePreview").textContent =
-      `Fixed time: ${minutesPerAsset}m per asset`;
+    $("assetTimePreview").textContent = `Fixed time: ${minutesPerAsset}m per asset`;
 
     return;
   }
 
   const totalMinutes = amount * minutesPerAsset;
 
-  $("assetTimePreview").textContent =
-    `Fixed time: ${amount} × ${minutesPerAsset}m = ${formatDuration(totalMinutes)}`;
+  $("assetTimePreview").textContent = `Fixed time: ${amount} × ${minutesPerAsset}m = ${formatDuration(totalMinutes)}`;
 }
 
 function updateTaskRequiredTimeVisibility() {
@@ -6855,13 +6561,9 @@ function updateTaskRequiredTimeVisibility() {
 }
 
 function updateLoggedTimePreview() {
-  const loggedMinutes = Math.max(
-    0,
-    Math.round(Number($("taskLoggedHours").value) || 0),
-  );
+  const loggedMinutes = Math.max(0, Math.round(Number($("taskLoggedHours").value) || 0));
 
-  $("loggedTimePreview").textContent =
-    `Logged: ${formatDuration(loggedMinutes)}`;
+  $("loggedTimePreview").textContent = `Logged: ${formatDuration(loggedMinutes)}`;
 }
 // function openLoggedTimeModal(task) {
 //   if (!task) return;
@@ -6930,13 +6632,9 @@ function openLoggedTimeModal(task) {
 }
 
 function updateQuickLoggedTimePreview() {
-  const loggedMinutes = Math.max(
-    0,
-    Math.round(Number($("loggedTimeHours").value) || 0),
-  );
+  const loggedMinutes = Math.max(0, Math.round(Number($("loggedTimeHours").value) || 0));
 
-  $("quickLoggedTimePreview").textContent =
-    `Logged: ${formatDuration(loggedMinutes)}`;
+  $("quickLoggedTimePreview").textContent = `Logged: ${formatDuration(loggedMinutes)}`;
 }
 
 async function saveLoggedTime(e) {
@@ -6954,10 +6652,7 @@ async function saveLoggedTime(e) {
     return notify("Task not found.", "error");
   }
 
-  const loggedMinutes = Math.max(
-    0,
-    Math.round(Number($("loggedTimeHours").value) || 0),
-  );
+  const loggedMinutes = Math.max(0, Math.round(Number($("loggedTimeHours").value) || 0));
 
   try {
     await updateDoc(doc(db, "tasks", taskId), {
@@ -7066,10 +6761,7 @@ async function quickLogTask(task) {
   //   return;
   // }
 
-  const quickLogRemainingMinutes = Math.max(
-    0,
-    summary.requiredMinutes - summary.loggedMinutes,
-  );
+  const quickLogRemainingMinutes = Math.max(0, summary.requiredMinutes - summary.loggedMinutes);
 
   if (quickLogRemainingMinutes <= 0) {
     return;
@@ -7149,9 +6841,7 @@ function openTaskModal(task = null) {
 
   $("taskTitle").value = task?.title || "";
 
-  const inferredClient = task?.clientId
-    ? getClient(task.clientId)
-    : getClientByName(task?.project);
+  const inferredClient = task?.clientId ? getClient(task.clientId) : getClientByName(task?.project);
 
   const clientId = inferredClient?.id || (!task ? defaultTaskClientId : "");
 
@@ -7224,13 +6914,7 @@ function openTimeModal(taskId, entry = null) {
 
   // Fixed Time uses its existing shadow WorkLog.
   if (isFixedTask && !entry) {
-    entry =
-      state.workSessions.find(
-        (x) =>
-          x.taskId === taskId &&
-          x.source === "fixed" &&
-          x.fixedTaskId === taskId,
-      ) || null;
+    entry = state.workSessions.find((x) => x.taskId === taskId && x.source === "fixed" && x.fixedTaskId === taskId) || null;
   }
 
   $("timeTaskId").value = taskId;
@@ -7240,14 +6924,11 @@ function openTimeModal(taskId, entry = null) {
   $("timeEntryId").value = entry?.id || "";
 
   // Fixed Time → use its Worked date / fixedDate
-  $("timeDate").value =
-    entry?.date || (isFixedTask ? t.fixedDate : "") || today();
+  $("timeDate").value = entry?.date || (isFixedTask ? t.fixedDate : "") || today();
 
   // Normal Time → Required Time
   // Fixed Time → show fixedMinutes only
-  const displayMinutes = isFixedTask
-    ? Number(t.fixedMinutes) || 0
-    : Number(t.requiredMinutes) || 0;
+  const displayMinutes = isFixedTask ? Number(t.fixedMinutes) || 0 : Number(t.requiredMinutes) || 0;
 
   $("timeRequiredHours").value = Math.floor(displayMinutes / 60);
 
@@ -7258,11 +6939,7 @@ function openTimeModal(taskId, entry = null) {
   const title = $("timeModalTitle");
 
   if (title) {
-    title.textContent = isFixedTask
-      ? "Edit Fixed Time Date"
-      : entry
-        ? "Edit WorkLog"
-        : "Add WorkLog";
+    title.textContent = isFixedTask ? "Edit Fixed Time Date" : entry ? "Edit WorkLog" : "Add WorkLog";
   }
 
   openModal("timeModal");
@@ -7290,9 +6967,7 @@ function openCorrectionModal(taskId, entry = null) {
 
   const reason = entry?.reason || "client_feedback";
 
-  const reasonInput = document.querySelector(
-    `input[name="correctionReason"][value="${reason}"]`,
-  );
+  const reasonInput = document.querySelector(`input[name="correctionReason"][value="${reason}"]`);
 
   if (reasonInput) {
     reasonInput.checked = true;
@@ -7318,30 +6993,15 @@ function openHistory(taskId) {
   const isFixedTask = (Number(t.fixedMinutes) || 0) > 0;
   if (!t) return;
 
-  const normal = state.workSessions
-    .filter((x) => x.taskId === taskId && x.source !== "fixed")
-    .sort(
-      (a, b) =>
-        String(b.date).localeCompare(String(a.date)) ||
-        dateValue(b.createdAt) - dateValue(a.createdAt),
-    );
+  const normal = state.workSessions.filter((x) => x.taskId === taskId && x.source !== "fixed").sort((a, b) => String(b.date).localeCompare(String(a.date)) || dateValue(b.createdAt) - dateValue(a.createdAt));
 
-  const corr = state.corrections
-    .filter((x) => x.taskId === taskId)
-    .sort(
-      (a, b) =>
-        String(b.date).localeCompare(String(a.date)) ||
-        dateValue(b.createdAt) - dateValue(a.createdAt),
-    );
+  const corr = state.corrections.filter((x) => x.taskId === taskId).sort((a, b) => String(b.date).localeCompare(String(a.date)) || dateValue(b.createdAt) - dateValue(a.createdAt));
 
-  const acts = state.activities
-    .filter((x) => x.taskId === taskId)
-    .sort(sortNewest);
+  const acts = state.activities.filter((x) => x.taskId === taskId).sort(sortNewest);
 
   $("historyTitle").textContent = t.title;
 
-  $("historySubtitle").textContent =
-    `${t.project || "No project"} · ${t.type || "Other"}`;
+  $("historySubtitle").textContent = `${t.project || "No project"} · ${t.type || "Other"}`;
 
   $("historySummary").innerHTML = `
     <div>
@@ -7413,11 +7073,7 @@ function openHistory(taskId) {
       kind: "Correction",
       source: "correction",
     })),
-  ].sort(
-    (a, b) =>
-      String(b.date).localeCompare(String(a.date)) ||
-      dateValue(b.createdAt) - dateValue(a.createdAt),
-  );
+  ].sort((a, b) => String(b.date).localeCompare(String(a.date)) || dateValue(b.createdAt) - dateValue(a.createdAt));
 
   const timeLogHtml = entries.length
     ? entries
@@ -7612,9 +7268,7 @@ let fixedMigrationDone = false;
 async function syncFixedWorkLog(taskId, fixedMinutes, fixedDate) {
   if (!taskId) return;
 
-  const existingEntries = state.workSessions.filter(
-    (x) => x.source === "fixed" && x.fixedTaskId === taskId,
-  );
+  const existingEntries = state.workSessions.filter((x) => x.source === "fixed" && x.fixedTaskId === taskId);
 
   if (Number(fixedMinutes) > 0 && fixedDate) {
     const data = {
@@ -7671,14 +7325,10 @@ async function migrateFixedTasksToWorkLogs() {
       ...d.data(),
     }));
 
-    const fixedTasks = state.tasks.filter(
-      (task) => Number(task.fixedMinutes) > 0 && task.fixedDate,
-    );
+    const fixedTasks = state.tasks.filter((task) => Number(task.fixedMinutes) > 0 && task.fixedDate);
 
     for (const task of fixedTasks) {
-      const entries = workLogs.filter(
-        (x) => x.source === "fixed" && x.fixedTaskId === task.id,
-      );
+      const entries = workLogs.filter((x) => x.source === "fixed" && x.fixedTaskId === task.id);
 
       const data = {
         taskId: task.id,
@@ -7744,28 +7394,16 @@ async function migrateTaskRequiredWorkLogs() {
 
     // Kiểm tra tất cả Task hiện có.
     for (const task of state.tasks) {
-      const requiredMinutes = Math.max(
-        0,
-        Number(task.requiredMinutes) || 0,
-      );
+      const requiredMinutes = Math.max(0, Number(task.requiredMinutes) || 0);
 
-      const fixedMinutes = Math.max(
-        0,
-        Number(task.fixedMinutes) || 0,
-      );
+      const fixedMinutes = Math.max(0, Number(task.fixedMinutes) || 0);
 
-      const entries = workLogs.filter(
-        (entry) =>
-          entry.taskId === task.id &&
-          entry.source === "task_required",
-      );
+      const entries = workLogs.filter((entry) => entry.taskId === task.id && entry.source === "task_required");
 
       // Fixed Time không sử dụng Required Work Log.
       if (fixedMinutes > 0 || requiredMinutes <= 0) {
         for (const entry of entries) {
-          await deleteDoc(
-            doc(db, "workSessions", entry.id),
-          );
+          await deleteDoc(doc(db, "workSessions", entry.id));
         }
 
         continue;
@@ -7790,34 +7428,22 @@ async function migrateTaskRequiredWorkLogs() {
         });
       } else {
         // Đồng bộ thời lượng nếu Required Time đã thay đổi.
-        if (
-          Number(primary.duration) !== requiredMinutes
-        ) {
-          await updateDoc(
-            doc(db, "workSessions", primary.id),
-            data,
-          );
+        if (Number(primary.duration) !== requiredMinutes) {
+          await updateDoc(doc(db, "workSessions", primary.id), data);
         }
       }
 
       // Xóa các session Required bị trùng.
       for (const duplicate of duplicates) {
-        await deleteDoc(
-          doc(db, "workSessions", duplicate.id),
-        );
+        await deleteDoc(doc(db, "workSessions", duplicate.id));
       }
     }
 
     requiredMigrationDone = true;
 
-    console.log(
-      "Required Time → WorkLog migration completed.",
-    );
+    console.log("Required Time → WorkLog migration completed.");
   } catch (err) {
-    console.error(
-      "Required Time → WorkLog migration failed:",
-      err,
-    );
+    console.error("Required Time → WorkLog migration failed:", err);
   } finally {
     requiredMigrationRunning = false;
   }
@@ -8001,13 +7627,12 @@ const COMBO_COUNTRY_LANGUAGES = {
 };
 
 function getDefaultComboSubtasks() {
-  return Object.entries(COMBO_COUNTRY_LANGUAGES).flatMap(
-    ([country, languages]) =>
-      languages.map((language) => ({
-        countryCode: `${country}-${language}`,
-        url: "",
-        requiredMinutes: 0,
-      })),
+  return Object.entries(COMBO_COUNTRY_LANGUAGES).flatMap(([country, languages]) =>
+    languages.map((language) => ({
+      countryCode: `${country}-${language}`,
+      url: "",
+      requiredMinutes: 0,
+    })),
   );
 }
 function parseComboSubtasks() {
@@ -8016,34 +7641,22 @@ function parseComboSubtasks() {
 
   if (!container) return [];
 
-  return Array.from(container.querySelectorAll(".combo-subtask-card")).map(
-    (card) => {
-      const countryCode = (
-        card.querySelector('[data-field="countryCode"]')?.value || ""
-      )
-        .trim()
-        .toUpperCase();
+  return Array.from(container.querySelectorAll(".combo-subtask-card")).map((card) => {
+    const countryCode = (card.querySelector('[data-field="countryCode"]')?.value || "").trim().toUpperCase();
 
-      const url = (
-        card.querySelector('[data-field="url"]')?.value || ""
-      ).trim();
+    const url = (card.querySelector('[data-field="url"]')?.value || "").trim();
 
-      const timeText =
-        card.querySelector('[data-field="requiredMinutes"]')?.value || "";
+    const timeText = card.querySelector('[data-field="requiredMinutes"]')?.value || "";
 
-      const requiredMinutes =
-        url && timeMode === "individual"
-          ? parseComboTime(timeText.trim())
-          : 0;
+    const requiredMinutes = url && timeMode === "individual" ? parseComboTime(timeText.trim()) : 0;
 
-      return {
-        countryCode,
-        title: countryCode,
-        url,
-        requiredMinutes,
-      };
-    },
-  );
+    return {
+      countryCode,
+      title: countryCode,
+      url,
+      requiredMinutes,
+    };
+  });
 }
 function renderComboSubtasks(items = []) {
   const container = $("comboSubtasksList");
@@ -8055,9 +7668,7 @@ function renderComboSubtasks(items = []) {
   const timeMode = $("comboTimeMode")?.value || "fixed";
   const isIndividual = timeMode === "individual";
 
-  const subtasks = items.length
-    ? items
-    : [{ countryCode: "", url: "", requiredMinutes: 0 }];
+  const subtasks = items.length ? items : [{ countryCode: "", url: "", requiredMinutes: 0 }];
 
   // Header
   const header = document.createElement("div");
@@ -8078,10 +7689,7 @@ function renderComboSubtasks(items = []) {
 
     row.className = "combo-subtask-row combo-subtask-card";
 
-    const timeValue =
-      isIndividual && Number(item.requiredMinutes) > 0
-        ? formatComboTimeInput(item.requiredMinutes)
-        : "";
+    const timeValue = isIndividual && Number(item.requiredMinutes) > 0 ? formatComboTimeInput(item.requiredMinutes) : "";
 
     row.innerHTML = `
       <div class="combo-subtask-code">
@@ -8177,9 +7785,7 @@ function removeComboSubtask(button) {
 
   if (!card) return;
 
-  const cards = Array.from(
-    $("comboSubtasksList").querySelectorAll(".combo-subtask-card"),
-  );
+  const cards = Array.from($("comboSubtasksList").querySelectorAll(".combo-subtask-card"));
 
   if (cards.length <= 1) {
     notify("A Combo must have at least one Subtask.", "warning");
@@ -8208,9 +7814,7 @@ function updateComboPreview() {
 
   const minutesPerAsset = getFixedMinutesPerAsset(clientId, type);
   const subtasks = parseComboSubtasks();
-  const linkedSubtasks = subtasks.filter(
-    (item) => String(item.url || "").trim(),
-  );
+  const linkedSubtasks = subtasks.filter((item) => String(item.url || "").trim());
   const fixedPreview = $("comboFixedPreview");
   const subtaskPreview = $("comboSubtaskPreview");
   const helper = $("comboSubtasksHelper");
@@ -8218,46 +7822,29 @@ function updateComboPreview() {
   const isIndividual = timeMode === "individual";
 
   if (helper) {
-    helper.textContent = isIndividual
-      ? "Enter Country Code, Email Link and Required Time for each Subtask."
-      : "Enter Country Code and Email Link for each Subtask.";
+    helper.textContent = isIndividual ? "Enter Country Code, Email Link and Required Time for each Subtask." : "Enter Country Code and Email Link for each Subtask.";
   }
 
   if (isIndividual) {
     if (fixedPreview) {
-      fixedPreview.textContent =
-        "Individual Time: each Subtask has its own Required Time.";
+      fixedPreview.textContent = "Individual Time: each Subtask has its own Required Time.";
     }
 
-    const total = linkedSubtasks.reduce(
-      (sum, item) => sum + (Number(item.requiredMinutes) || 0),
-      0,
-    );
+    const total = linkedSubtasks.reduce((sum, item) => sum + (Number(item.requiredMinutes) || 0), 0);
 
     if (subtaskPreview) {
-      subtaskPreview.textContent =
-        `${linkedSubtasks.length}/${subtasks.length} linked subtasks · ` +
-        `Total Required Time: ${formatDuration(total)}`;
+      subtaskPreview.textContent = `${linkedSubtasks.length}/${subtasks.length} linked subtasks · ` + `Total Required Time: ${formatDuration(total)}`;
     }
 
     return;
   }
 
   if (fixedPreview) {
-    fixedPreview.textContent =
-      clientId && type
-        ? minutesPerAsset > 0
-          ? `Fixed Time: ${formatDuration(minutesPerAsset)} per subtask`
-          : "This Asset Type does not have Fixed Time configured."
-        : "Select a client and asset type to see Fixed Time.";
+    fixedPreview.textContent = clientId && type ? (minutesPerAsset > 0 ? `Fixed Time: ${formatDuration(minutesPerAsset)} per subtask` : "This Asset Type does not have Fixed Time configured.") : "Select a client and asset type to see Fixed Time.";
   }
 
   if (subtaskPreview) {
-    subtaskPreview.textContent =
-      `${linkedSubtasks.length}/${subtasks.length} linked subtasks · ` +
-      `Total Fixed Time: ${formatDuration(
-        linkedSubtasks.length * minutesPerAsset,
-      )}`;
+    subtaskPreview.textContent = `${linkedSubtasks.length}/${subtasks.length} linked subtasks · ` + `Total Fixed Time: ${formatDuration(linkedSubtasks.length * minutesPerAsset)}`;
   }
 }
 
@@ -8266,19 +7853,13 @@ function openComboModal(comboId = "") {
 
   form?.reset();
 
-  const combo = comboId
-    ? state.combos.find((item) => item.id === comboId)
-    : null;
+  const combo = comboId ? state.combos.find((item) => item.id === comboId) : null;
 
   $("comboEditId").value = combo?.id || "";
 
-  $("comboModalTitle").textContent = combo
-    ? "Edit Main Ticket"
-    : "Create Combo";
+  $("comboModalTitle").textContent = combo ? "Edit Main Ticket" : "Create Combo";
 
-  $("createComboSubmitBtn").textContent = combo
-    ? "Save Changes"
-    : "Create Combo";
+  $("createComboSubmitBtn").textContent = combo ? "Save Changes" : "Create Combo";
 
   $("comboName").value = combo?.name || "";
   $("comboMainUrl").value = combo?.mainUrl || "";
@@ -8288,14 +7869,12 @@ function openComboModal(comboId = "") {
   $("comboTimeMode").value = combo?.timeMode || "fixed";
 
   // Use the Default Client configured in Settings
-  const selectedClientId = combo
-    ? combo.clientId || ""
-    : defaultTaskClientId || "";
+  const selectedClientId = combo ? combo.clientId || "" : defaultTaskClientId || "";
 
   populateComboClients(selectedClientId);
   populateComboTypes(combo?.type || "");
 
-    if (combo) {
+  if (combo) {
     const savedSubtasks = state.tasks
       .filter((task) => task.comboId === combo.id)
       .map((task) => ({
@@ -8305,20 +7884,11 @@ function openComboModal(comboId = "") {
       }));
 
     // Giữ nguyên Subtask đã lưu, chỉ bổ sung các mã mặc định còn thiếu.
-    const existingCodes = new Set(
-      savedSubtasks.map((item) =>
-        String(item.countryCode || "").toUpperCase(),
-      ),
-    );
+    const existingCodes = new Set(savedSubtasks.map((item) => String(item.countryCode || "").toUpperCase()));
 
-    const missingDefaults = getDefaultComboSubtasks().filter(
-      (item) => !existingCodes.has(item.countryCode),
-    );
+    const missingDefaults = getDefaultComboSubtasks().filter((item) => !existingCodes.has(item.countryCode));
 
-    renderComboSubtasks([
-      ...savedSubtasks,
-      ...missingDefaults,
-    ]);
+    renderComboSubtasks([...savedSubtasks, ...missingDefaults]);
   } else {
     renderComboSubtasks(getDefaultComboSubtasks());
   }
@@ -8402,10 +7972,7 @@ function validateComboSubtasks(subtasks) {
     const item = subtasks[i];
     const lineNumber = i + 1;
 
-    if (
-      !item.countryCode ||
-      !/^[A-Z]{2,3}(?:-[A-Z]{2,3})?$/.test(item.countryCode)
-    ) {
+    if (!item.countryCode || !/^[A-Z]{2,3}(?:-[A-Z]{2,3})?$/.test(item.countryCode)) {
       return `Subtask ${lineNumber}: Use a valid code, e.g. DE-DE or CH-FR.`;
     }
 
@@ -8417,11 +7984,7 @@ function validateComboSubtasks(subtasks) {
       return `Duplicate Subtask code: ${item.countryCode}.`;
     }
 
-    if (
-      item.url &&
-      timeMode === "individual" &&
-      (!item.requiredMinutes || item.requiredMinutes <= 0)
-    ) {
+    if (item.url && timeMode === "individual" && (!item.requiredMinutes || item.requiredMinutes <= 0)) {
       return `Subtask ${lineNumber}: Please enter a valid Required Time, e.g. 1h30m.`;
     }
 
@@ -8431,32 +7994,16 @@ function validateComboSubtasks(subtasks) {
   return "";
 }
 
-async function createComboSubtask({
-  comboId,
-  comboName,
-  clientId,
-  clientName,
-  type,
-  date,
-  timeMode = "fixed",
-  minutesPerAsset,
-  item,
-}) {
+async function createComboSubtask({ comboId, comboName, clientId, clientName, type, date, timeMode = "fixed", minutesPerAsset, item }) {
   const isIndividual = timeMode === "individual";
   const hasEmailLink = Boolean(String(item.url || "").trim());
 
-  const effectiveRequiredMinutes =
-    hasEmailLink && isIndividual
-      ? Number(item.requiredMinutes) || 0
-      : 0;
+  const effectiveRequiredMinutes = hasEmailLink && isIndividual ? Number(item.requiredMinutes) || 0 : 0;
 
-  const effectiveFixedMinutes =
-    hasEmailLink && !isIndividual
-      ? Number(minutesPerAsset) || 0
-      : 0;
-const taskRef = await addDoc(collection(db, "tasks"), {
-  title: `${item.countryCode}: ${comboName} `,
-  countryCode: item.countryCode,
+  const effectiveFixedMinutes = hasEmailLink && !isIndividual ? Number(minutesPerAsset) || 0 : 0;
+  const taskRef = await addDoc(collection(db, "tasks"), {
+    title: `${item.countryCode}: ${comboName} `,
+    countryCode: item.countryCode,
 
     clientId,
     project: clientName,
@@ -8483,17 +8030,9 @@ const taskRef = await addDoc(collection(db, "tasks"), {
 
   if (hasEmailLink) {
     if (isIndividual) {
-      await syncTaskRequiredWorkLog(
-        taskRef.id,
-        effectiveRequiredMinutes,
-        date,
-      );
+      await syncTaskRequiredWorkLog(taskRef.id, effectiveRequiredMinutes, date);
     } else {
-      await syncFixedWorkLog(
-        taskRef.id,
-        effectiveFixedMinutes,
-        date,
-      );
+      await syncFixedWorkLog(taskRef.id, effectiveFixedMinutes, date);
     }
   }
   await addDoc(collection(db, "activityLogs"), {
@@ -8514,11 +8053,7 @@ const taskRef = await addDoc(collection(db, "tasks"), {
 // Remove only automatically generated Fixed WorkLogs.
 // Manually logged WorkLogs are preserved.
 async function deleteComboFixedWorkLogs(taskId) {
-  const entries = state.workSessions.filter(
-    (item) =>
-      item.source === "fixed" &&
-      (item.fixedTaskId === taskId || item.taskId === taskId),
-  );
+  const entries = state.workSessions.filter((item) => item.source === "fixed" && (item.fixedTaskId === taskId || item.taskId === taskId));
 
   for (const item of entries) {
     await deleteDoc(doc(db, "workSessions", item.id));
@@ -8527,9 +8062,7 @@ async function deleteComboFixedWorkLogs(taskId) {
 
 // Update fixed WorkLog without creating duplicate entries.
 async function updateComboFixedWorkLog(taskId, minutes, date) {
-  const entries = state.workSessions.filter(
-    (item) => item.source === "fixed" && item.fixedTaskId === taskId,
-  );
+  const entries = state.workSessions.filter((item) => item.source === "fixed" && item.fixedTaskId === taskId);
 
   if (!entries.length) {
     await syncFixedWorkLog(taskId, minutes, date);
@@ -8554,9 +8087,7 @@ async function updateComboFixedWorkLog(taskId, minutes, date) {
 async function deleteComboSubtask(taskId) {
   const workLogs = state.workSessions.filter((item) => item.taskId === taskId);
 
-  const corrections = state.corrections.filter(
-    (item) => item.taskId === taskId,
-  );
+  const corrections = state.corrections.filter((item) => item.taskId === taskId);
 
   const activities = state.activities.filter((item) => item.taskId === taskId);
 
@@ -8595,9 +8126,7 @@ async function saveCombo(e) {
   const subtasks = parseComboSubtasks();
 
   // Chỉ những dòng có Email Link mới được xem là Subtask thật.
-  const linkedSubtasks = subtasks.filter(
-    (item) => String(item.url || "").trim()
-  );
+  const linkedSubtasks = subtasks.filter((item) => String(item.url || "").trim());
 
   if (!name) {
     return notify("Please enter a Main Ticket name.", "warning");
@@ -8616,17 +8145,11 @@ async function saveCombo(e) {
   }
 
   if (!validateComboUrl(mainUrl)) {
-    return notify(
-      "Main Ticket Link must be a valid HTTP/HTTPS link.",
-      "warning"
-    );
+    return notify("Main Ticket Link must be a valid HTTP/HTTPS link.", "warning");
   }
 
   if (!isIndividual && linkedSubtasks.length > 0 && minutesPerAsset <= 0) {
-    return notify(
-      "This Asset Type does not have Fixed Time configured.",
-      "warning"
-    );
+    return notify("This Asset Type does not have Fixed Time configured.", "warning");
   }
 
   // Chỉ validate các dòng có Email Link.
@@ -8638,30 +8161,17 @@ async function saveCombo(e) {
 
   const isEditing = Boolean(comboId);
 
-  const totalRequiredMinutes = isIndividual
-    ? linkedSubtasks.reduce(
-        (sum, item) => sum + (Number(item.requiredMinutes) || 0),
-        0
-      )
-    : 0;
+  const totalRequiredMinutes = isIndividual ? linkedSubtasks.reduce((sum, item) => sum + (Number(item.requiredMinutes) || 0), 0) : 0;
 
-  const totalFixedMinutes = isIndividual
-    ? 0
-    : minutesPerAsset * linkedSubtasks.length;
+  const totalFixedMinutes = isIndividual ? 0 : minutesPerAsset * linkedSubtasks.length;
 
-  const totalMinutes = isIndividual
-    ? totalRequiredMinutes
-    : totalFixedMinutes;
+  const totalMinutes = isIndividual ? totalRequiredMinutes : totalFixedMinutes;
 
-  const totalLabel = isIndividual
-    ? "Total Required Time"
-    : "Total Fixed Time";
+  const totalLabel = isIndividual ? "Total Required Time" : "Total Fixed Time";
 
   confirmAction(
     isEditing ? "Save Combo Changes?" : "Create Combo?",
-    isEditing
-      ? `Update "${name}" and synchronize its ${linkedSubtasks.length} subtasks?`
-      : `Create "${name}" with ${linkedSubtasks.length} subtasks? ${totalLabel}: ${formatDuration(totalMinutes)}.`,
+    isEditing ? `Update "${name}" and synchronize its ${linkedSubtasks.length} subtasks?` : `Create "${name}" with ${linkedSubtasks.length} subtasks? ${totalLabel}: ${formatDuration(totalMinutes)}.`,
     async () => {
       const button = $("createComboSubmitBtn");
 
@@ -8690,10 +8200,7 @@ async function saveCombo(e) {
         if (!isEditing) {
           comboData.createdAt = serverTimestamp();
 
-          const comboRef = await addDoc(
-            collection(db, "combos"),
-            comboData
-          );
+          const comboRef = await addDoc(collection(db, "combos"), comboData);
 
           // Chỉ tạo Task từ các dòng có Email Link.
           for (const item of linkedSubtasks) {
@@ -8712,133 +8219,163 @@ async function saveCombo(e) {
 
           expandedComboIds.delete(comboRef.id);
 
-          notify(
-            `Combo created successfully. ${linkedSubtasks.length} subtasks added.`,
-            "success"
-          );
+          notify(`Combo created successfully. ${linkedSubtasks.length} subtasks added.`, "success");
         } else {
-          const existingCombo = state.combos.find(
-            (item) => item.id === comboId
-          );
+          const existingCombo = state.combos.find((item) => item.id === comboId);
 
           if (!existingCombo) {
-            throw new Error(
-              "Combo not found. Please refresh and try again."
-            );
+            throw new Error("Combo not found. Please refresh and try again.");
           }
 
-          const existingTasks = state.tasks.filter(
-            (task) => task.comboId === comboId
-          );
+        
+const existingTasks = state.tasks.filter(
+  (task) => task.comboId === comboId
+);
 
-          const existingByCode = new Map(
-            existingTasks.map((task) => [
-              String(task.countryCode || task.title).toUpperCase(),
-              task,
-            ])
-          );
+// Normalize country codes to avoid case-sensitive mismatches.
+const normalizeComboCode = (value) =>
+  String(value || "").trim().toUpperCase();
 
-          // Chỉ các Subtask còn Email Link mới được giữ lại.
-          const incomingCodes = new Set(
-            linkedSubtasks.map((item) => item.countryCode)
-          );
+const existingByCode = new Map(
+  existingTasks.map((task) => [
+    normalizeComboCode(task.countryCode || task.title),
+    task,
+  ])
+);
 
-          await updateDoc(doc(db, "combos", comboId), comboData);
+// Track all incoming Subtasks using normalized codes.
+const incomingCodes = new Set(
+  linkedSubtasks.map((item) =>
+    normalizeComboCode(item.countryCode)
+  )
+);
 
-          for (const item of linkedSubtasks) {
-            const existingTask = existingByCode.get(item.countryCode);
+await updateDoc(doc(db, "combos", comboId), comboData);
 
-            if (existingTask) {
-              await updateDoc(doc(db, "tasks", existingTask.id), {
-  title: `${item.countryCode}: ${name}`,
-  countryCode: item.countryCode,
-                url: item.url,
+// Process only new or actually changed Subtasks.
+for (const item of linkedSubtasks) {
+  const code = normalizeComboCode(item.countryCode);
+  const existingTask = existingByCode.get(code);
 
-                clientId,
-                project: client.name,
-                type,
+  // Calculate the values that should be saved.
+  const nextTitle = `${item.countryCode}: ${name}`;
+  const nextFixedMinutes = isIndividual ? 0 : minutesPerAsset;
+  const nextRequiredMinutes = isIndividual
+    ? Number(item.requiredMinutes) || 0
+    : 0;
 
-                fixedMinutes: isIndividual ? 0 : minutesPerAsset,
-                fixedDate: date,
-                requiredMinutes: isIndividual
-                  ? Number(item.requiredMinutes) || 0
-                  : 0,
+  if (existingTask) {
+    // Preserve the original date of an existing Subtask.
+    const existingTaskDate = existingTask.fixedDate || date;
 
-                comboName: name,
-                comboId,
+    // Check whether the task's actual data has changed.
+    const taskChanged =
+      String(existingTask.title || "") !== nextTitle ||
+      String(existingTask.url || "") !== String(item.url || "") ||
+      String(existingTask.clientId || "") !== String(clientId) ||
+      String(existingTask.project || "") !== String(client.name) ||
+      String(existingTask.type || "") !== String(type) ||
+      Number(existingTask.fixedMinutes || 0) !== nextFixedMinutes ||
+      String(existingTask.fixedDate || "") !== String(existingTaskDate) ||
+      Number(existingTask.requiredMinutes || 0) !== nextRequiredMinutes ||
+      String(existingTask.comboName || "") !== String(name) ||
+      String(existingTask.comboId || "") !== String(comboId);
 
-                updatedAt: serverTimestamp(),
-              });
+    // Nothing changed: do not update the task, WorkLog or Activity Log.
+    if (!taskChanged) {
+      continue;
+    }
 
-              if (isIndividual) {
-                // Xóa Fixed WorkLog cũ.
-                await deleteComboFixedWorkLogs(existingTask.id);
+    const timeChanged =
+      Number(existingTask.fixedMinutes || 0) !== nextFixedMinutes ||
+      Number(existingTask.requiredMinutes || 0) !== nextRequiredMinutes;
 
-                // Tạo hoặc cập nhật Required WorkLog.
-                await syncTaskRequiredWorkLog(
-                  existingTask.id,
-                  item.requiredMinutes,
-                  date
-                );
-              } else {
-                // Xóa Required WorkLog cũ nếu chuyển sang Fixed Time.
-                await syncTaskRequiredWorkLog(
-                  existingTask.id,
-                  0,
-                  date
-                );
+    await updateDoc(doc(db, "tasks", existingTask.id), {
+      title: nextTitle,
+      countryCode: item.countryCode,
+      url: item.url,
 
-                // Tạo hoặc cập nhật Fixed WorkLog.
-                await updateComboFixedWorkLog(
-                  existingTask.id,
-                  minutesPerAsset,
-                  date
-                );
-              }
+      clientId,
+      project: client.name,
+      type,
 
-              await addDoc(collection(db, "activityLogs"), {
-                taskId: existingTask.id,
-                action: "task_edited",
-                metadata: {
-                  comboId,
-                  comboName: name,
-                  countryCode: item.countryCode,
-                  timeMode,
-                },
-                createdAt: serverTimestamp(),
-              });
-            } else {
-              // Subtask mới có Email Link.
-              await createComboSubtask({
-                comboId,
-                comboName: name,
-                clientId,
-                clientName: client.name,
-                type,
-                date,
-                minutesPerAsset,
-                timeMode,
-                item,
-              });
-            }
-          }
+      fixedMinutes: nextFixedMinutes,
+      fixedDate: existingTaskDate,
+      requiredMinutes: nextRequiredMinutes,
 
-          // Xóa các Subtask cũ đã bị xóa Email Link
-          // hoặc không còn trong Combo.
-          for (const oldTask of existingTasks) {
-            const oldCode = String(
-              oldTask.countryCode || oldTask.title
-            ).toUpperCase();
+      comboName: name,
+      comboId,
 
-            if (!incomingCodes.has(oldCode)) {
-              await deleteComboSubtask(oldTask.id);
-            }
-          }
+      updatedAt: serverTimestamp(),
+    });
 
-          notify(
-            "Combo and Subtasks updated successfully.",
-            "success"
-          );
+    // Only synchronize WorkLogs when the time configuration changes.
+    if (timeChanged) {
+      if (isIndividual) {
+        await deleteComboFixedWorkLogs(existingTask.id);
+
+        await syncTaskRequiredWorkLog(
+          existingTask.id,
+          nextRequiredMinutes,
+          existingTaskDate
+        );
+      } else {
+        await syncTaskRequiredWorkLog(
+          existingTask.id,
+          0,
+          existingTaskDate
+        );
+
+        await updateComboFixedWorkLog(
+          existingTask.id,
+          minutesPerAsset,
+          existingTaskDate
+        );
+      }
+    }
+
+    // Record activity only when the task was actually changed.
+    await addDoc(collection(db, "activityLogs"), {
+      taskId: existingTask.id,
+      action: "task_edited",
+      metadata: {
+        comboId,
+        comboName: name,
+        countryCode: item.countryCode,
+        timeMode,
+      },
+      createdAt: serverTimestamp(),
+    });
+
+  } else {
+    // Only create a Task when it does not already exist.
+    await createComboSubtask({
+      comboId,
+      comboName: name,
+      clientId,
+      clientName: client.name,
+      type,
+      date: today(),
+      minutesPerAsset,
+      timeMode,
+      item,
+    });
+  }
+}
+
+// Delete only Subtasks that were actually removed from the Combo.
+for (const oldTask of existingTasks) {
+  const oldCode = normalizeComboCode(
+    oldTask.countryCode || oldTask.title
+  );
+
+  if (!incomingCodes.has(oldCode)) {
+    await deleteComboSubtask(oldTask.id);
+  }
+}
+
+
+          notify("Combo and Subtasks updated successfully.", "success");
         }
 
         closeModal("comboModal");
@@ -8853,13 +8390,11 @@ async function saveCombo(e) {
       } finally {
         if (button) {
           button.disabled = false;
-          button.textContent = isEditing
-            ? "Save Changes"
-            : "Create Combo";
+          button.textContent = isEditing ? "Save Changes" : "Create Combo";
         }
       }
     },
-    isEditing ? "Save Changes" : "Create Combo"
+    isEditing ? "Save Changes" : "Create Combo",
   );
 }
 
@@ -8910,11 +8445,7 @@ async function copyComboLink(url) {
     notify("Could not copy link.", "error");
   }
 }
-async function syncTaskRequiredWorkLog(
-  taskId,
-  requiredMinutes,
-  requiredDate = "",
-) {
+async function syncTaskRequiredWorkLog(taskId, requiredMinutes, requiredDate = "") {
   if (!taskId) return;
 
   const minutes = Math.max(0, Number(requiredMinutes) || 0);
@@ -8928,11 +8459,7 @@ async function syncTaskRequiredWorkLog(
       id: entry.id,
       ...entry.data(),
     }))
-    .filter(
-      (entry) =>
-        entry.taskId === taskId &&
-        entry.source === "task_required",
-    );
+    .filter((entry) => entry.taskId === taskId && entry.source === "task_required");
 
   // Không có Required Time thì xóa toàn bộ session đồng bộ cũ.
   if (minutes <= 0) {
@@ -8957,10 +8484,7 @@ async function syncTaskRequiredWorkLog(
   };
 
   if (primary) {
-    await updateDoc(
-      doc(db, "workSessions", primary.id),
-      data,
-    );
+    await updateDoc(doc(db, "workSessions", primary.id), data);
   } else {
     await addDoc(collection(db, "workSessions"), {
       ...data,
@@ -8970,12 +8494,9 @@ async function syncTaskRequiredWorkLog(
 
   // Xóa các session bị trùng.
   for (const duplicate of duplicates) {
-    await deleteDoc(
-      doc(db, "workSessions", duplicate.id),
-    );
+    await deleteDoc(doc(db, "workSessions", duplicate.id));
   }
 }
-
 
 // ========================================
 // QUICK CREATE TASKS
@@ -9224,10 +8745,7 @@ function addQuickTaskEntry() {
   toggle.addEventListener("click", () => {
     const isCollapsed = card.classList.toggle("is-collapsed");
 
-    toggle.setAttribute(
-      "aria-expanded",
-      String(!isCollapsed)
-    );
+    toggle.setAttribute("aria-expanded", String(!isCollapsed));
   });
 
   container.appendChild(card);
@@ -9238,17 +8756,14 @@ function addQuickTaskEntry() {
   requestAnimationFrame(() => {
     card.scrollIntoView({
       behavior: "smooth",
-      block: "nearest"
+      block: "nearest",
     });
 
     card.querySelector('[data-field="title"]')?.focus({
-      preventScroll: true
+      preventScroll: true,
     });
   });
 }
-
-
-
 
 function removeQuickTaskEntry(button) {
   const card = button.closest(".quick-task-entry");
@@ -9266,8 +8781,7 @@ function removeQuickTaskEntry(button) {
 }
 
 function getQuickTaskEntryData(card) {
-  const getValue = (field) =>
-    card.querySelector(`[data-field="${field}"]`)?.value?.trim() || "";
+  const getValue = (field) => card.querySelector(`[data-field="${field}"]`)?.value?.trim() || "";
 
   return {
     title: getValue("title"),
@@ -9286,9 +8800,7 @@ function updateQuickTaskEntries() {
   const minutesPerAsset = getFixedMinutesPerAsset(clientId, type);
   const isFixed = minutesPerAsset > 0;
 
-  const cards = Array.from(
-    $("quickTaskEntriesList")?.querySelectorAll(".quick-task-entry") || [],
-  );
+  const cards = Array.from($("quickTaskEntriesList")?.querySelectorAll(".quick-task-entry") || []);
 
   let totalFixedMinutes = 0;
   let totalRequiredMinutes = 0;
@@ -9300,13 +8812,9 @@ function updateQuickTaskEntries() {
       title.textContent = `Task ${index + 1}`;
     }
 
-    const assetWrapper = card.querySelector(
-      '[data-field-wrapper="assetAmount"]',
-    );
+    const assetWrapper = card.querySelector('[data-field-wrapper="assetAmount"]');
 
-    const requiredWrapper = card.querySelector(
-      '[data-field-wrapper="requiredTime"]',
-    );
+    const requiredWrapper = card.querySelector('[data-field-wrapper="requiredTime"]');
 
     const assetInput = card.querySelector('[data-field="assetAmount"]');
     const hoursInput = card.querySelector('[data-field="requiredHours"]');
@@ -9340,15 +8848,10 @@ function updateQuickTaskEntries() {
       totalFixedMinutes += fixedMinutes;
 
       if (preview) {
-        preview.textContent =
-          amount > 0
-            ? `Fixed time: ${amount} × ${minutesPerAsset}m = ${formatDuration(fixedMinutes)}`
-            : `Fixed time: ${formatDuration(minutesPerAsset)} per asset`;
+        preview.textContent = amount > 0 ? `Fixed time: ${amount} × ${minutesPerAsset}m = ${formatDuration(fixedMinutes)}` : `Fixed time: ${formatDuration(minutesPerAsset)} per asset`;
       }
     } else {
-      const requiredMinutes =
-        Math.max(0, Number(hoursInput?.value) || 0) * 60 +
-        Math.max(0, Number(minutesInput?.value) || 0);
+      const requiredMinutes = Math.max(0, Number(hoursInput?.value) || 0) * 60 + Math.max(0, Number(minutesInput?.value) || 0);
 
       totalRequiredMinutes += requiredMinutes;
     }
@@ -9359,14 +8862,11 @@ function updateQuickTaskEntries() {
   if (!summary) return;
 
   if (!clientId || !type) {
-    summary.textContent =
-      `${cards.length} task(s) · Select Client and Asset Type to calculate time.`;
+    summary.textContent = `${cards.length} task(s) · Select Client and Asset Type to calculate time.`;
     return;
   }
 
-  summary.textContent = isFixed
-    ? `${cards.length} task(s) · Total Fixed Time: ${formatDuration(totalFixedMinutes)}`
-    : `${cards.length} task(s) · Total Required Time: ${formatDuration(totalRequiredMinutes)}`;
+  summary.textContent = isFixed ? `${cards.length} task(s) · Total Fixed Time: ${formatDuration(totalFixedMinutes)}` : `${cards.length} task(s) · Total Required Time: ${formatDuration(totalRequiredMinutes)}`;
 }
 
 function validateQuickTaskUrl(value) {
@@ -9383,28 +8883,15 @@ function validateQuickTaskUrl(value) {
 }
 
 async function createQuickTask(data, shared) {
-  const {
-    clientId,
-    client,
-    type,
-    status,
-    date,
-    minutesPerAsset,
-  } = shared;
+  const { clientId, client, type, status, date, minutesPerAsset } = shared;
 
   const isFixed = minutesPerAsset > 0;
 
-  const assetAmount = isFixed
-    ? Math.max(0, Number(data.assetAmount) || 0)
-    : 0;
+  const assetAmount = isFixed ? Math.max(0, Number(data.assetAmount) || 0) : 0;
 
-  const fixedMinutes = isFixed
-    ? assetAmount * minutesPerAsset
-    : 0;
+  const fixedMinutes = isFixed ? assetAmount * minutesPerAsset : 0;
 
-  const requiredMinutes = isFixed
-    ? 0
-    : Math.max(0, data.requiredHours * 60 + data.requiredMinutes);
+  const requiredMinutes = isFixed ? 0 : Math.max(0, data.requiredHours * 60 + data.requiredMinutes);
 
   const taskData = {
     title: data.title,
@@ -9423,19 +8910,12 @@ async function createQuickTask(data, shared) {
     createdAt: serverTimestamp(),
   };
 
-  const taskRef = await addDoc(
-    collection(db, "tasks"),
-    taskData,
-  );
+  const taskRef = await addDoc(collection(db, "tasks"), taskData);
 
   if (fixedMinutes > 0) {
     await syncFixedWorkLog(taskRef.id, fixedMinutes, date);
   } else if (requiredMinutes > 0) {
-    await syncTaskRequiredWorkLog(
-      taskRef.id,
-      requiredMinutes,
-      date,
-    );
+    await syncTaskRequiredWorkLog(taskRef.id, requiredMinutes, date);
   }
 
   await addActivity(taskRef.id, "task_created");
@@ -9467,9 +8947,7 @@ async function saveQuickCreateTasks(e) {
 
   const minutesPerAsset = getFixedMinutesPerAsset(clientId, type);
 
-  const cards = Array.from(
-    $("quickTaskEntriesList").querySelectorAll(".quick-task-entry"),
-  );
+  const cards = Array.from($("quickTaskEntriesList").querySelectorAll(".quick-task-entry"));
 
   if (!cards.length) {
     return notify("Please add at least one Task.", "warning");
@@ -9536,14 +9014,9 @@ async function saveQuickCreateTasks(e) {
     }
 
     if (failedTasks.length) {
-      const failedNames = failedTasks
-        .map((item) => item.title)
-        .join(", ");
+      const failedNames = failedTasks.map((item) => item.title).join(", ");
 
-      notify(
-        `${createdCount} task(s) created. Failed: ${failedNames}. Please check before retrying.`,
-        "warning",
-      );
+      notify(`${createdCount} task(s) created. Failed: ${failedNames}. Please check before retrying.`, "warning");
 
       return;
     }
@@ -9580,24 +9053,14 @@ async function saveTask(e) {
 
   const minutesPerAsset = getFixedMinutesPerAsset(clientId, type);
 
-  const assetAmount =
-    minutesPerAsset > 0
-      ? Math.max(0, Number($("taskAssetAmount").value) || 0)
-      : 0;
+  const assetAmount = minutesPerAsset > 0 ? Math.max(0, Number($("taskAssetAmount").value) || 0) : 0;
 
-  const fixedMinutes =
-    minutesPerAsset > 0 && assetAmount > 0 ? assetAmount * minutesPerAsset : 0;
+  const fixedMinutes = minutesPerAsset > 0 && assetAmount > 0 ? assetAmount * minutesPerAsset : 0;
   // Required Time is only available for normal tasks.
-  const requiredMinutes =
-    minutesPerAsset > 0
-      ? 0
-      : minutes($("taskRequiredHours").value, $("taskRequiredMinutes").value);
+  const requiredMinutes = minutesPerAsset > 0 ? 0 : minutes($("taskRequiredHours").value, $("taskRequiredMinutes").value);
   const existingTask = id ? getTask(id) : null;
 
-  const fixedDate =
-    minutesPerAsset > 0 && fixedMinutes > 0
-      ? existingTask?.fixedDate || today()
-      : "";
+  const fixedDate = minutesPerAsset > 0 && fixedMinutes > 0 ? existingTask?.fixedDate || today() : "";
 
   const data = {
     title: $("taskTitle").value.trim(),
@@ -9612,12 +9075,7 @@ async function saveTask(e) {
     type,
 
     status: $("taskStatus").value,
-...(
-  !existingTask ||
-  existingTask.status !== $("taskStatus").value
-    ? { statusChangedAt: serverTimestamp() }
-    : {}
-),
+    ...(!existingTask || existingTask.status !== $("taskStatus").value ? { statusChangedAt: serverTimestamp() } : {}),
     url: $("taskUrl").value.trim(),
 
     note: $("taskNote").value.trim(),
@@ -9942,14 +9400,7 @@ async function saveTime(e) {
 
   if (isFixedTask) {
     try {
-      const fixedEntry = entryId
-        ? state.workSessions.find((x) => x.id === entryId)
-        : state.workSessions.find(
-            (x) =>
-              x.taskId === taskId &&
-              x.source === "fixed" &&
-              x.fixedTaskId === taskId,
-          );
+      const fixedEntry = entryId ? state.workSessions.find((x) => x.id === entryId) : state.workSessions.find((x) => x.taskId === taskId && x.source === "fixed" && x.fixedTaskId === taskId);
 
       // Task is the source of truth for Fixed Worked date
       await updateDoc(doc(db, "tasks", taskId), {
@@ -9992,10 +9443,7 @@ async function saveTime(e) {
    * ========================================
    */
 
-  const requiredMinutes = minutes(
-    $("timeRequiredHours").value,
-    $("timeRequiredMinutes").value,
-  );
+  const requiredMinutes = minutes($("timeRequiredHours").value, $("timeRequiredMinutes").value);
 
   if (requiredMinutes <= 0) {
     return notify("Please enter Required time.", "warning");
@@ -10060,12 +9508,7 @@ async function deleteWorkLog(entryId) {
 
   const task = getTask(entry.taskId);
 
-  confirmAction(
-    "Delete WorkLog?",
-    `Delete ${formatDuration(entry.duration)} from "${task?.title || "this task"}"? This cannot be undone.`,
-    "",
-    "Delete",
-  );
+  confirmAction("Delete WorkLog?", `Delete ${formatDuration(entry.duration)} from "${task?.title || "this task"}"? This cannot be undone.`, "", "Delete");
 
   state.pendingConfirm = async () => {
     try {
@@ -10096,12 +9539,7 @@ async function deleteCorrection(entryId) {
 
   const task = getTask(entry.taskId);
 
-  confirmAction(
-    "Delete Correction?",
-    `Delete ${formatDuration(entry.duration)} from "${task?.title || "this task"}"? This cannot be undone.`,
-    "",
-    "Delete",
-  );
+  confirmAction("Delete Correction?", `Delete ${formatDuration(entry.duration)} from "${task?.title || "this task"}"? This cannot be undone.`, "", "Delete");
 
   state.pendingConfirm = async () => {
     try {
@@ -10127,18 +9565,13 @@ async function saveCorrection(e) {
 
   const entryId = $("correctionEntryId").value.trim();
 
-  const duration = minutes(
-    $("correctionHours").value,
-    $("correctionMinutes").value,
-  );
+  const duration = minutes($("correctionHours").value, $("correctionMinutes").value);
 
   const date = $("correctionDate").value;
 
   const note = $("correctionNote").value.trim();
 
-  const reason =
-    document.querySelector('input[name="correctionReason"]:checked')?.value ||
-    "other";
+  const reason = document.querySelector('input[name="correctionReason"]:checked')?.value || "other";
 
   if (!taskId || !date || duration <= 0) {
     return notify("Enter a duration.", "warning");
@@ -10213,13 +9646,7 @@ async function saveCorrection(e) {
 // }
 
 function nextStatus(current) {
-  const order = [
-    STATUS.OPEN,
-    STATUS.IN_PRODUCTION,
-    STATUS.IN_APPROVAL,
-    STATUS.EXECUTION_PROOF,
-    STATUS.COMPLETED,
-  ];
+  const order = [STATUS.OPEN, STATUS.IN_PRODUCTION, STATUS.IN_APPROVAL, STATUS.EXECUTION_PROOF, STATUS.COMPLETED];
 
   const i = order.indexOf(current);
 
@@ -10258,11 +9685,7 @@ function confirmAction(title, message, fn, button = "Confirm") {
 async function archiveTask(id) {
   const t = getTask(id);
   if (!t) return;
-  confirmAction(
-    "Archive task?",
-    `"${t.title}" will leave the active task list, but all time logs, corrections, reports, and history will remain.`,
-    "",
-  );
+  confirmAction("Archive task?", `"${t.title}" will leave the active task list, but all time logs, corrections, reports, and history will remain.`, "");
   state.pendingConfirm = async () => {
     await updateDoc(doc(db, "tasks", id), {
       status: STATUS.ARCHIVED,
@@ -10277,19 +9700,12 @@ async function deleteTask(id) {
   const t = getTask(id);
   if (!t) return;
 
-  confirmAction(
-    "Delete task?",
-    `"${t.title}" and all related WorkLogs, corrections, and history will be permanently deleted.`,
-    "",
-    "Delete",
-  );
+  confirmAction("Delete task?", `"${t.title}" and all related WorkLogs, corrections, and history will be permanently deleted.`, "", "Delete");
 
   state.pendingConfirm = async () => {
     try {
       // Delete all WorkLog entries for this task
-      const taskWorkSessions = state.workSessions.filter(
-        (x) => x.taskId === id,
-      );
+      const taskWorkSessions = state.workSessions.filter((x) => x.taskId === id);
 
       for (const entry of taskWorkSessions) {
         await deleteDoc(doc(db, "workSessions", entry.id));
@@ -10331,21 +9747,9 @@ async function unarchiveTask(id) {
   notify("Task unarchived.");
 }
 async function clearAll() {
-  confirmAction(
-    "Clear all WorkLog data?",
-    "This permanently deletes tasks, time logs, corrections, and activity history.",
-    "",
-    "Clear All",
-  );
+  confirmAction("Clear all WorkLog data?", "This permanently deletes tasks, time logs, corrections, and activity history.", "", "Clear All");
   state.pendingConfirm = async () => {
-    for (const name of [
-      "tasks",
-      "combos",
-      "workSessions",
-      "corrections",
-      "activityLogs",
-      "workDays",
-    ]) {
+    for (const name of ["tasks", "combos", "workSessions", "corrections", "activityLogs", "workDays"]) {
       const snap = await getDocs(collection(db, name));
       const batch = writeBatch(db);
       snap.forEach((d) => batch.delete(d.ref));
@@ -10377,29 +9781,16 @@ function reportEntries() {
 
     if (!t) return false;
 
-    return (
-      (!from || e.date >= from) &&
-      (!to || e.date <= to) &&
-      (project === "all" || t.project === project)
-    );
+    return (!from || e.date >= from) && (!to || e.date <= to) && (project === "all" || t.project === project);
   });
 }
 function renderBars(target, map) {
   const rows = [...map.entries()].sort((a, b) => b[1] - a[1]);
-  $(target).innerHTML = rows.length
-    ? rows
-        .map(
-          ([name, val]) =>
-            `<div class="breakdown-row"><div><span>${escapeHtml(name)}</span><strong>${formatDuration(val)}</strong></div><div class="bar"><i style="width:${Math.max(3, Math.round((val / (rows[0]?.[1] || 1)) * 100))}%"></i></div></div>`,
-        )
-        .join("")
-    : `<div class="empty-small">No data for this period.</div>`;
+  $(target).innerHTML = rows.length ? rows.map(([name, val]) => `<div class="breakdown-row"><div><span>${escapeHtml(name)}</span><strong>${formatDuration(val)}</strong></div><div class="bar"><i style="width:${Math.max(3, Math.round((val / (rows[0]?.[1] || 1)) * 100))}%"></i></div></div>`).join("") : `<div class="empty-small">No data for this period.</div>`;
 }
 
 function firstWorkLogDate(taskId) {
-  const logs = state.workSessions
-    .filter((x) => x.taskId === taskId && x.date)
-    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const logs = state.workSessions.filter((x) => x.taskId === taskId && x.date).sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
   const first = logs[0];
 
@@ -10474,9 +9865,7 @@ function renderReport() {
   /*
    * Correction is still stored per correction entry.
    */
-  const correctionTime = entries
-    .filter((x) => x.kind === "correction")
-    .reduce((sum, x) => sum + (Number(x.duration) || 0), 0);
+  const correctionTime = entries.filter((x) => x.kind === "correction").reduce((sum, x) => sum + (Number(x.duration) || 0), 0);
 
   const totalTime = normalTime + correctionTime;
 
@@ -10582,8 +9971,7 @@ function renderReport() {
 
         const requiredMinutes = Number(task.requiredMinutes) || 0;
 
-        existingType.newTime +=
-          fixedMinutes > 0 ? fixedMinutes : requiredMinutes;
+        existingType.newTime += fixedMinutes > 0 ? fixedMinutes : requiredMinutes;
 
         existingType.newAssets += assetAmount;
 
@@ -10608,8 +9996,7 @@ function renderReport() {
 
       const requiredMinutes = Number(task.requiredMinutes) || 0;
 
-      existingType.totalTime +=
-        fixedMinutes > 0 ? fixedMinutes : requiredMinutes;
+      existingType.totalTime += fixedMinutes > 0 ? fixedMinutes : requiredMinutes;
 
       existingType.loggedTime += Number(task.loggedMinutes) || 0;
 
@@ -11129,19 +10516,14 @@ function renderReport() {
 // }
 
 function renderTypeBreakdown(typeMap) {
-  const rows = [...typeMap.entries()].sort(
-    (a, b) =>
-      b[1].newTime + b[1].correctionTime - (a[1].newTime + a[1].correctionTime),
-  );
+  const rows = [...typeMap.entries()].sort((a, b) => b[1].newTime + b[1].correctionTime - (a[1].newTime + a[1].correctionTime));
 
   $("reportByType").innerHTML = rows.length
     ? rows
         .map(([name, data]) => {
           const totalTime = data.newTime + data.correctionTime;
 
-          const maxTime =
-            (rows[0]?.[1]?.newTime || 0) +
-              (rows[0]?.[1]?.correctionTime || 0) || 1;
+          const maxTime = (rows[0]?.[1]?.newTime || 0) + (rows[0]?.[1]?.correctionTime || 0) || 1;
 
           const width = Math.max(3, Math.round((totalTime / maxTime) * 100));
 
@@ -11279,15 +10661,9 @@ function saveReportDates() {
 }
 
 function populateProjects() {
-  const projects = [
-    ...new Set(state.tasks.map((t) => t.project).filter(Boolean)),
-  ].sort();
+  const projects = [...new Set(state.tasks.map((t) => t.project).filter(Boolean))].sort();
   const current = $("reportProject").value || "all";
-  $("reportProject").innerHTML =
-    `<option value="all">All projects</option>` +
-    projects
-      .map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
-      .join("");
+  $("reportProject").innerHTML = `<option value="all">All projects</option>` + projects.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
   $("reportProject").value = projects.includes(current) ? current : "all";
 }
 
@@ -11316,48 +10692,17 @@ function generateSummary() {
     .map((id) => ({
       task: getTask(id),
 
-      mins: entries
-        .filter((x) => x.taskId === id)
-        .reduce((s, x) => s + (Number(x.duration) || 0), 0),
+      mins: entries.filter((x) => x.taskId === id).reduce((s, x) => s + (Number(x.duration) || 0), 0),
     }))
     .sort((a, b) => b.mins - a.mins);
 
-  const completed = state.tasks
-    .filter((t) => t.status === STATUS.COMPLETED && ids.includes(t.id))
-    .sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+  const completed = state.tasks.filter((t) => t.status === STATUS.COMPLETED && ids.includes(t.id)).sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
 
-  const active = state.tasks
-    .filter(
-      (t) =>
-        ids.includes(t.id) &&
-        t.status !== STATUS.COMPLETED &&
-        t.status !== STATUS.ARCHIVED,
-    )
-    .sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+  const active = state.tasks.filter((t) => ids.includes(t.id) && t.status !== STATUS.COMPLETED && t.status !== STATUS.ARCHIVED).sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
 
-  const lines = [
-    dateLabel(d),
-    "",
-    `Worked: ${formatDuration(total)}`,
-    `Tasks: ${ids.length}`,
-    `Corrections: ${corrections}`,
-    "",
-    "Main work:",
-    ...grouped
-      .slice(0, 6)
-      .map((x) => `• ${x.task.title} — ${formatDuration(x.mins)}`),
-    "",
-    "Completed:",
-    ...(completed.length
-      ? completed.map((t) => `✓ ${t.title}`)
-      : ["• None recorded today"]),
-    "",
-    "Open:",
-    ...(active.length ? active.map((t) => `• ${t.title}`) : ["• None"]),
-  ];
+  const lines = [dateLabel(d), "", `Worked: ${formatDuration(total)}`, `Tasks: ${ids.length}`, `Corrections: ${corrections}`, "", "Main work:", ...grouped.slice(0, 6).map((x) => `• ${x.task.title} — ${formatDuration(x.mins)}`), "", "Completed:", ...(completed.length ? completed.map((t) => `✓ ${t.title}`) : ["• None recorded today"]), "", "Open:", ...(active.length ? active.map((t) => `• ${t.title}`) : ["• None"])];
 
-  $("summaryModalSubtitle").textContent =
-    `${dateLabel(d)} · ${formatDuration(total)}`;
+  $("summaryModalSubtitle").textContent = `${dateLabel(d)} · ${formatDuration(total)}`;
 
   $("summaryText").value = lines.join("\n");
 
@@ -11490,55 +10835,49 @@ function openDataUnlockModal() {
   }, 50);
 }
 function bindActions() {
-  document
-    .querySelectorAll(".nav-item")
-    .forEach((b) => (b.onclick = () => setPage(b.dataset.page)));
-  document
-    .querySelectorAll("[data-page-link]")
-    .forEach((b) => (b.onclick = () => setPage(b.dataset.pageLink)));
+  document.querySelectorAll(".nav-item").forEach((b) => (b.onclick = () => setPage(b.dataset.page)));
+  document.querySelectorAll("[data-page-link]").forEach((b) => (b.onclick = () => setPage(b.dataset.pageLink)));
   $("newTaskBtn").onclick = () => openTaskModal();
   $("createComboBtn").onclick = () => openComboModal();
-// Quick Create Tasks
-$("quickCreateTasksBtn").onclick = openQuickCreateTasksModal;
+  // Quick Create Tasks
+  $("quickCreateTasksBtn").onclick = openQuickCreateTasksModal;
 
-$("quickCreateTasksForm").onsubmit = saveQuickCreateTasks;
+  $("quickCreateTasksForm").onsubmit = saveQuickCreateTasks;
 
-$("addQuickTaskEntryBtn").onclick = addQuickTaskEntry;
+  $("addQuickTaskEntryBtn").onclick = addQuickTaskEntry;
 
-$("quickTaskClient").onchange = () => {
-  populateQuickTaskTypes();
-};
+  $("quickTaskClient").onchange = () => {
+    populateQuickTaskTypes();
+  };
 
-$("quickTaskType").onchange = updateQuickTaskEntries;
+  $("quickTaskType").onchange = updateQuickTaskEntries;
 
-$("quickTaskEntriesList").addEventListener("click", (e) => {
-  const button = e.target.closest("[data-quick-task-remove]");
+  $("quickTaskEntriesList").addEventListener("click", (e) => {
+    const button = e.target.closest("[data-quick-task-remove]");
 
-  if (button) {
-    removeQuickTaskEntry(button);
-  }
-});
-$("toolsGrid")?.addEventListener("click", (e) => {
-  const card = e.target.closest("[data-tool-path]");
-  if (!card) return;
+    if (button) {
+      removeQuickTaskEntry(button);
+    }
+  });
+  $("toolsGrid")?.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-tool-path]");
+    if (!card) return;
 
-  const tool = TOOL_REGISTRY.find(
-    (item) => item.path === card.dataset.toolPath
-  );
+    const tool = TOOL_REGISTRY.find((item) => item.path === card.dataset.toolPath);
 
-  if (!tool) return;
+    if (!tool) return;
 
-  openTool(tool.path, tool.name);
-});
+    openTool(tool.path, tool.name);
+  });
 
-$("backToToolsBtn")?.addEventListener("click", () => {
-  $("toolFrame").src = "about:blank";
-  $("toolViewer")?.classList.add("hidden");
-  $("toolsGrid")?.classList.remove("hidden");
-});
-$("quickTaskEntriesList").addEventListener("input", () => {
-  updateQuickTaskEntries();
-});
+  $("backToToolsBtn")?.addEventListener("click", () => {
+    $("toolFrame").src = "about:blank";
+    $("toolViewer")?.classList.add("hidden");
+    $("toolsGrid")?.classList.remove("hidden");
+  });
+  $("quickTaskEntriesList").addEventListener("input", () => {
+    updateQuickTaskEntries();
+  });
   $("comboForm").onsubmit = saveCombo;
 
   $("comboClient").onchange = () => {
@@ -11576,35 +10915,32 @@ $("quickTaskEntriesList").addEventListener("input", () => {
 
       input.value = input.value.toUpperCase().replace(/[^A-Z]/g, "");
 
-      input.setSelectionRange(
-        Math.min(start, input.value.length),
-        Math.min(end, input.value.length),
-      );
+      input.setSelectionRange(Math.min(start, input.value.length), Math.min(end, input.value.length));
     }
 
     updateComboPreview();
   });
 
-// ==================== CLIENT MODAL EVENTS ====================
+  // ==================== CLIENT MODAL EVENTS ====================
 
-// Open New Client modal
-$("addClientBtn").onclick = () => openClientModal();
+  // Open New Client modal
+  $("addClientBtn").onclick = () => openClientModal();
 
-// Add Task Type inside Client Modal
-$("addClientTypeBtn").onclick = () => {
-  addClientType();
-};
-
-// Press Enter to add Task Type
-$("clientTypeInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
+  // Add Task Type inside Client Modal
+  $("addClientTypeBtn").onclick = () => {
     addClientType();
-  }
-});
+  };
 
-// Save New Client / Edit Client
-$("clientForm").onsubmit = saveClient;
+  // Press Enter to add Task Type
+  $("clientTypeInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addClientType();
+    }
+  });
+
+  // Save New Client / Edit Client
+  $("clientForm").onsubmit = saveClient;
 
   $("editWorkDayBtn").onclick = () => openWorkDayModal(today());
 
@@ -11623,25 +10959,23 @@ $("clientForm").onsubmit = saveClient;
 
   $("workDayForm").onsubmit = saveWorkDay;
 
+  $("workDayCheckIn").oninput = () => {
+    syncAutoWorkDayCheckOut();
+    updateWorkDayPreview();
+  };
 
-$("workDayCheckIn").oninput = () => {
-  syncAutoWorkDayCheckOut();
-  updateWorkDayPreview();
-};
+  $("workDayCheckOut").oninput = () => {
+    // User manually changed Check-out.
+    $("workDayCheckOut").dataset.autoGenerated = "false";
 
-$("workDayCheckOut").oninput = () => {
-  // User manually changed Check-out.
-  $("workDayCheckOut").dataset.autoGenerated = "false";
+    updateWorkDayPreview();
+  };
 
-  updateWorkDayPreview();
-};
-
-$("workDayLunch").oninput = () => {
-  // Recalculate only while Check-out is still auto-generated.
-  syncAutoWorkDayCheckOut();
-  updateWorkDayPreview();
-};
-
+  $("workDayLunch").oninput = () => {
+    // Recalculate only while Check-out is still auto-generated.
+    syncAutoWorkDayCheckOut();
+    updateWorkDayPreview();
+  };
 
   $("generateSummaryBtn").onclick = generateSummary;
   $("copySummaryBtn").onclick = copySummary;
@@ -11740,11 +11074,11 @@ $("workDayLunch").oninput = () => {
 
       return;
     }
-// BULK QUICK LOG CURRENT FILTERED TASKS
-if (target.closest("#taskBulkQuickLogBtn")) {
-  await bulkQuickLogVisibleTasks();
-  return;
-}
+    // BULK QUICK LOG CURRENT FILTERED TASKS
+    if (target.closest("#taskBulkQuickLogBtn")) {
+      await bulkQuickLogVisibleTasks();
+      return;
+    }
     // CLEAR SELECTION
     if (target.closest("#taskClearSelectionBtn")) {
       selectedTaskIds.clear();
@@ -11846,9 +11180,7 @@ if (target.closest("#taskBulkQuickLogBtn")) {
   });
   $("showArchivedBtn").onclick = () => {
     state.showArchived = !state.showArchived;
-    $("showArchivedBtn").textContent = state.showArchived
-      ? "Hide Archived"
-      : "Show Archived";
+    $("showArchivedBtn").textContent = state.showArchived ? "Hide Archived" : "Show Archived";
     renderTasks();
   };
   $("refreshReportBtn").onclick = renderReport;
@@ -11945,9 +11277,7 @@ if (target.closest("#taskBulkQuickLogBtn")) {
     await unlockData();
   });
 
-  document
-    .querySelectorAll("[data-close-modal]")
-    .forEach((b) => (b.onclick = () => closeModal(b.dataset.closeModal)));
+  document.querySelectorAll("[data-close-modal]").forEach((b) => (b.onclick = () => closeModal(b.dataset.closeModal)));
   document.querySelectorAll("[data-time-preset]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -11996,17 +11326,13 @@ if (target.closest("#taskBulkQuickLogBtn")) {
         if (!row) return;
 
         // Đóng tất cả menu khác trước
-        document
-          .querySelectorAll(".task-row.task-more-open")
-          .forEach((otherRow) => {
-            if (otherRow === row) return;
+        document.querySelectorAll(".task-row.task-more-open").forEach((otherRow) => {
+          if (otherRow === row) return;
 
-            otherRow.classList.remove("task-more-open");
+          otherRow.classList.remove("task-more-open");
 
-            otherRow
-              .querySelector('[data-action="toggle-task-more"]')
-              ?.setAttribute("aria-expanded", "false");
-          });
+          otherRow.querySelector('[data-action="toggle-task-more"]')?.setAttribute("aria-expanded", "false");
+        });
 
         const isOpen = row.classList.toggle("task-more-open");
 
@@ -12026,10 +11352,7 @@ if (target.closest("#taskBulkQuickLogBtn")) {
             let left = rect.right - menuWidth;
 
             // Không để menu tràn khỏi cạnh trái/phải màn hình
-            left = Math.max(
-              8,
-              Math.min(left, window.innerWidth - menuWidth - 8),
-            );
+            left = Math.max(8, Math.min(left, window.innerWidth - menuWidth - 8));
 
             // Mặc định mở xuống dưới
             let top = rect.bottom + 6;
@@ -12040,10 +11363,7 @@ if (target.closest("#taskBulkQuickLogBtn")) {
             }
 
             // Giữ menu nằm trong viewport
-            top = Math.max(
-              8,
-              Math.min(top, window.innerHeight - menuHeight - 8),
-            );
+            top = Math.max(8, Math.min(top, window.innerHeight - menuHeight - 8));
 
             menu.style.left = `${left}px`;
             menu.style.top = `${top}px`;
@@ -12067,16 +11387,11 @@ if (target.closest("#taskBulkQuickLogBtn")) {
   );
   document.addEventListener("click", (e) => {
     // Đóng More menu khi click bên ngoài
-    if (
-      !e.target.closest(".task-action-toolbar") &&
-      !e.target.closest(".task-secondary-actions")
-    ) {
+    if (!e.target.closest(".task-action-toolbar") && !e.target.closest(".task-secondary-actions")) {
       document.querySelectorAll(".task-row.task-more-open").forEach((row) => {
         row.classList.remove("task-more-open");
 
-        row
-          .querySelector('[data-action="toggle-task-more"]')
-          ?.setAttribute("aria-expanded", "false");
+        row.querySelector('[data-action="toggle-task-more"]')?.setAttribute("aria-expanded", "false");
       });
     }
 
@@ -12099,9 +11414,7 @@ if (target.closest("#taskBulkQuickLogBtn")) {
       behavior: "smooth",
     });
 
-    document
-      .querySelectorAll("#taskTypeQuickNav .task-type-nav-item")
-      .forEach((item) => item.classList.remove("active"));
+    document.querySelectorAll("#taskTypeQuickNav .task-type-nav-item").forEach((item) => item.classList.remove("active"));
 
     button.classList.add("active");
   });
@@ -12113,9 +11426,7 @@ if (target.closest("#taskBulkQuickLogBtn")) {
       document.querySelectorAll(".task-row.task-more-open").forEach((row) => {
         row.classList.remove("task-more-open");
 
-        row
-          .querySelector('[data-action="toggle-task-more"]')
-          ?.setAttribute("aria-expanded", "false");
+        row.querySelector('[data-action="toggle-task-more"]')?.setAttribute("aria-expanded", "false");
       });
     },
     true,
@@ -12123,9 +11434,7 @@ if (target.closest("#taskBulkQuickLogBtn")) {
 }
 function exportCsv() {
   const entries = reportEntries(),
-    lines = [
-      ["Date", "Task", "Project", "Type", "Normal", "Correction", "Total"],
-    ];
+    lines = [["Date", "Task", "Project", "Type", "Normal", "Correction", "Total"]];
   const map = new Map();
   for (const e of entries) {
     const t = getTask(e.taskId),
@@ -12134,21 +11443,8 @@ function exportCsv() {
     if (!r) map.set(key, (r = { date: e.date, t, normal: 0, correction: 0 }));
     r[e.kind] += e.duration;
   }
-  for (const r of map.values())
-    lines.push([
-      r.date,
-      r.t.title,
-      r.t.project || "",
-      r.t.type || "",
-      formatDuration(r.normal),
-      formatDuration(r.correction),
-      formatDuration(r.normal + r.correction),
-    ]);
-  const csv = lines
-      .map((row) =>
-        row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(","),
-      )
-      .join("\n"),
+  for (const r of map.values()) lines.push([r.date, r.t.title, r.t.project || "", r.t.type || "", formatDuration(r.normal), formatDuration(r.correction), formatDuration(r.normal + r.correction)]);
+  const csv = lines.map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n"),
     blob = new Blob([csv], { type: "text/csv" }),
     a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -12301,12 +11597,12 @@ function subscribe() {
       renderTasks();
       updateDashboard();
 
-     try {
-  await migrateFixedTasksToWorkLogs();
-  await migrateTaskRequiredWorkLogs();
-} catch (err) {
-  console.error("WorkLog migration failed:", err);
-}
+      try {
+        await migrateFixedTasksToWorkLogs();
+        await migrateTaskRequiredWorkLogs();
+      } catch (err) {
+        console.error("WorkLog migration failed:", err);
+      }
     }),
 
     onSnapshot(collection(db, "combos"), (snap) => {
@@ -12406,18 +11702,7 @@ function clearDataUI() {
     workHours.innerHTML = "";
   }
 
-  const workHourValues = [
-    "workTodayActual",
-    "workTodayFlexi",
-    "workWeekActual",
-    "flexiOpening",
-    "flexiWeekAdded",
-    "flexiAvailable",
-    "workAvailableFlexi",
-    "workFlexiHelper",
-    "workWeekFlexi",
-    "workWeekLabel",
-  ];
+  const workHourValues = ["workTodayActual", "workTodayFlexi", "workWeekActual", "flexiOpening", "flexiWeekAdded", "flexiAvailable", "workAvailableFlexi", "workFlexiHelper", "workWeekFlexi", "workWeekLabel"];
 
   workHourValues.forEach((id) => {
     const el = $(id);
@@ -12471,9 +11756,7 @@ function startDataLockTimer() {
   clearDataLockTimer();
   clearDataLockCountdown();
 
-  const expiresAt = Number(
-    sessionStorage.getItem(DATA_UNLOCK_EXPIRES_KEY) || 0,
-  );
+  const expiresAt = Number(sessionStorage.getItem(DATA_UNLOCK_EXPIRES_KEY) || 0);
 
   const remainingMs = expiresAt - Date.now();
 
@@ -12534,10 +11817,7 @@ async function unlockData() {
 
     dataUnlocked = true;
 
-    sessionStorage.setItem(
-      DATA_UNLOCK_EXPIRES_KEY,
-      String(Date.now() + DATA_SESSION_MS),
-    );
+    sessionStorage.setItem(DATA_UNLOCK_EXPIRES_KEY, String(Date.now() + DATA_SESSION_MS));
 
     $("unlockPassword").value = "";
     error?.classList.add("hidden");
@@ -12643,9 +11923,7 @@ await loadAppLockConfig();
 
 renderAppLockSettings();
 
-const unlockExpiresAt = Number(
-  sessionStorage.getItem(DATA_UNLOCK_EXPIRES_KEY) || 0,
-);
+const unlockExpiresAt = Number(sessionStorage.getItem(DATA_UNLOCK_EXPIRES_KEY) || 0);
 
 if (unlockExpiresAt > Date.now()) {
   dataUnlocked = true;
