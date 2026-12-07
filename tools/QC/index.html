@@ -5126,6 +5126,141 @@ $("clearDocx").onclick = () => {
         out.area = area / (W * H);
         return out;
       }
+      // ========================================
+// ADAPTIVE IMAGE PREPROCESSING
+// Detect outer whitespace on website screenshots.
+// Only trims the left/right outer margins.
+// ========================================
+function detectContentBounds(img, w, h) {
+  // Use a smaller analysis canvas to avoid allocating a full-size
+  // ImageData buffer for very tall website screenshots.
+  var scanW = Math.max(1, Math.min(1200, w));
+  var scanH = Math.max(1, Math.min(6000, h));
+
+  var scan = document.createElement("canvas");
+  scan.width = scanW;
+  scan.height = scanH;
+
+  var sx = scan.getContext("2d", { willReadFrequently: true });
+
+  sx.fillStyle = "#fff";
+  sx.fillRect(0, 0, scanW, scanH);
+  sx.drawImage(img, 0, 0, scanW, scanH);
+
+  var pixels = sx.getImageData(0, 0, scanW, scanH).data;
+
+  // Analyse vertical strips rather than individual columns.
+  var BIN = 6;
+  var bins = Math.ceil(scanW / BIN);
+  var active = new Uint32Array(bins);
+
+  var yStep = 4;
+  var xStep = 3;
+  var sampledRows = Math.ceil(scanH / yStep);
+
+  for (var y = 0; y < scanH; y += yStep) {
+    for (var x = 0; x < scanW; x += xStep) {
+      var i = (y * scanW + x) * 4;
+
+      var r = pixels[i];
+      var g = pixels[i + 1];
+      var b = pixels[i + 2];
+
+      var max = Math.max(r, g, b);
+      var min = Math.min(r, g, b);
+      var brightness = (r * 299 + g * 587 + b * 114) / 1000;
+      var saturation = max - min;
+
+      // Dark text, borders, images and coloured website elements.
+      // Near-white empty margins should not trigger this condition.
+      var hasContent =
+        brightness < 238 ||
+        (saturation > 28 && max < 250);
+
+      if (hasContent) {
+        active[Math.floor(x / BIN)]++;
+      }
+    }
+  }
+
+  // Ignore isolated pixel noise.
+  var minActivity = Math.max(
+    2,
+    Math.ceil(sampledRows * 0.001)
+  );
+
+  var first = -1;
+  var last = -1;
+
+  for (var i = 0; i < bins; i++) {
+    if (active[i] >= minActivity) {
+      if (first < 0) first = i;
+      last = i;
+    }
+  }
+
+  // No reliable content bounds: keep the original image.
+  if (first < 0 || last < first) {
+    return {
+      left: 0,
+      right: w,
+      width: w,
+      cropped: false
+    };
+  }
+
+  var contentLeft = (first * BIN / scanW) * w;
+  var contentRight =
+    (Math.min(scanW, (last + 1) * BIN) / scanW) * w;
+
+  // Do not crop tiny margins.
+  var leftMargin = contentLeft;
+  var rightMargin = w - contentRight;
+  var minMargin = Math.max(40, w * 0.04);
+
+  if (leftMargin < minMargin) contentLeft = 0;
+  if (rightMargin < minMargin) contentRight = w;
+
+  // Safety padding around the detected content.
+  var contentWidth = contentRight - contentLeft;
+  var pad = Math.max(
+    16,
+    Math.min(80, Math.round(contentWidth * 0.015))
+  );
+
+  var cropLeft = Math.max(
+    0,
+    Math.floor(contentLeft - pad)
+  );
+
+  var cropRight = Math.min(
+    w,
+    Math.ceil(contentRight + pad)
+  );
+
+  var cropWidth = cropRight - cropLeft;
+
+  // Safety fallback: never aggressively crop a website screenshot.
+  if (
+    cropWidth < w * 0.60 ||
+    cropWidth <= 0 ||
+    cropWidth > w
+  ) {
+    return {
+      left: 0,
+      right: w,
+      width: w,
+      cropped: false
+    };
+  }
+
+  return {
+    left: cropLeft,
+    right: cropRight,
+    width: cropWidth,
+    cropped: cropLeft > 0 || cropRight < w
+  };
+}
       function ocrImageTokens(workers, entry, imgIndex, onTile) {
         if (!Array.isArray(workers)) workers = [workers];
         return new Promise(function (resolve, reject) {
@@ -5134,12 +5269,46 @@ $("clearDocx").onclick = () => {
             reject(new Error("Could not read an attached image."));
           };
           img.onload = function () {
-            var w = img.naturalWidth,
-              h = img.naturalHeight;
-            var s = Math.min(2.5, Math.max(1, 2200 / w)); // enlarge before reading: Tesseract misses small print (12–15px T&Cs) at 1x
-            var TILE = Math.round(1800 / s),
-              OVER = Math.round(300 / s),
-              ys = [];
+           var w = img.naturalWidth,
+  h = img.naturalHeight;
+
+// ----------------------------------------
+// 1. Detect outer whitespace
+// ----------------------------------------
+var contentBounds = detectContentBounds(img, w, h);
+
+var cropLeft = contentBounds.left;
+var cropWidth = contentBounds.width;
+
+// ----------------------------------------
+// 2. Adaptive scaling
+// Use content width instead of full image width.
+// ----------------------------------------
+var s = Math.min(
+  2.5,
+  Math.max(1, 2200 / cropWidth)
+);
+console.log("[Adaptive OCR]", entry.name, {
+  originalWidth: w,
+  cropLeft: cropLeft,
+  cropWidth: cropWidth,
+  removedLeft: cropLeft,
+  removedRight: w - (cropLeft + cropWidth),
+  cropped: contentBounds.cropped,
+  scale: s
+});
+
+// ----------------------------------------
+// 3. Keep existing vertical tile strategy
+// ----------------------------------------
+var TILE = Math.round(1800 / s),
+  OVER = Math.round(300 / s),
+  ys = [];
+
+for (var y = 0; y < h; y += TILE - OVER) {
+  ys.push(y);
+  if (y + TILE >= h) break;
+}
             for (var y = 0; y < h; y += TILE - OVER) {
               ys.push(y);
               if (y + TILE >= h) break;
@@ -5154,14 +5323,32 @@ $("clearDocx").onclick = () => {
                   th = Math.min(TILE, h - y0),
                   isFirst = k === 0,
                   isLast = y0 + th >= h;
-                var c = document.createElement("canvas");
-                c.width = Math.round(w * s);
-                c.height = Math.round(th * s);
-                var ctx = c.getContext("2d");
-                ctx.fillStyle = "#fff";
-                ctx.fillRect(0, 0, c.width, c.height);
-                ctx.imageSmoothingQuality = "high";
-                ctx.drawImage(img, 0, y0, w, th, 0, 0, c.width, c.height);
+               var c = document.createElement("canvas");
+
+// Canvas now uses the cropped content width.
+c.width = Math.round(cropWidth * s);
+c.height = Math.round(th * s);
+
+var ctx = c.getContext("2d");
+
+ctx.fillStyle = "#fff";
+ctx.fillRect(0, 0, c.width, c.height);
+
+ctx.imageSmoothingQuality = "high";
+
+// Read only the detected horizontal content region.
+// Original image remains unchanged.
+ctx.drawImage(
+  img,
+  cropLeft,
+  y0,
+  cropWidth,
+  th,
+  0,
+  0,
+  c.width,
+  c.height
+);
                 // Each tile "owns" the middle of its overlap with the neighbours, so a line read twice in the
                 // overlap is kept once; lines cut off by the tile edge are dropped (the neighbour has them whole).
                 var ownTop = isFirst ? -1 : y0 + OVER / 2,
@@ -5568,11 +5755,11 @@ $("clearDocx").onclick = () => {
                     darkBg =
                       lv.length > 0 && lv[Math.floor(lv.length / 2)] < 110;
                   }
-                  sink.push({
-                    x0: bx0 / s,
-                    x1: bx1 / s,
-                    y0: y0 + by0 / s,
-                    y1: y0 + by1 / s,
+                 sink.push({
+  x0: cropLeft + bx0 / s,
+  x1: cropLeft + bx1 / s,
+  y0: y0 + by0 / s,
+  y1: y0 + by1 / s,
                     pass: pass,
                     part: curPart,
                     darkBg: darkBg,
@@ -5588,16 +5775,16 @@ $("clearDocx").onclick = () => {
                       .join(" "),
                     // each word's position on the full image, so a difference can be pinned exactly there
                     words: sg.map(function (wd, wi) {
-                      return {
-                        text: wtext(wd, wi),
-                        weak: wd.__weak || undefined,
-                        confidence: wd.confidence,
-                        x0: wd.bbox.x0 / s,
-                        x1: wd.bbox.x1 / s,
-                        y0: y0 + wd.bbox.y0 / s,
-                        y1: y0 + wd.bbox.y1 / s,
-                      };
-                    }),
+  return {
+    text: wtext(wd, wi),
+    weak: wd.__weak || undefined,
+    confidence: wd.confidence,
+    x0: cropLeft + wd.bbox.x0 / s,
+    x1: cropLeft + wd.bbox.x1 / s,
+    y0: y0 + wd.bbox.y0 / s,
+    y1: y0 + wd.bbox.y1 / s,
+  };
+}),
                   });
                 };
                 // A re-read is only used when it is clearly better (more confident, no text lost) — otherwise
