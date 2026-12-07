@@ -3780,9 +3780,6 @@ function ensureTasksBoardStyles() {
   box-sizing: border-box;
 }
 
-.task-quicklog-row {
-  width: 100%;
-}
 
 .task-quicklog-row .quick-log-action {
   display: flex;
@@ -3810,7 +3807,6 @@ function ensureTasksBoardStyles() {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
 }
 
 .task-action-toolbar > .task-action {
