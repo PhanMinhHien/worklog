@@ -1580,27 +1580,27 @@
                 />
                 <div class="error" id="bannerErrorCampaignID"></div>
               </div>
-<!-- Country -->
-<div class="field">
-  <label for="bannerCountry">
-    Country <span class="hint">* Select one</span>
-  </label>
-  <select id="bannerCountry" required>
-    <option value="">Please select a country</option>
-  </select>
-  <div class="error" id="bannerErrorCountry"></div>
-</div>
+              <!-- Country -->
+              <div class="field">
+                <label for="bannerCountry">
+                  Country <span class="hint">* Select one</span>
+                </label>
+                <select id="bannerCountry" required>
+                  <option value="">Please select a country</option>
+                </select>
+                <div class="error" id="bannerErrorCountry"></div>
+              </div>
 
-<!-- Language -->
-<div class="field">
-  <label for="bannerLanguage">
-    Language <span class="hint">*</span>
-  </label>
-  <select id="bannerLanguage" required disabled>
-    <option value="">Select a country first</option>
-  </select>
-  <div class="error" id="bannerErrorLanguage"></div>
-</div>
+              <!-- Language -->
+              <div class="field">
+                <label for="bannerLanguage">
+                  Language <span class="hint">*</span>
+                </label>
+                <select id="bannerLanguage" required disabled>
+                  <option value="">Select a country first</option>
+                </select>
+                <div class="error" id="bannerErrorLanguage"></div>
+              </div>
               <!-- Banner Position -->
               <div class="field">
                 <label for="bannerPosition">
@@ -2915,16 +2915,15 @@
 
         bannerSelectedVendors.push(vendor);
 
-        bannerVendorInput.value = "";
+      bannerVendorInput.value = "";
 
-        renderBannerVendorPills();
-        updateBannerVendorOptions();
+renderBannerVendorPills();
 
-        clearBannerError("Vendors");
+// Close dropdown immediately after selecting a vendor.
+bannerVendorOptions.hidden = true;
+bannerVendorOptions.innerHTML = "";
 
-        if (!bannerVendorInput.disabled) {
-          bannerVendorInput.focus();
-        }
+clearBannerError("Vendors");
       }
 
       bannerVendorInput.addEventListener("input", () => {
@@ -3033,155 +3032,152 @@
       // Original matrix from Banner Generator v2.0
       // --------------------------------------------
 
-     // --------------------------------------------
-// BANNER COUNTRY & LANGUAGE MAPPING
-// Based on the existing Marketo country logic
-// --------------------------------------------
+      // --------------------------------------------
+      // BANNER COUNTRY & LANGUAGE MAPPING
+      // Based on the existing Marketo country logic
+      // --------------------------------------------
 
-const BANNER_COUNTRIES = [
-  { org: "1010", code: "DE", name: "Germany" },
-  { org: "1550", code: "EN", name: "International" },
-  { org: "2000", code: "FR", name: "France" },
-  { org: "2200", code: "AT", name: "Austria" },
-  { org: "2320", code: "BE", name: "Belgium" },
-  { org: "2420", code: "NL", name: "Netherlands" },
-  { org: "2510", code: "UK", name: "United Kingdom" },
-  { org: "2610", code: "ES", name: "Spain" },
-  { org: "2640", code: "PT", name: "Portugal" },
-  { org: "2710", code: "IT", name: "Italy" },
-  { org: "2800", code: "DK", name: "Denmark" },
-  { org: "2900", code: "NO", name: "Norway" },
-  { org: "3100", code: "SE", name: "Sweden" },
-  { org: "5110", code: "EE", name: "Estonia" },
-  { org: "5210", code: "LV", name: "Latvia" },
-  { org: "5310", code: "LT", name: "Lithuania" },
-  { org: "5410", code: "PL", name: "Poland" },
-  { org: "5710", code: "FI", name: "Finland" },
-  { org: "5820", code: "SI", name: "Slovenia" },
-  { org: "5830", code: "HR", name: "Croatia" },
-  { org: "5840", code: "SK", name: "Slovakia" },
-  { org: "5845", code: "CZ", name: "Czech Republic" },
-  { org: "5850", code: "HU", name: "Hungary" },
-  { org: "5860", code: "RO", name: "Romania" },
-  { org: "5870", code: "BG", name: "Bulgaria" },
-  { org: "5881", code: "RS", name: "Serbia" },
-  { org: "5895", code: "ME", name: "Montenegro" },
-  { org: "6000", code: "EN", name: "International" },
-  { org: "6110", code: "CH", name: "Switzerland" },
-  { org: "7210", code: "UZ", name: "Uzbekistan" },
-  { org: "7220", code: "KZ", name: "Kazakhstan" },
-  { org: "7230", code: "AZ", name: "Azerbaijan" }
-];
+      const BANNER_COUNTRIES = [
+        { org: "1010", code: "DE", name: "Germany" },
+        { org: "1550", code: "EN", name: "International" },
+        { org: "2000", code: "FR", name: "France" },
+        { org: "2200", code: "AT", name: "Austria" },
+        { org: "2320", code: "BE", name: "Belgium" },
+        { org: "2420", code: "NL", name: "Netherlands" },
+        { org: "2510", code: "UK", name: "United Kingdom" },
+        { org: "2610", code: "ES", name: "Spain" },
+        { org: "2640", code: "PT", name: "Portugal" },
+        { org: "2710", code: "IT", name: "Italy" },
+        { org: "2800", code: "DK", name: "Denmark" },
+        { org: "2900", code: "NO", name: "Norway" },
+        { org: "3100", code: "SE", name: "Sweden" },
+        { org: "5110", code: "EE", name: "Estonia" },
+        { org: "5210", code: "LV", name: "Latvia" },
+        { org: "5310", code: "LT", name: "Lithuania" },
+        { org: "5410", code: "PL", name: "Poland" },
+        { org: "5710", code: "FI", name: "Finland" },
+        { org: "5820", code: "SI", name: "Slovenia" },
+        { org: "5830", code: "HR", name: "Croatia" },
+        { org: "5840", code: "SK", name: "Slovakia" },
+        { org: "5845", code: "CZ", name: "Czech Republic" },
+        { org: "5850", code: "HU", name: "Hungary" },
+        { org: "5860", code: "RO", name: "Romania" },
+        { org: "5870", code: "BG", name: "Bulgaria" },
+        { org: "5881", code: "RS", name: "Serbia" },
+        { org: "5895", code: "ME", name: "Montenegro" },
+        { org: "6000", code: "EN", name: "International" },
+        { org: "6110", code: "CH", name: "Switzerland" },
+        { org: "7210", code: "UZ", name: "Uzbekistan" },
+        { org: "7220", code: "KZ", name: "Kazakhstan" },
+        { org: "7230", code: "AZ", name: "Azerbaijan" },
+      ];
 
-const BANNER_LANGUAGE_MAP = {
-  DE: ["DE"],
-  EN: ["EN"],
-  FR: ["FR"],
-  AT: ["DE"],
-  BE: ["NL", "FR", "EN"],
-  NL: ["NL"],
-  UK: ["EN"],
-  ES: ["ES"],
-  PT: ["PT"],
-  IT: ["IT"],
-  DK: ["DA"],
-  NO: ["NO"],
-  SE: ["SV"],
-  EE: ["ET"],
-  LV: ["LV"],
-  LT: ["LT"],
-  PL: ["PL"],
-  FI: ["FI"],
-  SI: ["SL"],
-  HR: ["HR"],
-  SK: ["SK"],
-  CZ: ["CZ"],
-  HU: ["HU"],
-  RO: ["RO"],
-  BG: ["BG"],
-  RS: ["SR"],
-  ME: ["ME"],
-  CH: ["DE", "FR", "IT"],
-  UZ: ["UZ"],
-  KZ: ["KK", "RU"],
-  AZ: ["AZ"]
-};
+      const BANNER_LANGUAGE_MAP = {
+        DE: ["DE"],
+        EN: ["EN"],
+        FR: ["FR"],
+        AT: ["DE"],
+        BE: ["NL", "FR", "EN"],
+        NL: ["NL"],
+        UK: ["EN"],
+        ES: ["ES"],
+        PT: ["PT"],
+        IT: ["IT"],
+        DK: ["DA"],
+        NO: ["NO"],
+        SE: ["SV"],
+        EE: ["ET"],
+        LV: ["LV"],
+        LT: ["LT"],
+        PL: ["PL"],
+        FI: ["FI"],
+        SI: ["SL"],
+        HR: ["HR"],
+        SK: ["SK"],
+        CZ: ["CZ"],
+        HU: ["HU"],
+        RO: ["RO"],
+        BG: ["BG"],
+        RS: ["SR"],
+        ME: ["ME"],
+        CH: ["DE", "FR", "IT"],
+        UZ: ["UZ"],
+        KZ: ["KK", "RU"],
+        AZ: ["AZ"],
+      };
 
-// Populate country dropdown
-function initializeBannerCountries() {
-  const countrySelect = document.getElementById("bannerCountry");
+      // Populate country dropdown
+      function initializeBannerCountries() {
+        const countrySelect = document.getElementById("bannerCountry");
 
-  countrySelect.innerHTML =
-    '<option value="">Please select a country</option>';
+        countrySelect.innerHTML =
+          '<option value="">Please select a country</option>';
 
-  BANNER_COUNTRIES.forEach((country) => {
-    const option = document.createElement("option");
+        BANNER_COUNTRIES.forEach((country) => {
+          const option = document.createElement("option");
 
-    // Sales Org is used as the unique value.
-    // This distinguishes International 1550 from 6000.
-    option.value = country.org;
-    option.textContent =
-      `${country.name} (${country.org})`;
+          // Sales Org is used as the unique value.
+          // This distinguishes International 1550 from 6000.
+          option.value = country.org;
+          option.textContent = `${country.name} (${country.org})`;
 
-    option.dataset.countryCode = country.code;
+          option.dataset.countryCode = country.code;
 
-    countrySelect.appendChild(option);
-  });
-}
+          countrySelect.appendChild(option);
+        });
+      }
 
-// Update languages when country changes
-function updateBannerLanguages() {
-  const countrySelect = document.getElementById("bannerCountry");
-  const languageSelect = document.getElementById("bannerLanguage");
+      // Update languages when country changes
+      function updateBannerLanguages() {
+        const countrySelect = document.getElementById("bannerCountry");
+        const languageSelect = document.getElementById("bannerLanguage");
 
-  const selectedCountry = BANNER_COUNTRIES.find(
-    (country) => country.org === countrySelect.value
-  );
+        const selectedCountry = BANNER_COUNTRIES.find(
+          (country) => country.org === countrySelect.value,
+        );
 
-  languageSelect.innerHTML =
-    '<option value="">Please select</option>';
+        languageSelect.innerHTML = '<option value="">Please select</option>';
 
-  languageSelect.disabled = true;
+        languageSelect.disabled = true;
 
-  if (!selectedCountry) return;
+        if (!selectedCountry) return;
 
-  const languages =
-    BANNER_LANGUAGE_MAP[selectedCountry.code] || [];
+        const languages = BANNER_LANGUAGE_MAP[selectedCountry.code] || [];
 
-  languages.forEach((language) => {
-    const option = document.createElement("option");
+        languages.forEach((language) => {
+          const option = document.createElement("option");
 
-    option.value = language;
-    option.textContent = language;
+          option.value = language;
+          option.textContent = language;
 
-    languageSelect.appendChild(option);
-  });
+          languageSelect.appendChild(option);
+        });
 
-  languageSelect.disabled = false;
+        languageSelect.disabled = false;
 
-  // Automatically select if only one language is available
-  if (languages.length === 1) {
-    languageSelect.value = languages[0];
-  }
-}
+        // Automatically select if only one language is available
+        if (languages.length === 1) {
+          languageSelect.value = languages[0];
+        }
+      }
 
-document
-  .getElementById("bannerCountry")
-  .addEventListener("change", () => {
-    updateBannerLanguages();
+      document
+        .getElementById("bannerCountry")
+        .addEventListener("change", () => {
+          updateBannerLanguages();
 
-    clearBannerError("Country");
-    clearBannerError("Language");
-  });
+          clearBannerError("Country");
+          clearBannerError("Language");
+        });
 
-document
-  .getElementById("bannerLanguage")
-  .addEventListener("change", () => {
-    clearBannerError("Language");
-  });
+      document
+        .getElementById("bannerLanguage")
+        .addEventListener("change", () => {
+          clearBannerError("Language");
+        });
 
-// Initialize
-initializeBannerCountries();
+      // Initialize
+      initializeBannerCountries();
 
       // --------------------------------------------
       // BANNER VALIDATION
@@ -3220,15 +3216,15 @@ initializeBannerCountries();
             message: "Please select a size.",
           },
           {
-  id: "bannerCountry",
-  error: "Country",
-  message: "Please select a country."
-},
-{
-  id: "bannerLanguage",
-  error: "Language",
-  message: "Please select a language."
-},
+            id: "bannerCountry",
+            error: "Country",
+            message: "Please select a country.",
+          },
+          {
+            id: "bannerLanguage",
+            error: "Language",
+            message: "Please select a language.",
+          },
         ];
 
         requiredFields.forEach((field) => {
@@ -3273,92 +3269,83 @@ initializeBannerCountries();
       // GENERATE BANNER NAMES
       // --------------------------------------------
 
-     function generateBannerNames() {
-  if (!validateBanner()) return;
+      function generateBannerNames() {
+        if (!validateBanner()) return;
 
-  const selectedCountry = BANNER_COUNTRIES.find(
-    (country) =>
-      country.org ===
-      document.getElementById("bannerCountry").value
-  );
+        const selectedCountry = BANNER_COUNTRIES.find(
+          (country) =>
+            country.org === document.getElementById("bannerCountry").value,
+        );
 
-  if (!selectedCountry) return;
+        if (!selectedCountry) return;
 
-  const language =
-    document.getElementById("bannerLanguage").value;
+        const language = document.getElementById("bannerLanguage").value;
 
-  const vendors = bannerSelectedVendors
-    .join("&")
-    .toLowerCase();
+        const vendors = bannerSelectedVendors.join("&").toLowerCase();
 
-  const campaign = document
-    .getElementById("bannerCampaignName")
-    .value
-    .trim()
-    .split(/\s+/)
-    .map((word) =>
-      word.charAt(0).toUpperCase() + word.slice(1)
-    )
-    .join("");
+        const campaign = document
+          .getElementById("bannerCampaignName")
+          .value.trim()
+          .split(/\s+/)
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join("");
 
-  const campaignId = document
-    .getElementById("bannerCampaignID")
-    .value
-    .trim();
+        const campaignId = document
+          .getElementById("bannerCampaignID")
+          .value.trim();
 
-  const bannerPosition = bannerPositionSelect.value;
-  const size = bannerSizeSelect.value;
+        const bannerPosition = bannerPositionSelect.value;
+        const size = bannerSizeSelect.value;
 
-  const calendarWeek = document
-    .getElementById("bannerCalendarWeek")
-    .value
-    .trim();
+        const calendarWeek = document
+          .getElementById("bannerCalendarWeek")
+          .value.trim();
 
-  const code =
-    `${selectedCountry.org}_${vendors}_${calendarWeek}_${language}${campaign}_${campaignId}_${bannerPosition}_${size}`;
+        const code = `${selectedCountry.org}_${vendors}_${calendarWeek}_${language}${campaign}_${campaignId}_${bannerPosition}_${size}`;
 
-  const tableBody =
-    document.getElementById("bannerOutputBody");
+        const tableBody = document.getElementById("bannerOutputBody");
 
-  tableBody.innerHTML = "";
+        tableBody.innerHTML = "";
 
-  const row = document.createElement("tr");
+        const row = document.createElement("tr");
 
-  row.insertCell().textContent = selectedCountry.org;
-  row.insertCell().textContent = selectedCountry.name;
-  row.insertCell().textContent = language;
-  row.insertCell().textContent = code;
+        row.insertCell().textContent = selectedCountry.org;
+        row.insertCell().textContent = selectedCountry.name;
+        row.insertCell().textContent = language;
+        row.insertCell().textContent = code;
 
-  const copyCell = row.insertCell();
+        const copyCell = row.insertCell();
 
-  const copyButton = document.createElement("button");
+        const copyButton = document.createElement("button");
 
-  copyButton.type = "button";
-  copyButton.className = "banner-copy-row";
-  copyButton.textContent = "Copy Code";
+        copyButton.type = "button";
+        copyButton.className = "banner-copy-row";
+        copyButton.textContent = "Copy Code";
 
-  copyButton.addEventListener("click", async () => {
-    await copyBannerText(code, copyButton, "Copy Code");
-  });
+        copyButton.addEventListener("click", async () => {
+          await copyBannerText(code, copyButton, "Copy Code");
+        });
 
-  copyCell.appendChild(copyButton);
-  tableBody.appendChild(row);
+        copyCell.appendChild(copyButton);
+        tableBody.appendChild(row);
 
-  document.getElementById("bannerResultMeta").textContent =
-    `${selectedCountry.name} · Sales Org ${selectedCountry.org} · Language ${language}`;
+        document.getElementById("bannerResultMeta").textContent =
+          `${selectedCountry.name} · Sales Org ${selectedCountry.org} · Language ${language}`;
 
-  const result = document.getElementById("bannerResult");
+        const result = document.getElementById("bannerResult");
 
-  result.hidden = false;
-  result.classList.add("visible");
+        result.hidden = false;
+        result.classList.add("visible");
 
-  document.getElementById("result").classList.remove("visible");
+        document.getElementById("result").classList.remove("visible");
 
-  document.getElementById("firstSpiritResult").hidden = true;
-  document.getElementById("firstSpiritResult").classList.remove("visible");
+        document.getElementById("firstSpiritResult").hidden = true;
+        document
+          .getElementById("firstSpiritResult")
+          .classList.remove("visible");
 
-  document.getElementById("emptyResult").style.display = "none";
-}
+        document.getElementById("emptyResult").style.display = "none";
+      }
 
       // --------------------------------------------
       // BANNER COPY HELPER
@@ -3452,24 +3439,23 @@ initializeBannerCountries();
 
         bannerPositionSelect.value = "";
         updateBannerSizeOptions();
-document.getElementById("bannerCountry").value = "";
+        document.getElementById("bannerCountry").value = "";
 
-document.getElementById("bannerLanguage").innerHTML =
-  '<option value="">Select a country first</option>';
+        document.getElementById("bannerLanguage").innerHTML =
+          '<option value="">Select a country first</option>';
 
-document.getElementById("bannerLanguage").disabled = true;
+        document.getElementById("bannerLanguage").disabled = true;
         document.getElementById("bannerCalendarWeek").value =
           getBannerCalendarWeek();
 
         [
-        
           "Vendors",
           "CampaignName",
           "CampaignID",
           "Position",
           "Size",
           "Country",
-"Language",
+          "Language",
           "CalendarWeek",
         ].forEach(clearBannerError);
 
