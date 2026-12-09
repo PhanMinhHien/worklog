@@ -152,7 +152,15 @@
         grid-template-columns: 1fr 1fr;
         gap: 20px 22px;
       }
-
+      .form-grid #bannerMultiOptions {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px 22px;
+      }
+      .form-grid #bannerMultiOptions[hidden] {
+  display: none !important;
+}
       .field {
         min-width: 0;
       }
@@ -931,11 +939,12 @@
       }
       .banner-multi-picker {
         padding: 18px;
-        margin-top: 14px;
+        /* margin-top: 14px; */
         border: 1px solid #345078;
         background: #111e32;
-        display: grid;
-        gap: 16px;
+      }
+      .banner-multi-picker .field {
+        padding-bottom: 10px;
       }
 
       .banner-multi-size-choices {
@@ -1004,6 +1013,31 @@
         font-size: 14px;
       }
       #marketoLookup[hidden] {
+        display: none !important;
+      }
+      .banner-multi-toggle-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .banner-multi-toggle-header label {
+        margin: 0;
+      }
+
+      #toggleBannerMultiOptions {
+        min-width: 75px;
+        padding: 7px 14px;
+        font-size: 11px;
+      }
+      #toggleBannerMultiOptions {
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 12px;
+  font-size: 11px;
+}
+#bannerMultiOptions.is-hidden {
   display: none !important;
 }
     </style>
@@ -1891,6 +1925,7 @@
                 <div class="error" id="bannerErrorCalendarWeek"></div>
               </div>
               <!-- Multiple Selection Toggle -->
+
               <div class="field full banner-multi-toggle">
                 <label for="bannerMultiMode">
                   <span>Multiple Size & Position</span>
@@ -1907,54 +1942,59 @@
                   conventions at once. Your selections will be saved for future
                   use.
                 </p>
+
+                <button
+                  type="button"
+                  id="toggleBannerMultiOptions"
+                  class="secondary"
+                  hidden
+                >
+                  Show Options
+                </button>
               </div>
 
-<!-- Multiple Selection Area -->
-<div id="bannerMultiOptions" hidden>
+              <!-- Multiple Selection Area -->
+              <div id="bannerMultiOptions">
+                <div id="bannerMultiPicker" class="banner-multi-picker">
+                  <div class="field">
+                    <label for="bannerMultiPositionSelect">
+                      Banner Position
+                    </label>
 
-  <div id="bannerMultiPicker" class="banner-multi-picker">
+                    <select id="bannerMultiPositionSelect">
+                      <option value="">Please select a Banner Position</option>
+                    </select>
+                  </div>
 
-    <div class="field">
-      <label for="bannerMultiPositionSelect">
-        Banner Position
-      </label>
+                  <div class="field">
+                    <label>Select Size</label>
 
-      <select id="bannerMultiPositionSelect">
-        <option value="">Please select a Banner Position</option>
-      </select>
-    </div>
+                    <div
+                      id="bannerMultiSizeChoices"
+                      class="banner-multi-size-choices"
+                    >
+                      <div class="banner-multi-placeholder">
+                        Please select a Banner Position first.
+                      </div>
+                    </div>
+                  </div>
 
-    <div class="field">
-      <label>Select Size</label>
+                  <button
+                    type="button"
+                    class="secondary"
+                    id="addBannerSelection"
+                  >
+                    + Add selected sizes
+                  </button>
 
-      <div
-        id="bannerMultiSizeChoices"
-        class="banner-multi-size-choices"
-      >
-        <div class="banner-multi-placeholder">
-          Please select a Banner Position first.
-        </div>
-      </div>
-    </div>
+                  <div class="error" id="bannerErrorMulti"></div>
+                </div>
 
-    <button
-      type="button"
-      class="secondary"
-      id="addBannerSelection"
-    >
-      + Add selected sizes
-    </button>
-
-    <div class="error" id="bannerErrorMulti"></div>
-
-  </div>
-
-  <!-- Selected Position + Size -->
-  <div id="bannerMultiSummary" hidden>
-    <div id="bannerMultiSelectedList"></div>
-  </div>
-
-</div>
+                <!-- Selected Position + Size -->
+                <div id="bannerMultiSummary" hidden>
+                  <div id="bannerMultiSelectedList"></div>
+                </div>
+              </div>
 
               <!-- Actions -->
               <div class="field full">
@@ -2046,8 +2086,8 @@
               </table>
             </div>
           </div>
-<div class="lookup-container" id="marketoLookup">
-              <label for="countryInput">Country / Sales Org</label>
+          <div class="lookup-container" id="marketoLookup">
+            <label for="countryInput">Country / Sales Org</label>
 
             <div class="input-wrapper">
               <input
@@ -2782,29 +2822,27 @@
         document.getElementById("emptyResult").style.display = hasCurrentResult
           ? "none"
           : "flex";
-          // --------------------------------------------
-// SHOW COUNTRY LOOKUP ONLY IN MARKETO TAB
-// --------------------------------------------
+        // --------------------------------------------
+        // SHOW COUNTRY LOOKUP ONLY IN MARKETO TAB
+        // --------------------------------------------
 
-const marketoLookup = document.getElementById("marketoLookup");
+        const marketoLookup = document.getElementById("marketoLookup");
 
-function updateLookupVisibility() {
-  const activeTab = document.querySelector(
-    ".generator-tab.active"
-  );
+        function updateLookupVisibility() {
+          const activeTab = document.querySelector(".generator-tab.active");
 
-  const isMarketo = activeTab?.dataset.mode === "marketo";
+          const isMarketo = activeTab?.dataset.mode === "marketo";
 
-  marketoLookup.hidden = !isMarketo;
-}
+          marketoLookup.hidden = !isMarketo;
+        }
 
-// Update whenever switching tabs.
-document.querySelectorAll(".generator-tab").forEach((tab) => {
-  tab.addEventListener("click", updateLookupVisibility);
-});
+        // Update whenever switching tabs.
+        document.querySelectorAll(".generator-tab").forEach((tab) => {
+          tab.addEventListener("click", updateLookupVisibility);
+        });
 
-// Initial state.
-updateLookupVisibility();
+        // Initial state.
+        updateLookupVisibility();
       }
 
       // Tab events.
@@ -3524,31 +3562,126 @@ updateLookupVisibility();
       }
 
       bannerPositionSelect.addEventListener("change", updateBannerSizeOptions);
+     // --------------------------------------------
+// BANNER SINGLE / MULTIPLE MODE
+// --------------------------------------------
+
+const bannerMultiMode = document.getElementById("bannerMultiMode");
+const bannerMultiOptions = document.getElementById("bannerMultiOptions");
+const toggleBannerMultiOptions = document.getElementById(
+  "toggleBannerMultiOptions"
+);
+
+const BANNER_MULTI_MODE_KEY = "bannerMultiMode_v1";
+const BANNER_MULTI_EXPANDED_KEY = "bannerMultiExpanded_v1";
+
+// Restore saved checkbox state.
+bannerMultiMode.checked =
+  localStorage.getItem(BANNER_MULTI_MODE_KEY) === "true";
+
+// Restore saved expanded/collapsed state.
+let bannerMultiExpanded =
+  localStorage.getItem(BANNER_MULTI_EXPANDED_KEY) === "true";
+
+function updateBannerSelectionMode(save = true) {
+  const isMulti = bannerMultiMode.checked;
+
+  document.getElementById("bannerSinglePosition").hidden = isMulti;
+  document.getElementById("bannerSingleSize").hidden = isMulti;
+
+  document.getElementById("bannerErrorPosition").textContent = "";
+  document.getElementById("bannerErrorSize").textContent = "";
+
+  const multiError = document.getElementById("bannerErrorMulti");
+  if (multiError) multiError.textContent = "";
+
+toggleBannerMultiOptions.hidden = !isMulti;
+
+  if (save) {
+    localStorage.setItem(BANNER_MULTI_MODE_KEY, String(isMulti));
+  }
+
+  updateBannerMultiOptionsVisibility(save);
+}
+function updateBannerMultiOptionsVisibility(save = true) {
+  const isMulti = bannerMultiMode.checked;
+  const shouldShow = isMulti && bannerMultiExpanded;
+
+  bannerMultiOptions.classList.toggle("is-hidden", !shouldShow);
+
+  toggleBannerMultiOptions.textContent = shouldShow
+    ? "Hide Options"
+    : "Show Options";
+
+  if (save) {
+    localStorage.setItem(
+      BANNER_MULTI_EXPANDED_KEY,
+      String(bannerMultiExpanded)
+    );
+  }
+}
+
+bannerMultiMode.addEventListener("change", () => {
+  // Keep the original behavior:
+  // Open options when switching to Multi Mode.
+  if (bannerMultiMode.checked) {
+    bannerMultiExpanded = true;
+  } else {
+    bannerMultiExpanded = false;
+  }
+
+  updateBannerSelectionMode();
+});
+
+toggleBannerMultiOptions.addEventListener("click", () => {
+  bannerMultiExpanded = !bannerMultiExpanded;
+  updateBannerMultiOptionsVisibility();
+});
+
+// Initial state: restore without overwriting saved values.
+updateBannerSelectionMode(false);
+
       // --------------------------------------------
-      // BANNER SINGLE / MULTIPLE MODE
+      // COLLAPSIBLE MULTI BANNER OPTIONS
       // --------------------------------------------
 
-      const bannerMultiMode = document.getElementById("bannerMultiMode");
-      const bannerMultiOptions = document.getElementById("bannerMultiOptions");
+      // const toggleBannerMultiOptions = document.getElementById(
+      //   "toggleBannerMultiOptions",
+      // );
 
-      function updateBannerSelectionMode() {
-        const isMulti = bannerMultiMode.checked;
+      function updateBannerMultiVisibility() {
+        const enabled = bannerMultiMode.checked;
 
-        document.getElementById("bannerSinglePosition").hidden = isMulti;
-        document.getElementById("bannerSingleSize").hidden = isMulti;
+        // Hide the entire section when Multi Mode is disabled.
+        if (!enabled) {
+          bannerMultiOptions.hidden = true;
+          toggleBannerMultiOptions.hidden = true;
+          return;
+        }
 
-        bannerMultiOptions.hidden = !isMulti;
+        toggleBannerMultiOptions.hidden = false;
 
-        document.getElementById("bannerErrorPosition").textContent = "";
-        document.getElementById("bannerErrorSize").textContent = "";
+        // const isExpanded = !bannerMultiOptions.hidden;
 
-        const multiError = document.getElementById("bannerErrorMulti");
-        if (multiError) multiError.textContent = "";
+        // toggleBannerMultiOptions.textContent = isExpanded ? "Hide" : "Show";
       }
 
-      bannerMultiMode.addEventListener("change", updateBannerSelectionMode);
+      // toggleBannerMultiOptions.addEventListener("click", () => {
+      //   bannerMultiOptions.hidden = !bannerMultiOptions.hidden;
 
-      updateBannerSelectionMode();
+      //   updateBannerMultiVisibility();
+      // });
+
+      bannerMultiMode.addEventListener("change", () => {
+        if (bannerMultiMode.checked) {
+          bannerMultiOptions.hidden = false;
+        }
+
+        updateBannerMultiVisibility();
+      });
+
+      // Initial state
+      updateBannerMultiVisibility();
       // --------------------------------------------
       // BANNER CALENDAR WEEK
       // --------------------------------------------
