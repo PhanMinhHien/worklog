@@ -35,13 +35,7 @@
         font-family: Inter, "Segoe UI", Arial, sans-serif;
         color: var(--text);
 
-        background:
-          radial-gradient(
-            circle at 10% 0%,
-            rgba(37, 99, 235, 0.14),
-            transparent 30%
-          ),
-          var(--bg);
+        background: radial-gradient(circle at 10% 0%, rgba(37, 99, 235, 0.14), transparent 30%), var(--bg);
 
         -webkit-font-smoothing: antialiased;
       }
@@ -159,8 +153,8 @@
         gap: 20px 22px;
       }
       .form-grid #bannerMultiOptions[hidden] {
-  display: none !important;
-}
+        display: none !important;
+      }
       .field {
         min-width: 0;
       }
@@ -1034,14 +1028,14 @@
         font-size: 11px;
       }
       #toggleBannerMultiOptions {
-  width: 100%;
-  margin-top: 12px;
-  padding: 9px 12px;
-  font-size: 11px;
-}
-#bannerMultiOptions.is-hidden {
-  display: none !important;
-}
+        width: 100%;
+        margin-top: 12px;
+        padding: 9px 12px;
+        font-size: 11px;
+      }
+      #bannerMultiOptions.is-hidden {
+        display: none !important;
+      }
     </style>
   </head>
   <body>
@@ -1049,51 +1043,30 @@
       <header class="hero">
         <span class="eyebrow">ALSO · MARKETING TOOLS</span>
         <h1>Naming Convention Generator</h1>
-        <p class="subtitle">
-          Generate naming conventions for Marketo, FirstSpirit, and Banner &
-          Graphics. Each generator follows its own naming format and keeps its
-          settings independent.
-        </p>
+        <p class="subtitle">Generate naming conventions for Marketo, FirstSpirit, and Banner & Graphics. Each generator follows its own naming format and keeps its settings independent.</p>
       </header>
 
       <div class="layout">
         <section class="card form-card">
           <h2 class="section-title">Generator details</h2>
-          <p class="section-help">
-            Choose a generator. Each generator keeps its own information and
-            settings.
-          </p>
+          <p class="section-help">Choose a generator. Each generator keeps its own information and settings.</p>
           <div class="generator-tabs">
-            <button
-              type="button"
-              class="generator-tab active"
-              data-mode="marketo"
-            >
-              Marketo Program
-            </button>
-            <button type="button" class="generator-tab" data-mode="firstspirit">
-              FirstSpirit Content
-            </button>
-            <button type="button" class="generator-tab" data-mode="banner">
-              Banner & Graphics
-            </button>
+            <button type="button" class="generator-tab active" data-mode="marketo">Marketo Program</button>
+            <button type="button" class="generator-tab" data-mode="firstspirit">FirstSpirit Content</button>
+            <button type="button" class="generator-tab" data-mode="banner">Banner & Graphics</button>
           </div>
 
           <form id="generatorForm" novalidate>
             <div class="form-grid">
               <div class="field">
-                <label for="ProgramCode"
-                  >Program Code <span class="hint">*</span></label
-                >
+                <label for="ProgramCode">Program Code <span class="hint">*</span></label>
                 <select id="ProgramCode" required>
                   <option value="">Please select</option>
                   <option value="ES">ES — Email Send (Email Program)</option>
                   <option value="LE">LE — Live Event (Roadshow)</option>
                   <option value="LI">LI — List Import</option>
                   <option value="NL">NL — Newsletter</option>
-                  <option value="NUR">
-                    NUR — Nurture (Engagement Program)
-                  </option>
+                  <option value="NUR">NUR — Nurture (Engagement Program)</option>
                   <option value="OA">OA — Online Advertising</option>
                   <option value="PPC">PPC — Pay Per Click</option>
                   <option value="TS">TS — Tradeshow</option>
@@ -1105,9 +1078,7 @@
               </div>
 
               <div class="field">
-                <label for="Country"
-                  >Country <span class="hint">* Select one</span></label
-                >
+                <label for="Country">Country <span class="hint">* Select one</span></label>
                 <select id="Country" required>
                   <option value="">Please select a country</option>
                   <option value="DE">Germany (1010)</option>
@@ -1148,14 +1119,7 @@
 
               <div class="field">
                 <label for="Vendor">Vendor <span class="hint">*</span></label>
-                <input
-                  type="text"
-                  id="Vendor"
-                  list="vendor-list"
-                  autocomplete="off"
-                  placeholder="e.g. microsoft-csp"
-                  required
-                />
+                <input type="text" id="Vendor" list="vendor-list" autocomplete="off" placeholder="e.g. microsoft-csp" required />
                 <datalist id="vendor-list">
                   <option value="1&amp;1-IONOS">1&amp;1-IONOS</option>
                   <option value="3DCONNEXION">3DCONNEXION</option>
@@ -1196,9 +1160,7 @@
                   <option value="AVER-INDORMATION">AVER-INDORMATION</option>
                   <option value="AVERPOINT">AVERPOINT</option>
                   <option value="AVM">AVM</option>
-                  <option value="AXIS-COMMUNICATIONS">
-                    AXIS-COMMUNICATIONS
-                  </option>
+                  <option value="AXIS-COMMUNICATIONS">AXIS-COMMUNICATIONS</option>
                   <option value="AZON">AZON</option>
                   <option value="BARCO">BARCO</option>
                   <option value="BARRACUDA">BARRACUDA</option>
@@ -1207,9 +1169,7 @@
                   <option value="BENQ">BENQ</option>
                   <option value="BINTEC-ELMEG">BINTEC-ELMEG</option>
                   <option value="BLAUPUNKT">BLAUPUNKT</option>
-                  <option value="BLIZZARD-ENTERTAINMENT">
-                    BLIZZARD-ENTERTAINMENT
-                  </option>
+                  <option value="BLIZZARD-ENTERTAINMENT">BLIZZARD-ENTERTAINMENT</option>
                   <option value="BLUEWALKER">BLUEWALKER</option>
                   <option value="BMG">BMG</option>
                   <option value="BOSE">BOSE</option>
@@ -1228,9 +1188,7 @@
                   <option value="CHIEFTEC">CHIEFTEC</option>
                   <option value="CIRTRIX">CIRTRIX</option>
                   <option value="CISCO">CISCO</option>
-                  <option value="CLOUD-TECHNOLOGY-SOLUTIONS">
-                    CLOUD-TECHNOLOGY-SOLUTIONS
-                  </option>
+                  <option value="CLOUD-TECHNOLOGY-SOLUTIONS">CLOUD-TECHNOLOGY-SOLUTIONS</option>
                   <option value="Club-3D-BV">Club-3D-BV</option>
                   <option value="COMDIS">COMDIS</option>
                   <option value="CONGSTAR">CONGSTAR</option>
@@ -1267,9 +1225,7 @@
                   <option value="ELECTRONIC-ARTS">ELECTRONIC-ARTS</option>
                   <option value="ELITE-SCREENS">ELITE-SCREENS</option>
                   <option value="EMC">EMC</option>
-                  <option value="ENERGENIE-BY-GEMBIRD">
-                    ENERGENIE-BY-GEMBIRD
-                  </option>
+                  <option value="ENERGENIE-BY-GEMBIRD">ENERGENIE-BY-GEMBIRD</option>
                   <option value="EPSON">EPSON</option>
                   <option value="ERGOTRON">ERGOTRON</option>
                   <option value="ESET">ESET</option>
@@ -1327,9 +1283,7 @@
                   <option value="INNOFIL3D">INNOFIL3D</option>
                   <option value="INNOVISION">INNOVISION</option>
                   <option value="INSYS">INSYS</option>
-                  <option value="INTEGRAL-MEMORY-PLC">
-                    INTEGRAL-MEMORY-PLC
-                  </option>
+                  <option value="INTEGRAL-MEMORY-PLC">INTEGRAL-MEMORY-PLC</option>
                   <option value="INTEL">INTEL</option>
                   <option value="INTER-TECH">INTER-TECH</option>
                   <option value="INTRA2NET">INTRA2NET</option>
@@ -1375,17 +1329,11 @@
                   <option value="MICROSOFT-CSP">MICROSOFT-CSP</option>
                   <option value="MICROSOFT-OEM">MICROSOFT-OEM</option>
                   <option value="MICROSOFT-SURFACE">MICROSOFT-SURFACE</option>
-                  <option value="MICROSOFT-SURFACEHUB">
-                    MICROSOFT-SURFACEHUB
-                  </option>
+                  <option value="MICROSOFT-SURFACEHUB">MICROSOFT-SURFACEHUB</option>
                   <option value="MIKROTIK">MIKROTIK</option>
-                  <option value="MILESTONES-SYSTEMS-A/S">
-                    MILESTONES-SYSTEMS-A/S
-                  </option>
+                  <option value="MILESTONES-SYSTEMS-A/S">MILESTONES-SYSTEMS-A/S</option>
                   <option value="MITEL">MITEL</option>
-                  <option value="MMD-MONITORS-DISPLAYS">
-                    MMD-MONITORS-DISPLAYS
-                  </option>
+                  <option value="MMD-MONITORS-DISPLAYS">MMD-MONITORS-DISPLAYS</option>
                   <option value="MOTORLA">MOTORLA</option>
                   <option value="MSI">MSI</option>
                   <option value="MULTIVENDOR">MULTIVENDOR</option>
@@ -1393,9 +1341,7 @@
                   <option value="N-ABLE">N-ABLE</option>
                   <option value="NATEC">NATEC</option>
                   <option value="NCP">NCP</option>
-                  <option value="NEC-DISPLAY-SOLUTIONS">
-                    NEC-DISPLAY-SOLUTIONS
-                  </option>
+                  <option value="NEC-DISPLAY-SOLUTIONS">NEC-DISPLAY-SOLUTIONS</option>
                   <option value="NEOLT-FACTORY">NEOLT-FACTORY</option>
                   <option value="NEOMOUNTS">NEOMOUNTS</option>
                   <option value="NET-AT-WORK">NET-AT-WORK</option>
@@ -1416,9 +1362,7 @@
                   <option value="PANASONIC">PANASONIC</option>
                   <option value="PANDUIT">PANDUIT</option>
                   <option value="PARAT">PARAT</option>
-                  <option value="PARTNER-CARE-EUROPE">
-                    PARTNER-CARE-EUROPE
-                  </option>
+                  <option value="PARTNER-CARE-EUROPE">PARTNER-CARE-EUROPE</option>
                   <option value="PATRIOT-MEMORY">PATRIOT-MEMORY</option>
                   <option value="PATRONICS">PATRONICS</option>
                   <option value="PEACOCK">PEACOCK</option>
@@ -1433,9 +1377,7 @@
                   <option value="POLYCOM">POLYCOM</option>
                   <option value="PORT-DESIGNS">PORT-DESIGNS</option>
                   <option value="POWERCOLOR-TUL">POWERCOLOR-TUL</option>
-                  <option value="PRICE-INTERNATIONAL">
-                    PRICE-INTERNATIONAL
-                  </option>
+                  <option value="PRICE-INTERNATIONAL">PRICE-INTERNATIONAL</option>
                   <option value="PRINTRONIX">PRINTRONIX</option>
                   <option value="PROMETHEAN">PROMETHEAN</option>
                   <option value="QNAP-SYSTEMS">QNAP-SYSTEMS</option>
@@ -1448,9 +1390,7 @@
                   <option value="REALME">REALME</option>
                   <option value="REALWEAR">REALWEAR</option>
                   <option value="REFURB">REFURB</option>
-                  <option value="REINER-KARTENGERÄTE">
-                    REINER-KARTENGERÄTE
-                  </option>
+                  <option value="REINER-KARTENGERÄTE">REINER-KARTENGERÄTE</option>
                   <option value="RICOH">RICOH</option>
                   <option value="Rinovo">Rinovo</option>
                   <option value="RITTAL">RITTAL</option>
@@ -1470,18 +1410,10 @@
                   <option value="SEH">SEH</option>
                   <option value="SENNHEISER">SENNHEISER</option>
                   <option value="SHARP">SHARP</option>
-                  <option value="SILEX-TECHNOLOGY-EUROPE">
-                    SILEX-TECHNOLOGY-EUROPE
-                  </option>
-                  <option value="SILICON-POWER-COMPUTER-COMMUNICATION">
-                    SILICON-POWER-COMPUTER-COMMUNICATION
-                  </option>
-                  <option value="SK-HYNIX-NAND-PRODUCT-SOLUTIONS">
-                    SK-HYNIX-NAND-PRODUCT-SOLUTIONS
-                  </option>
-                  <option value="SMART-TECHNOLOGIES-ULC">
-                    SMART-TECHNOLOGIES-ULC
-                  </option>
+                  <option value="SILEX-TECHNOLOGY-EUROPE">SILEX-TECHNOLOGY-EUROPE</option>
+                  <option value="SILICON-POWER-COMPUTER-COMMUNICATION">SILICON-POWER-COMPUTER-COMMUNICATION</option>
+                  <option value="SK-HYNIX-NAND-PRODUCT-SOLUTIONS">SK-HYNIX-NAND-PRODUCT-SOLUTIONS</option>
+                  <option value="SMART-TECHNOLOGIES-ULC">SMART-TECHNOLOGIES-ULC</option>
                   <option value="SMS-EVOKO-GROUP">SMS-EVOKO-GROUP</option>
                   <option value="SNOM-TECHNOLOGY">SNOM-TECHNOLOGY</option>
                   <option value="SOLARWINDS">SOLARWINDS</option>
@@ -1491,9 +1423,7 @@
                   <option value="STARTECH.COM">STARTECH.COM</option>
                   <option value="STATIC-CONTROL">STATIC-CONTROL</option>
                   <option value="Sum Up">Sum Up</option>
-                  <option value="SUPER-MICRO-COMPUTER">
-                    SUPER-MICRO-COMPUTER
-                  </option>
+                  <option value="SUPER-MICRO-COMPUTER">SUPER-MICRO-COMPUTER</option>
                   <option value="SUUNTO">SUUNTO</option>
                   <option value="SYNOLOGY">SYNOLOGY</option>
                   <option value="TALLY-GENICOM">TALLY-GENICOM</option>
@@ -1503,9 +1433,7 @@
                   <option value="TEAMVIEWER">TEAMVIEWER</option>
                   <option value="TECHLY">TECHLY</option>
                   <option value="TECHLY-PRO">TECHLY-PRO</option>
-                  <option value="TELEKOM-DEUTSCHLAND">
-                    TELEKOM-DEUTSCHLAND
-                  </option>
+                  <option value="TELEKOM-DEUTSCHLAND">TELEKOM-DEUTSCHLAND</option>
                   <option value="TENDA-TECHNOLOGY">TENDA-TECHNOLOGY</option>
                   <option value="Teqcycle">Teqcycle</option>
                   <option value="Termozeta">Termozeta</option>
@@ -1527,9 +1455,7 @@
                   <option value="VERTIV">VERTIV</option>
                   <option value="VIDIS-S.A.">VIDIS-S.A.</option>
                   <option value="VIEWSONIC">VIEWSONIC</option>
-                  <option value="VIVO-MOBILE-COMMUNICATION">
-                    VIVO-MOBILE-COMMUNICATION
-                  </option>
+                  <option value="VIVO-MOBILE-COMMUNICATION">VIVO-MOBILE-COMMUNICATION</option>
                   <option value="VMWARE">VMWARE</option>
                   <option value="WACOM">WACOM</option>
                   <option value="WATCHGUARD">WATCHGUARD</option>
@@ -1556,9 +1482,7 @@
               </div>
 
               <div class="field">
-                <label for="Language"
-                  >Language <span class="hint">*</span></label
-                >
+                <label for="Language">Language <span class="hint">*</span></label>
                 <select id="Language" required>
                   <option value="">Please select</option>
                   <option value="DE">DE</option>
@@ -1610,50 +1534,26 @@
                   Calendar Week
                   <span class="hint">ISO Week · Auto</span>
                 </label>
-                <input
-                  type="text"
-                  id="calendarWeek"
-                  placeholder="YYCWXX"
-                  readonly
-                />
+                <input type="text" id="calendarWeek" placeholder="YYCWXX" readonly />
                 <div class="error" id="error-calendarWeek"></div>
               </div>
 
               <div class="field">
-                <label for="CampaignName"
-                  >Campaign Name <span class="hint">*</span></label
-                >
-                <input
-                  type="text"
-                  id="CampaignName"
-                  placeholder="e.g. spring sale"
-                  required
-                />
+                <label for="CampaignName">Campaign Name <span class="hint">*</span></label>
+                <input type="text" id="CampaignName" placeholder="e.g. spring sale" required />
                 <div class="error" id="error-CampaignName"></div>
               </div>
 
               <div class="field">
-                <label for="CampaignID"
-                  >Project ID / Project Number
-                  <span class="hint">*</span></label
-                >
-                <input
-                  type="text"
-                  id="CampaignID"
-                  placeholder="e.g. IS200401"
-                  required
-                />
+                <label for="CampaignID">Project ID / Project Number <span class="hint">*</span></label>
+                <input type="text" id="CampaignID" placeholder="e.g. IS200401" required />
                 <div class="error" id="error-CampaignID"></div>
               </div>
 
               <div class="field full">
                 <div class="actions">
-                  <button class="primary" type="submit">
-                    Generate Program Name
-                  </button>
-                  <button class="secondary" type="button" id="resetButton">
-                    Reset
-                  </button>
+                  <button class="primary" type="submit">Generate Program Name</button>
+                  <button class="secondary" type="button" id="resetButton">Reset</button>
                 </div>
               </div>
             </div>
@@ -1662,60 +1562,33 @@
             <div class="form-grid">
               <!-- FirstSpirit Vendor -->
               <div class="field">
-                <label for="fsVendor">
-                  Vendor <span class="hint">*</span>
-                </label>
+                <label for="fsVendor"> Vendor <span class="hint">*</span> </label>
 
-                <input
-                  type="text"
-                  id="fsVendor"
-                  list="vendor-list"
-                  autocomplete="off"
-                  placeholder="e.g. microsoft-csp"
-                />
+                <input type="text" id="fsVendor" list="vendor-list" autocomplete="off" placeholder="e.g. microsoft-csp" />
 
                 <div class="error" id="fsErrorVendor"></div>
               </div>
 
               <!-- FirstSpirit Campaign Name -->
               <div class="field">
-                <label for="fsCampaignName">
-                  Campaign Name <span class="hint">*</span>
-                </label>
+                <label for="fsCampaignName"> Campaign Name <span class="hint">*</span> </label>
 
-                <input
-                  type="text"
-                  id="fsCampaignName"
-                  placeholder="e.g. spring sale"
-                />
+                <input type="text" id="fsCampaignName" placeholder="e.g. spring sale" />
 
                 <div class="error" id="fsErrorCampaignName"></div>
               </div>
 
               <!-- FirstSpirit Project ID -->
               <div class="field">
-                <label for="fsCampaignID">
-                  Project ID / Project Number <span class="hint">*</span>
-                </label>
+                <label for="fsCampaignID"> Project ID / Project Number <span class="hint">*</span> </label>
 
-                <input
-                  type="text"
-                  id="fsCampaignID"
-                  placeholder="e.g. IS200401"
-                />
+                <input type="text" id="fsCampaignID" placeholder="e.g. IS200401" />
 
                 <div class="error" id="fsErrorCampaignID"></div>
               </div>
               <div class="field">
-                <label for="fsCalendarWeek">
-                  Calendar Week <span class="hint">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="fsCalendarWeek"
-                  placeholder="e.g. 26CW48"
-                  required
-                />
+                <label for="fsCalendarWeek"> Calendar Week <span class="hint">*</span> </label>
+                <input type="text" id="fsCalendarWeek" placeholder="e.g. 26CW48" required />
                 <div class="error" id="fsErrorCalendarWeek"></div>
               </div>
 
@@ -1737,26 +1610,13 @@
                 </select>
                 <div class="error" id="fsErrorSubPage"></div>
 
-                <input
-                  type="text"
-                  id="fsOtherSubPage"
-                  placeholder="Please specify your subpage here"
-                  style="display: none; margin-top: 10px"
-                />
+                <input type="text" id="fsOtherSubPage" placeholder="Please specify your subpage here" style="display: none; margin-top: 10px" />
               </div>
 
               <div class="field full">
                 <div class="actions">
-                  <button
-                    type="button"
-                    class="primary"
-                    id="generateFirstSpirit"
-                  >
-                    Generate Content ID
-                  </button>
-                  <button type="button" class="secondary" id="resetFirstSpirit">
-                    Reset
-                  </button>
+                  <button type="button" class="primary" id="generateFirstSpirit">Generate Content ID</button>
+                  <button type="button" class="secondary" id="resetFirstSpirit">Reset</button>
                 </div>
               </div>
             </div>
@@ -1765,57 +1625,32 @@
             <div class="form-grid">
               <!-- Vendors -->
               <div class="field">
-                <label
-                  >Select Vendors <span class="hint">* Maximum 4</span></label
-                >
+                <label>Select Vendors <span class="hint">* Maximum 4</span></label>
 
                 <div id="bannerVendors" class="banner-vendors">
-                  <input
-                    type="text"
-                    id="bannerVendorInput"
-                    placeholder="Start typing to search vendors..."
-                    autocomplete="off"
-                  />
+                  <input type="text" id="bannerVendorInput" placeholder="Start typing to search vendors..." autocomplete="off" />
                 </div>
 
-                <div
-                  id="bannerVendorOptions"
-                  class="banner-vendor-options"
-                  hidden
-                ></div>
+                <div id="bannerVendorOptions" class="banner-vendor-options" hidden></div>
                 <div class="error" id="bannerErrorVendors"></div>
               </div>
 
               <!-- Campaign Name -->
               <div class="field">
-                <label for="bannerCampaignName">
-                  Campaign Name <span class="hint">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="bannerCampaignName"
-                  placeholder="e.g. spring sale"
-                />
+                <label for="bannerCampaignName"> Campaign Name <span class="hint">*</span> </label>
+                <input type="text" id="bannerCampaignName" placeholder="e.g. spring sale" />
                 <div class="error" id="bannerErrorCampaignName"></div>
               </div>
 
               <!-- Project ID -->
               <div class="field">
-                <label for="bannerCampaignID">
-                  Project ID / Project Number <span class="hint">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="bannerCampaignID"
-                  placeholder="e.g. IS200401"
-                />
+                <label for="bannerCampaignID"> Project ID / Project Number <span class="hint">*</span> </label>
+                <input type="text" id="bannerCampaignID" placeholder="e.g. IS200401" />
                 <div class="error" id="bannerErrorCampaignID"></div>
               </div>
               <!-- Country -->
               <div class="field">
-                <label for="bannerCountry">
-                  Country <span class="hint">* Select one</span>
-                </label>
+                <label for="bannerCountry"> Country <span class="hint">* Select one</span> </label>
                 <select id="bannerCountry" required>
                   <option value="">Please select a country</option>
                 </select>
@@ -1824,9 +1659,7 @@
 
               <!-- Language -->
               <div class="field">
-                <label for="bannerLanguage">
-                  Language <span class="hint">*</span>
-                </label>
+                <label for="bannerLanguage"> Language <span class="hint">*</span> </label>
                 <select id="bannerLanguage" required disabled>
                   <option value="">Select a country first</option>
                 </select>
@@ -1835,65 +1668,33 @@
 
               <!-- Single Position -->
               <div class="field banner-single-field" id="bannerSinglePosition">
-                <label for="bannerPosition">
-                  Banner Position <span class="hint">*</span>
-                </label>
+                <label for="bannerPosition"> Banner Position <span class="hint">*</span> </label>
 
                 <select id="bannerPosition">
                   <option value="">Please select</option>
-                  <option value="acmp-dashboard-banner">
-                    acmp-dashboard-banner
-                  </option>
+                  <option value="acmp-dashboard-banner">acmp-dashboard-banner</option>
                   <option value="email-banner">email-banner</option>
-                  <option value="external-display-banner">
-                    external-display-banner
-                  </option>
+                  <option value="external-display-banner">external-display-banner</option>
                   <option value="shop-basket-banner">shop-basket-banner</option>
-                  <option value="shop-compare-banner">
-                    shop-compare-banner
-                  </option>
+                  <option value="shop-compare-banner">shop-compare-banner</option>
                   <option value="shop-daily-news">shop-daily-news</option>
                   <option value="shop-dashboard">shop-dashboard</option>
-                  <option value="shop-dashboard-mega">
-                    shop-dashboard-mega
-                  </option>
-                  <option value="shop-dashboard-super">
-                    shop-dashboard-super
-                  </option>
+                  <option value="shop-dashboard-mega">shop-dashboard-mega</option>
+                  <option value="shop-dashboard-super">shop-dashboard-super</option>
                   <option value="shop-footer-banner">shop-footer-banner</option>
                   <option value="shop-layer-banner">shop-layer-banner</option>
-                  <option value="shop-notepad-banner">
-                    shop-notepad-banner
-                  </option>
-                  <option value="shop-order-confirmation-banner">
-                    shop-order-confirmation-banner
-                  </option>
+                  <option value="shop-notepad-banner">shop-notepad-banner</option>
+                  <option value="shop-order-confirmation-banner">shop-order-confirmation-banner</option>
                   <option value="shop-popup-banner">shop-popup-banner</option>
-                  <option value="shop-product-detail">
-                    shop-product-detail
-                  </option>
+                  <option value="shop-product-detail">shop-product-detail</option>
                   <option value="social-banner">social-banner</option>
-                  <option value="today-email-special-banner">
-                    today-email-special-banner
-                  </option>
-                  <option value="today-email-topbanner">
-                    today-email-topbanner
-                  </option>
-                  <option value="website-deals&discoveries-banner">
-                    website-deals&discoveries-banner
-                  </option>
-                  <option value="website-deals&discoveries-teaser-image">
-                    website-deals&discoveries-teaser-image
-                  </option>
-                  <option value="website-deals&discoveries-hero-image">
-                    website-deals&discoveries-hero-image
-                  </option>
-                  <option value="website-homepage-banner">
-                    website-homepage-banner
-                  </option>
-                  <option value="website-otherpage-banner">
-                    website-otherpage-banner
-                  </option>
+                  <option value="today-email-special-banner">today-email-special-banner</option>
+                  <option value="today-email-topbanner">today-email-topbanner</option>
+                  <option value="website-deals&discoveries-banner">website-deals&discoveries-banner</option>
+                  <option value="website-deals&discoveries-teaser-image">website-deals&discoveries-teaser-image</option>
+                  <option value="website-deals&discoveries-hero-image">website-deals&discoveries-hero-image</option>
+                  <option value="website-homepage-banner">website-homepage-banner</option>
+                  <option value="website-otherpage-banner">website-otherpage-banner</option>
                 </select>
 
                 <div class="error" id="bannerErrorPosition"></div>
@@ -1901,14 +1702,10 @@
 
               <!-- Single Size -->
               <div class="field banner-single-field" id="bannerSingleSize">
-                <label for="bannerSize">
-                  Size <span class="hint">*</span>
-                </label>
+                <label for="bannerSize"> Size <span class="hint">*</span> </label>
 
                 <select id="bannerSize">
-                  <option value="">
-                    Please select a Banner Position first
-                  </option>
+                  <option value="">Please select a Banner Position first</option>
                 </select>
 
                 <div class="error" id="bannerErrorSize"></div>
@@ -1916,14 +1713,8 @@
 
               <!-- Calendar Week -->
               <div class="field">
-                <label for="bannerCalendarWeek">
-                  Calendar Week <span class="hint">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="bannerCalendarWeek"
-                  placeholder="e.g. 26CW50"
-                />
+                <label for="bannerCalendarWeek"> Calendar Week <span class="hint">*</span> </label>
+                <input type="text" id="bannerCalendarWeek" placeholder="e.g. 26CW50" />
                 <div class="error" id="bannerErrorCalendarWeek"></div>
               </div>
               <!-- Multiple Selection Toggle -->
@@ -1939,29 +1730,16 @@
                   Enable multiple Size & Position selection
                 </label>
 
-                <p class="banner-multi-help">
-                  Select multiple positions and sizes to generate several naming
-                  conventions at once. Your selections will be saved for future
-                  use.
-                </p>
+                <p class="banner-multi-help">Select multiple positions and sizes to generate several naming conventions at once. Your selections will be saved for future use.</p>
 
-                <button
-                  type="button"
-                  id="toggleBannerMultiOptions"
-                  class="secondary"
-                  hidden
-                >
-                  Show Options
-                </button>
+                <button type="button" id="toggleBannerMultiOptions" class="secondary" hidden>Show Options</button>
               </div>
 
               <!-- Multiple Selection Area -->
               <div id="bannerMultiOptions">
                 <div id="bannerMultiPicker" class="banner-multi-picker">
                   <div class="field">
-                    <label for="bannerMultiPositionSelect">
-                      Banner Position
-                    </label>
+                    <label for="bannerMultiPositionSelect"> Banner Position </label>
 
                     <select id="bannerMultiPositionSelect">
                       <option value="">Please select a Banner Position</option>
@@ -1971,23 +1749,12 @@
                   <div class="field">
                     <label>Select Size</label>
 
-                    <div
-                      id="bannerMultiSizeChoices"
-                      class="banner-multi-size-choices"
-                    >
-                      <div class="banner-multi-placeholder">
-                        Please select a Banner Position first.
-                      </div>
+                    <div id="bannerMultiSizeChoices" class="banner-multi-size-choices">
+                      <div class="banner-multi-placeholder">Please select a Banner Position first.</div>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    class="secondary"
-                    id="addBannerSelection"
-                  >
-                    + Add selected sizes
-                  </button>
+                  <button type="button" class="secondary" id="addBannerSelection">+ Add selected sizes</button>
 
                   <div class="error" id="bannerErrorMulti"></div>
                 </div>
@@ -2001,48 +1768,36 @@
               <!-- Actions -->
               <div class="field full">
                 <div class="actions">
-                  <button type="button" class="primary" id="generateBanner">
-                    Generate Names
-                  </button>
-                  <button type="button" class="secondary" id="resetBanner">
-                    Reset
-                  </button>
+                  <button type="button" class="primary" id="generateBanner">Generate Names</button>
+                  <button type="button" class="secondary" id="resetBanner">Reset</button>
                 </div>
               </div>
             </div>
           </div>
           <div class="notes" id="marketoNotes">
             <strong>Marketo Naming Convention:</strong><br />
-            [Sales Org]-[Program Code]-[Calendar
-            Week]-[MMDD]-[vendor]-[language][campaign]-[campaign ID]
+            [Sales Org]-[Program Code]-[Calendar Week]-[MMDD]-[vendor]-[language][campaign]-[campaign ID]
             <br />
-            Vendor names are converted to lowercase and spaces are removed from
-            the campaign name.
+            Vendor names are converted to lowercase and spaces are removed from the campaign name.
           </div>
 
           <div class="notes" id="firstSpiritNotes" style="display: none">
             <strong>FirstSpirit Naming Convention:</strong><br />
             [vendor]_[Calendar Week]_[campaign]_[Project ID]_[Sub Page]
             <br />
-            Vendor names are converted to lowercase, spaces are removed from the
-            campaign name, and Sub Page is optional.
+            Vendor names are converted to lowercase, spaces are removed from the campaign name, and Sub Page is optional.
           </div>
           <div class="notes" id="bannerNotes" style="display: none">
             <strong>Banner & Graphics Naming Convention:</strong><br />
-            [Sales Org]_[vendors]_[Calendar Week]_[Language][Campaign]_[Project
-            ID]_[Banner Position]_[Size]
+            [Sales Org]_[vendors]_[Calendar Week]_[Language][Campaign]_[Project ID]_[Banner Position]_[Size]
             <br />
-            Vendor names are converted to lowercase and joined with "&".
-            Campaign names are converted to PascalCase without spaces. Language
-            is automatically determined for each Sales Org.
+            Vendor names are converted to lowercase and joined with "&". Campaign names are converted to PascalCase without spaces. Language is automatically determined for each Sales Org.
           </div>
         </section>
 
         <aside class="card result-card">
           <h2 class="section-title">Generated Result</h2>
-          <p class="section-help">
-            Your generated naming convention will be displayed below.
-          </p>
+          <p class="section-help">Your generated naming convention will be displayed below.</p>
           <div id="emptyResult" class="result-empty">
             Complete the required fields and generate your result.<br />
             Your generated result will appear here.
@@ -2053,9 +1808,7 @@
             <div id="resultCountry" class="result-country"></div>
             <div id="resultMeta" class="result-meta"></div>
             <div id="resultCode" class="code-box"></div>
-            <button class="copy" type="button" id="copyButton">
-              Copy Program Name
-            </button>
+            <button class="copy" type="button" id="copyButton">Copy Program Name</button>
           </div>
           <div id="firstSpiritResult" class="result" aria-live="polite" hidden>
             <span class="result-badge">Generated</span>
@@ -2064,9 +1817,7 @@
 
             <div id="firstSpiritResultCode" class="code-box"></div>
 
-            <button type="button" class="copy" id="copyFirstSpirit">
-              Copy Content ID
-            </button>
+            <button type="button" class="copy" id="copyFirstSpirit">Copy Content ID</button>
           </div>
           <div id="bannerResult" class="result" aria-live="polite" hidden>
             <span class="result-badge">Generated</span>
@@ -2092,12 +1843,7 @@
             <label for="countryInput">Country / Sales Org</label>
 
             <div class="input-wrapper">
-              <input
-                type="text"
-                id="countryInput"
-                placeholder="Search country code (e.g. DE)"
-                autocomplete="off"
-              />
+              <input type="text" id="countryInput" placeholder="Search country code (e.g. DE)" autocomplete="off" />
               <span class="dropdown-icon">⌄</span>
             </div>
 
@@ -2106,16 +1852,12 @@
             <div id="emailResult" class="email-result">
               <span class="result-label">EMAIL PROOFS</span>
               <div id="emailValue">Select a country to view email</div>
-              <button id="copyEmail" type="button" style="display: none">
-                Copy Email
-              </button>
+              <button id="copyEmail" type="button" style="display: none">Copy Email</button>
             </div>
           </div>
         </aside>
       </div>
-      <footer class="footer">
-        Naming Convention Generator v2.0 · Based on ALSO naming conventions
-      </footer>
+      <footer class="footer">Naming Convention Generator v2.0 · Based on ALSO naming conventions</footer>
     </main>
 
     <script>
@@ -2282,16 +2024,7 @@
       }
 
       function clearErrors() {
-        [
-          "ProgramCode",
-          "Country",
-          "Vendor",
-          "Language",
-          "calendarWeek",
-          "campaignDate",
-          "CampaignName",
-          "CampaignID",
-        ].forEach((id) => setError(`error-${id}`, ""));
+        ["ProgramCode", "Country", "Vendor", "Language", "calendarWeek", "campaignDate", "CampaignName", "CampaignID"].forEach((id) => setError(`error-${id}`, ""));
       }
 
       // Validate form
@@ -2312,18 +2045,13 @@
 
         const vendor = $("Vendor").value.trim();
 
-        const vendorValues = [
-          ...document.querySelectorAll("#vendor-list option"),
-        ].map((option) => option.value.toUpperCase());
+        const vendorValues = [...document.querySelectorAll("#vendor-list option")].map((option) => option.value.toUpperCase());
 
         if (!vendor) {
           setError("error-Vendor", "Please select a Vendor.");
           valid = false;
         } else if (!vendorValues.includes(vendor.toUpperCase())) {
-          setError(
-            "error-Vendor",
-            "Invalid Vendor. Please select from the list.",
-          );
+          setError("error-Vendor", "Invalid Vendor. Please select from the list.");
           valid = false;
         }
 
@@ -2348,10 +2076,7 @@
         }
 
         if (!$("CampaignID").value.trim()) {
-          setError(
-            "error-CampaignID",
-            "Project ID / Project Number is required.",
-          );
+          setError("error-CampaignID", "Project ID / Project Number is required.");
           valid = false;
         }
 
@@ -2387,8 +2112,7 @@
 
         $("resultCountry").textContent = org.name;
 
-        $("resultMeta").textContent =
-          `${org.code} · Sales Org ${org.org} · Language ${language}`;
+        $("resultMeta").textContent = `${org.code} · Sales Org ${org.org} · Language ${language}`;
 
         $("resultCode").textContent = code;
 
@@ -2749,15 +2473,21 @@
       }
 
       // Initialize FirstSpirit Calendar Week.
-      document.getElementById("fsCalendarWeek").value =
-        getFirstSpiritCalendarWeek();
+      document.getElementById("fsCalendarWeek").value = getFirstSpiritCalendarWeek();
 
       // ============================================
       // SWITCH GENERATOR MODE
       // ============================================
 
-      function switchGeneratorMode(mode) {
+      const GENERATOR_MODE_KEY = "lastSelectedGeneratorMode";
+
+      function switchGeneratorMode(mode, save = true) {
         activeGeneratorMode = mode;
+
+        // Save selected tab.
+        if (save) {
+          localStorage.setItem(GENERATOR_MODE_KEY, mode);
+        }
 
         document.querySelectorAll(".generator-tab").forEach((tab) => {
           tab.classList.toggle("active", tab.dataset.mode === mode);
@@ -2766,112 +2496,84 @@
         const isMarketo = mode === "marketo";
         const isFirstSpirit = mode === "firstspirit";
         const isBanner = mode === "banner";
-        document
-          .querySelector(".layout")
-          .classList.toggle("banner-layout", isBanner);
+
+        document.querySelector(".layout").classList.toggle("banner-layout", isBanner);
+
         // Notes
-        document.getElementById("marketoNotes").style.display = isMarketo
-          ? ""
-          : "none";
+        document.getElementById("marketoNotes").style.display = isMarketo ? "" : "none";
 
-        document.getElementById("firstSpiritNotes").style.display =
-          isFirstSpirit ? "" : "none";
+        document.getElementById("firstSpiritNotes").style.display = isFirstSpirit ? "" : "none";
 
-        document.getElementById("bannerNotes").style.display = isBanner
-          ? ""
-          : "none";
+        document.getElementById("bannerNotes").style.display = isBanner ? "" : "none";
 
         // Forms
         marketoForm.style.display = isMarketo ? "" : "none";
         firstSpiritPanel.hidden = !isFirstSpirit;
         document.getElementById("bannerPanel").hidden = !isBanner;
 
+        // Country lookup: Marketo only
+        const marketoLookup = document.getElementById("marketoLookup");
+        if (marketoLookup) {
+          marketoLookup.hidden = !isMarketo;
+        }
+
         // Results remain independent
         const marketoResult = document.getElementById("result");
         const firstSpiritResult = document.getElementById("firstSpiritResult");
         const bannerResult = document.getElementById("bannerResult");
 
-        const hasMarketoResult =
-          document.getElementById("resultCode").textContent.trim() !== "";
+        const hasMarketoResult = document.getElementById("resultCode").textContent.trim() !== "";
 
-        const hasFirstSpiritResult =
-          document
-            .getElementById("firstSpiritResultCode")
-            .textContent.trim() !== "";
+        const hasFirstSpiritResult = document.getElementById("firstSpiritResultCode").textContent.trim() !== "";
 
-        const hasBannerResult =
-          document.getElementById("bannerOutputBody").children.length > 0;
+        const hasBannerResult = document.getElementById("bannerOutputBody").children.length > 0;
 
-        marketoResult.classList.toggle(
-          "visible",
-          isMarketo && hasMarketoResult,
-        );
+        marketoResult.classList.toggle("visible", isMarketo && hasMarketoResult);
 
         firstSpiritResult.hidden = !isFirstSpirit || !hasFirstSpiritResult;
-        firstSpiritResult.classList.toggle(
-          "visible",
-          isFirstSpirit && hasFirstSpiritResult,
-        );
+        firstSpiritResult.classList.toggle("visible", isFirstSpirit && hasFirstSpiritResult);
 
         bannerResult.hidden = !isBanner || !hasBannerResult;
         bannerResult.classList.toggle("visible", isBanner && hasBannerResult);
 
-        const hasCurrentResult =
-          (isMarketo && hasMarketoResult) ||
-          (isFirstSpirit && hasFirstSpiritResult) ||
-          (isBanner && hasBannerResult);
+        const hasCurrentResult = (isMarketo && hasMarketoResult) || (isFirstSpirit && hasFirstSpiritResult) || (isBanner && hasBannerResult);
 
-        document.getElementById("emptyResult").style.display = hasCurrentResult
-          ? "none"
-          : "flex";
-        // --------------------------------------------
-        // SHOW COUNTRY LOOKUP ONLY IN MARKETO TAB
-        // --------------------------------------------
-
-        const marketoLookup = document.getElementById("marketoLookup");
-
-        function updateLookupVisibility() {
-          const activeTab = document.querySelector(".generator-tab.active");
-
-          const isMarketo = activeTab?.dataset.mode === "marketo";
-
-          marketoLookup.hidden = !isMarketo;
-        }
-
-        // Update whenever switching tabs.
-        document.querySelectorAll(".generator-tab").forEach((tab) => {
-          tab.addEventListener("click", updateLookupVisibility);
-        });
-
-        // Initial state.
-        updateLookupVisibility();
+        document.getElementById("emptyResult").style.display = hasCurrentResult ? "none" : "flex";
       }
 
-      // Tab events.
-      document.querySelectorAll(".generator-tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          switchGeneratorMode(tab.dataset.mode);
-        });
-      });
+      // ============================================
+      // TAB EVENTS + RESTORE LAST SELECTED TAB
+      // ============================================
+
+      // document.querySelectorAll(".generator-tab").forEach((tab) => {
+      //   tab.addEventListener("click", () => {
+      //     switchGeneratorMode(tab.dataset.mode);
+      //   });
+      // });
+
+      // Restore last selected tab after refresh.
+      const savedGeneratorMode = localStorage.getItem(GENERATOR_MODE_KEY);
+
+      const initialGeneratorMode = ["marketo", "firstspirit", "banner"].includes(savedGeneratorMode) ? savedGeneratorMode : "marketo";
+
+      switchGeneratorMode(initialGeneratorMode, false);
 
       // ============================================
       // FIRSTSPIRIT SUB PAGE
       // ============================================
 
-      document
-        .getElementById("fsSubPage")
-        .addEventListener("change", (event) => {
-          const otherInput = document.getElementById("fsOtherSubPage");
+      document.getElementById("fsSubPage").addEventListener("change", (event) => {
+        const otherInput = document.getElementById("fsOtherSubPage");
 
-          if (event.target.value === "Others") {
-            otherInput.style.display = "block";
-          } else {
-            otherInput.style.display = "none";
-            otherInput.value = "";
-          }
+        if (event.target.value === "Others") {
+          otherInput.style.display = "block";
+        } else {
+          otherInput.style.display = "none";
+          otherInput.value = "";
+        }
 
-          document.getElementById("fsErrorSubPage").textContent = "";
-        });
+        document.getElementById("fsErrorSubPage").textContent = "";
+      });
 
       // ============================================
       // FIRSTSPIRIT VALIDATION
@@ -2881,9 +2583,7 @@
         const vendorInput = document.getElementById("fsVendor");
         const vendorValue = vendorInput.value.trim().toUpperCase();
 
-        const vendorOptions = [
-          ...document.querySelectorAll("#vendor-list option"),
-        ].map((option) => option.value.toUpperCase());
+        const vendorOptions = [...document.querySelectorAll("#vendor-list option")].map((option) => option.value.toUpperCase());
 
         const errorElement = document.getElementById("fsErrorVendor");
 
@@ -2893,8 +2593,7 @@
         }
 
         if (!vendorOptions.includes(vendorValue)) {
-          errorElement.textContent =
-            "Invalid Vendor. Please select from the list.";
+          errorElement.textContent = "Invalid Vendor. Please select from the list.";
           return false;
         }
 
@@ -2913,9 +2612,7 @@
         // Campaign Name
         const campaignName = document.getElementById("fsCampaignName");
 
-        const campaignNameError = document.getElementById(
-          "fsErrorCampaignName",
-        );
+        const campaignNameError = document.getElementById("fsErrorCampaignName");
 
         if (!campaignName.value.trim()) {
           campaignNameError.textContent = "Campaign name is required.";
@@ -2930,8 +2627,7 @@
         const campaignIdError = document.getElementById("fsErrorCampaignID");
 
         if (!campaignId.value.trim()) {
-          campaignIdError.textContent =
-            "Project ID / Project Number is required.";
+          campaignIdError.textContent = "Project ID / Project Number is required.";
           isValid = false;
         } else {
           campaignIdError.textContent = "";
@@ -2940,13 +2636,10 @@
         // Calendar Week
         const calendarWeek = document.getElementById("fsCalendarWeek");
 
-        const calendarWeekError = document.getElementById(
-          "fsErrorCalendarWeek",
-        );
+        const calendarWeekError = document.getElementById("fsErrorCalendarWeek");
 
         if (!/^\d{2}CW\d{2}$/.test(calendarWeek.value.trim())) {
-          calendarWeekError.textContent =
-            "Invalid Calendar Week. Use YYCWXX format.";
+          calendarWeekError.textContent = "Invalid Calendar Week. Use YYCWXX format.";
           isValid = false;
         } else {
           calendarWeekError.textContent = "";
@@ -2977,21 +2670,13 @@
       function generateFirstSpiritContentId() {
         if (!validateFirstSpirit()) return;
 
-        const vendor = document
-          .getElementById("fsVendor")
-          .value.trim()
-          .toLowerCase();
+        const vendor = document.getElementById("fsVendor").value.trim().toLowerCase();
 
-        const campaign = document
-          .getElementById("fsCampaignName")
-          .value.trim()
-          .replace(/\s+/g, "");
+        const campaign = document.getElementById("fsCampaignName").value.trim().replace(/\s+/g, "");
 
         const campaignId = document.getElementById("fsCampaignID").value.trim();
 
-        const calendarWeek = document
-          .getElementById("fsCalendarWeek")
-          .value.trim();
+        const calendarWeek = document.getElementById("fsCalendarWeek").value.trim();
 
         let subPage = document.getElementById("fsSubPage").value;
 
@@ -3008,8 +2693,7 @@
 
         const contentId = idParts.join("_");
 
-        document.getElementById("firstSpiritResultCode").textContent =
-          contentId;
+        document.getElementById("firstSpiritResultCode").textContent = contentId;
 
         const result = document.getElementById("firstSpiritResult");
 
@@ -3021,105 +2705,88 @@
         document.getElementById("emptyResult").style.display = "none";
       }
 
-      document
-        .getElementById("generateFirstSpirit")
-        .addEventListener("click", generateFirstSpiritContentId);
+      document.getElementById("generateFirstSpirit").addEventListener("click", generateFirstSpiritContentId);
 
       // ============================================
       // COPY FIRSTSPIRIT CONTENT ID
       // ============================================
 
-      document
-        .getElementById("copyFirstSpirit")
-        .addEventListener("click", async () => {
-          const code = document.getElementById(
-            "firstSpiritResultCode",
-          ).textContent;
+      document.getElementById("copyFirstSpirit").addEventListener("click", async () => {
+        const code = document.getElementById("firstSpiritResultCode").textContent;
 
-          if (!code) return;
+        if (!code) return;
 
-          const button = document.getElementById("copyFirstSpirit");
+        const button = document.getElementById("copyFirstSpirit");
 
-          try {
-            await navigator.clipboard.writeText(code);
+        try {
+          await navigator.clipboard.writeText(code);
 
+          button.textContent = "✓ Copied Successfully!";
+
+          setTimeout(() => {
+            button.textContent = "Copy Content ID";
+          }, 1800);
+        } catch (error) {
+          const textarea = document.createElement("textarea");
+
+          textarea.value = code;
+          document.body.appendChild(textarea);
+          textarea.select();
+
+          const copied = document.execCommand("copy");
+
+          textarea.remove();
+
+          if (copied) {
             button.textContent = "✓ Copied Successfully!";
 
             setTimeout(() => {
               button.textContent = "Copy Content ID";
             }, 1800);
-          } catch (error) {
-            const textarea = document.createElement("textarea");
-
-            textarea.value = code;
-            document.body.appendChild(textarea);
-            textarea.select();
-
-            const copied = document.execCommand("copy");
-
-            textarea.remove();
-
-            if (copied) {
-              button.textContent = "✓ Copied Successfully!";
-
-              setTimeout(() => {
-                button.textContent = "Copy Content ID";
-              }, 1800);
-            } else {
-              alert("Unable to copy. Please copy the code manually.");
-            }
+          } else {
+            alert("Unable to copy. Please copy the code manually.");
           }
-        });
+        }
+      });
 
       // ============================================
       // RESET FIRSTSPIRIT ONLY
       // ============================================
 
-      document
-        .getElementById("resetFirstSpirit")
-        .addEventListener("click", () => {
-          document.getElementById("fsVendor").value = "";
-          document.getElementById("fsCampaignName").value = "";
-          document.getElementById("fsCampaignID").value = "";
+      document.getElementById("resetFirstSpirit").addEventListener("click", () => {
+        document.getElementById("fsVendor").value = "";
+        document.getElementById("fsCampaignName").value = "";
+        document.getElementById("fsCampaignID").value = "";
 
-          document.getElementById("fsCalendarWeek").value =
-            getFirstSpiritCalendarWeek();
+        document.getElementById("fsCalendarWeek").value = getFirstSpiritCalendarWeek();
 
-          document.getElementById("fsSubPage").value = "";
+        document.getElementById("fsSubPage").value = "";
 
-          document.getElementById("fsOtherSubPage").value = "";
-          document.getElementById("fsOtherSubPage").style.display = "none";
+        document.getElementById("fsOtherSubPage").value = "";
+        document.getElementById("fsOtherSubPage").style.display = "none";
 
-          [
-            "fsErrorVendor",
-            "fsErrorCampaignName",
-            "fsErrorCampaignID",
-            "fsErrorCalendarWeek",
-            "fsErrorSubPage",
-          ].forEach((id) => {
-            document.getElementById(id).textContent = "";
-          });
-
-          document.getElementById("firstSpiritResultCode").textContent = "";
-
-          const result = document.getElementById("firstSpiritResult");
-
-          result.hidden = true;
-          result.classList.remove("visible");
-
-          if (activeGeneratorMode === "firstspirit") {
-            document.getElementById("emptyResult").style.display = "flex";
-          }
+        ["fsErrorVendor", "fsErrorCampaignName", "fsErrorCampaignID", "fsErrorCalendarWeek", "fsErrorSubPage"].forEach((id) => {
+          document.getElementById(id).textContent = "";
         });
+
+        document.getElementById("firstSpiritResultCode").textContent = "";
+
+        const result = document.getElementById("firstSpiritResult");
+
+        result.hidden = true;
+        result.classList.remove("visible");
+
+        if (activeGeneratorMode === "firstspirit") {
+          document.getElementById("emptyResult").style.display = "flex";
+        }
+      });
       // ============================================
       // BANNER & GRAPHICS GENERATOR
       // ============================================
 
       const bannerVendorInput = document.getElementById("bannerVendorInput");
       const bannerVendorsContainer = document.getElementById("bannerVendors");
-      const bannerVendorOptions = document.getElementById(
-        "bannerVendorOptions",
-      );
+      const bannerVendorOptions = document.getElementById("bannerVendorOptions");
 
       const bannerPositionSelect = document.getElementById("bannerPosition");
       const bannerSizeSelect = document.getElementById("bannerSize");
@@ -3133,15 +2800,11 @@
       // --------------------------------------------
 
       function getBannerVendorOptions() {
-        return [...document.querySelectorAll("#vendor-list option")].map(
-          (option) => option.value,
-        );
+        return [...document.querySelectorAll("#vendor-list option")].map((option) => option.value);
       }
 
       function renderBannerVendorPills() {
-        bannerVendorsContainer
-          .querySelectorAll(".banner-vendor-pill")
-          .forEach((pill) => pill.remove());
+        bannerVendorsContainer.querySelectorAll(".banner-vendor-pill").forEach((pill) => pill.remove());
 
         bannerSelectedVendors.forEach((vendor) => {
           const pill = document.createElement("span");
@@ -3156,9 +2819,7 @@
           removeButton.setAttribute("aria-label", `Remove ${vendor}`);
 
           removeButton.addEventListener("click", () => {
-            bannerSelectedVendors = bannerSelectedVendors.filter(
-              (item) => item !== vendor,
-            );
+            bannerSelectedVendors = bannerSelectedVendors.filter((item) => item !== vendor);
 
             renderBannerVendorPills();
             updateBannerVendorOptions(bannerVendorInput.value);
@@ -3174,9 +2835,7 @@
         const atLimit = bannerSelectedVendors.length >= 4;
 
         bannerVendorInput.disabled = atLimit;
-        bannerVendorInput.placeholder = atLimit
-          ? "Maximum 4 vendors selected"
-          : "Start typing to search vendors...";
+        bannerVendorInput.placeholder = atLimit ? "Maximum 4 vendors selected" : "Start typing to search vendors...";
 
         if (atLimit) {
           bannerVendorOptions.hidden = true;
@@ -3197,9 +2856,7 @@
           .filter((vendor) => {
             const matches = vendor.toLowerCase().includes(search);
 
-            const notSelected = !bannerSelectedVendors.some(
-              (selected) => selected.toLowerCase() === vendor.toLowerCase(),
-            );
+            const notSelected = !bannerSelectedVendors.some((selected) => selected.toLowerCase() === vendor.toLowerCase());
 
             return matches && notSelected;
           })
@@ -3230,9 +2887,7 @@
       function addBannerVendor(vendor) {
         if (bannerSelectedVendors.length >= 4) return;
 
-        const alreadySelected = bannerSelectedVendors.some(
-          (item) => item.toLowerCase() === vendor.toLowerCase(),
-        );
+        const alreadySelected = bannerSelectedVendors.some((item) => item.toLowerCase() === vendor.toLowerCase());
 
         if (alreadySelected) return;
 
@@ -3259,10 +2914,7 @@
       });
 
       document.addEventListener("click", (event) => {
-        if (
-          !bannerVendorsContainer.contains(event.target) &&
-          !bannerVendorOptions.contains(event.target)
-        ) {
+        if (!bannerVendorsContainer.contains(event.target) && !bannerVendorOptions.contains(event.target)) {
           bannerVendorOptions.hidden = true;
         }
       });
@@ -3301,21 +2953,15 @@
       // BANNER MULTI POSITION + SIZE PICKER
       // --------------------------------------------
 
-      const bannerMultiPositionSelect = document.getElementById(
-        "bannerMultiPositionSelect",
-      );
+      const bannerMultiPositionSelect = document.getElementById("bannerMultiPositionSelect");
 
-      const bannerMultiSizeChoices = document.getElementById(
-        "bannerMultiSizeChoices",
-      );
+      const bannerMultiSizeChoices = document.getElementById("bannerMultiSizeChoices");
 
       const bannerMultiPicker = document.getElementById("bannerMultiPicker");
 
       const bannerMultiSummary = document.getElementById("bannerMultiSummary");
 
-      const bannerMultiSelectedList = document.getElementById(
-        "bannerMultiSelectedList",
-      );
+      const bannerMultiSelectedList = document.getElementById("bannerMultiSelectedList");
 
       const BANNER_MULTI_STORAGE_KEY = "bannerMultiPositionSize_v2";
 
@@ -3323,17 +2969,12 @@
       let bannerMultiSelection = {};
 
       function saveBannerMultiSelection() {
-        localStorage.setItem(
-          BANNER_MULTI_STORAGE_KEY,
-          JSON.stringify(bannerMultiSelection),
-        );
+        localStorage.setItem(BANNER_MULTI_STORAGE_KEY, JSON.stringify(bannerMultiSelection));
       }
 
       function loadBannerMultiSelection() {
         try {
-          const saved = JSON.parse(
-            localStorage.getItem(BANNER_MULTI_STORAGE_KEY) || "{}",
-          );
+          const saved = JSON.parse(localStorage.getItem(BANNER_MULTI_STORAGE_KEY) || "{}");
 
           bannerMultiSelection = {};
 
@@ -3342,9 +2983,7 @@
               return;
             }
 
-            const validSizes = sizes.filter((size) =>
-              bannerToSizeMapping[position].includes(size),
-            );
+            const validSizes = sizes.filter((size) => bannerToSizeMapping[position].includes(size));
 
             if (validSizes.length) {
               bannerMultiSelection[position] = [...new Set(validSizes)];
@@ -3357,8 +2996,7 @@
 
       // Populate Position dropdown from existing mapping.
       function initBannerMultiPositions() {
-        bannerMultiPositionSelect.innerHTML =
-          '<option value="">Please select a Banner Position</option>';
+        bannerMultiPositionSelect.innerHTML = '<option value="">Please select a Banner Position</option>';
 
         Object.keys(bannerToSizeMapping).forEach((position) => {
           const option = document.createElement("option");
@@ -3387,9 +3025,7 @@
           return;
         }
 
-        const availableSizes = sizes.filter(
-          (size) => !alreadyAdded.includes(size),
-        );
+        const availableSizes = sizes.filter((size) => !alreadyAdded.includes(size));
 
         if (!availableSizes.length) {
           bannerMultiSizeChoices.innerHTML = `
@@ -3427,11 +3063,7 @@
           return;
         }
 
-        const selectedSizes = [
-          ...bannerMultiSizeChoices.querySelectorAll(
-            'input[type="checkbox"]:checked',
-          ),
-        ].map((checkbox) => checkbox.value);
+        const selectedSizes = [...bannerMultiSizeChoices.querySelectorAll('input[type="checkbox"]:checked')].map((checkbox) => checkbox.value);
 
         if (!selectedSizes.length) {
           alert("Please select at least one size.");
@@ -3443,10 +3075,7 @@
         }
 
         selectedSizes.forEach((size) => {
-          if (
-            bannerToSizeMapping[position].includes(size) &&
-            !bannerMultiSelection[position].includes(size)
-          ) {
+          if (bannerToSizeMapping[position].includes(size) && !bannerMultiSelection[position].includes(size)) {
             bannerMultiSelection[position].push(size);
           }
         });
@@ -3492,9 +3121,7 @@
             remove.setAttribute("aria-label", `Remove ${size}`);
 
             remove.addEventListener("click", () => {
-              bannerMultiSelection[position] = bannerMultiSelection[
-                position
-              ].filter((item) => item !== size);
+              bannerMultiSelection[position] = bannerMultiSelection[position].filter((item) => item !== size);
 
               if (!bannerMultiSelection[position].length) {
                 delete bannerMultiSelection[position];
@@ -3522,14 +3149,9 @@
       }
 
       // Events
-      bannerMultiPositionSelect.addEventListener(
-        "change",
-        renderBannerMultiSizes,
-      );
+      bannerMultiPositionSelect.addEventListener("change", renderBannerMultiSizes);
 
-      document
-        .getElementById("addBannerSelection")
-        .addEventListener("click", addBannerMultiSelection);
+      document.getElementById("addBannerSelection").addEventListener("click", addBannerMultiSelection);
 
       // Initial setup
       initBannerMultiPositions();
@@ -3544,9 +3166,7 @@
 
         const defaultOption = document.createElement("option");
         defaultOption.value = "";
-        defaultOption.textContent = sizes.length
-          ? "Please select a size"
-          : "Please select a Banner Position first";
+        defaultOption.textContent = sizes.length ? "Please select a size" : "Please select a Banner Position first";
 
         bannerSizeSelect.appendChild(defaultOption);
 
@@ -3564,84 +3184,75 @@
       }
 
       bannerPositionSelect.addEventListener("change", updateBannerSizeOptions);
-     // --------------------------------------------
-// BANNER SINGLE / MULTIPLE MODE
-// --------------------------------------------
+      // --------------------------------------------
+      // BANNER SINGLE / MULTIPLE MODE
+      // --------------------------------------------
 
-const bannerMultiMode = document.getElementById("bannerMultiMode");
-const bannerMultiOptions = document.getElementById("bannerMultiOptions");
-const toggleBannerMultiOptions = document.getElementById(
-  "toggleBannerMultiOptions"
-);
+      const bannerMultiMode = document.getElementById("bannerMultiMode");
+      const bannerMultiOptions = document.getElementById("bannerMultiOptions");
+      const toggleBannerMultiOptions = document.getElementById("toggleBannerMultiOptions");
 
-const BANNER_MULTI_MODE_KEY = "bannerMultiMode_v1";
-const BANNER_MULTI_EXPANDED_KEY = "bannerMultiExpanded_v1";
+      const BANNER_MULTI_MODE_KEY = "bannerMultiMode_v1";
+      const BANNER_MULTI_EXPANDED_KEY = "bannerMultiExpanded_v1";
 
-// Restore saved checkbox state.
-bannerMultiMode.checked =
-  localStorage.getItem(BANNER_MULTI_MODE_KEY) === "true";
+      // Restore saved checkbox state.
+      bannerMultiMode.checked = localStorage.getItem(BANNER_MULTI_MODE_KEY) === "true";
 
-// Restore saved expanded/collapsed state.
-let bannerMultiExpanded =
-  localStorage.getItem(BANNER_MULTI_EXPANDED_KEY) === "true";
+      // Restore saved expanded/collapsed state.
+      let bannerMultiExpanded = localStorage.getItem(BANNER_MULTI_EXPANDED_KEY) === "true";
 
-function updateBannerSelectionMode(save = true) {
-  const isMulti = bannerMultiMode.checked;
+      function updateBannerSelectionMode(save = true) {
+        const isMulti = bannerMultiMode.checked;
 
-  document.getElementById("bannerSinglePosition").hidden = isMulti;
-  document.getElementById("bannerSingleSize").hidden = isMulti;
+        document.getElementById("bannerSinglePosition").hidden = isMulti;
+        document.getElementById("bannerSingleSize").hidden = isMulti;
 
-  document.getElementById("bannerErrorPosition").textContent = "";
-  document.getElementById("bannerErrorSize").textContent = "";
+        document.getElementById("bannerErrorPosition").textContent = "";
+        document.getElementById("bannerErrorSize").textContent = "";
 
-  const multiError = document.getElementById("bannerErrorMulti");
-  if (multiError) multiError.textContent = "";
+        const multiError = document.getElementById("bannerErrorMulti");
+        if (multiError) multiError.textContent = "";
 
-toggleBannerMultiOptions.hidden = !isMulti;
+        toggleBannerMultiOptions.hidden = !isMulti;
 
-  if (save) {
-    localStorage.setItem(BANNER_MULTI_MODE_KEY, String(isMulti));
-  }
+        if (save) {
+          localStorage.setItem(BANNER_MULTI_MODE_KEY, String(isMulti));
+        }
 
-  updateBannerMultiOptionsVisibility(save);
-}
-function updateBannerMultiOptionsVisibility(save = true) {
-  const isMulti = bannerMultiMode.checked;
-  const shouldShow = isMulti && bannerMultiExpanded;
+        updateBannerMultiOptionsVisibility(save);
+      }
+      function updateBannerMultiOptionsVisibility(save = true) {
+        const isMulti = bannerMultiMode.checked;
+        const shouldShow = isMulti && bannerMultiExpanded;
 
-  bannerMultiOptions.classList.toggle("is-hidden", !shouldShow);
+        bannerMultiOptions.classList.toggle("is-hidden", !shouldShow);
 
-  toggleBannerMultiOptions.textContent = shouldShow
-    ? "Hide Options"
-    : "Show Options";
+        toggleBannerMultiOptions.textContent = shouldShow ? "Hide Options" : "Show Options";
 
-  if (save) {
-    localStorage.setItem(
-      BANNER_MULTI_EXPANDED_KEY,
-      String(bannerMultiExpanded)
-    );
-  }
-}
+        if (save) {
+          localStorage.setItem(BANNER_MULTI_EXPANDED_KEY, String(bannerMultiExpanded));
+        }
+      }
 
-bannerMultiMode.addEventListener("change", () => {
-  // Keep the original behavior:
-  // Open options when switching to Multi Mode.
-  if (bannerMultiMode.checked) {
-    bannerMultiExpanded = true;
-  } else {
-    bannerMultiExpanded = false;
-  }
+      bannerMultiMode.addEventListener("change", () => {
+        // Keep the original behavior:
+        // Open options when switching to Multi Mode.
+        if (bannerMultiMode.checked) {
+          bannerMultiExpanded = true;
+        } else {
+          bannerMultiExpanded = false;
+        }
 
-  updateBannerSelectionMode();
-});
+        updateBannerSelectionMode();
+      });
 
-toggleBannerMultiOptions.addEventListener("click", () => {
-  bannerMultiExpanded = !bannerMultiExpanded;
-  updateBannerMultiOptionsVisibility();
-});
+      toggleBannerMultiOptions.addEventListener("click", () => {
+        bannerMultiExpanded = !bannerMultiExpanded;
+        updateBannerMultiOptionsVisibility();
+      });
 
-// Initial state: restore without overwriting saved values.
-updateBannerSelectionMode(false);
+      // Initial state: restore without overwriting saved values.
+      updateBannerSelectionMode(false);
 
       // --------------------------------------------
       // COLLAPSIBLE MULTI BANNER OPTIONS
@@ -3705,8 +3316,7 @@ updateBannerSelectionMode(false);
       }
 
       // Initialize Banner Calendar Week
-      document.getElementById("bannerCalendarWeek").value =
-        getBannerCalendarWeek();
+      document.getElementById("bannerCalendarWeek").value = getBannerCalendarWeek();
 
       // --------------------------------------------
       // BANNER SALES ORG + LANGUAGE MATRIX
@@ -3791,8 +3401,7 @@ updateBannerSelectionMode(false);
       function initializeBannerCountries() {
         const countrySelect = document.getElementById("bannerCountry");
 
-        countrySelect.innerHTML =
-          '<option value="">Please select a country</option>';
+        countrySelect.innerHTML = '<option value="">Please select a country</option>';
 
         BANNER_COUNTRIES.forEach((country) => {
           const option = document.createElement("option");
@@ -3813,9 +3422,7 @@ updateBannerSelectionMode(false);
         const countrySelect = document.getElementById("bannerCountry");
         const languageSelect = document.getElementById("bannerLanguage");
 
-        const selectedCountry = BANNER_COUNTRIES.find(
-          (country) => country.org === countrySelect.value,
-        );
+        const selectedCountry = BANNER_COUNTRIES.find((country) => country.org === countrySelect.value);
 
         languageSelect.innerHTML = '<option value="">Please select</option>';
 
@@ -3842,20 +3449,16 @@ updateBannerSelectionMode(false);
         }
       }
 
-      document
-        .getElementById("bannerCountry")
-        .addEventListener("change", () => {
-          updateBannerLanguages();
+      document.getElementById("bannerCountry").addEventListener("change", () => {
+        updateBannerLanguages();
 
-          clearBannerError("Country");
-          clearBannerError("Language");
-        });
+        clearBannerError("Country");
+        clearBannerError("Language");
+      });
 
-      document
-        .getElementById("bannerLanguage")
-        .addEventListener("change", () => {
-          clearBannerError("Language");
-        });
+      document.getElementById("bannerLanguage").addEventListener("change", () => {
+        clearBannerError("Language");
+      });
 
       // Initialize
       initializeBannerCountries();
@@ -3917,8 +3520,7 @@ updateBannerSelectionMode(false);
           const value = document.getElementById(field.id).value.trim();
 
           if (!value) {
-            document.getElementById(`bannerError${field.error}`).textContent =
-              field.message;
+            document.getElementById(`bannerError${field.error}`).textContent = field.message;
 
             valid = false;
           } else {
@@ -3926,16 +3528,10 @@ updateBannerSelectionMode(false);
           }
         });
         if (bannerMultiMode.checked) {
-          const hasSelection = Object.entries(bannerMultiSelection).some(
-            ([position, sizes]) =>
-              (bannerToSizeMapping[position] || []).some(
-                (size) => Array.isArray(sizes) && sizes.includes(size),
-              ),
-          );
+          const hasSelection = Object.entries(bannerMultiSelection).some(([position, sizes]) => (bannerToSizeMapping[position] || []).some((size) => Array.isArray(sizes) && sizes.includes(size)));
 
           if (!hasSelection) {
-            document.getElementById("bannerErrorMulti").textContent =
-              "Please select at least one Position and Size.";
+            document.getElementById("bannerErrorMulti").textContent = "Please select at least one Position and Size.";
 
             valid = false;
           } else {
@@ -3943,21 +3539,17 @@ updateBannerSelectionMode(false);
           }
         }
         if (bannerSelectedVendors.length === 0) {
-          document.getElementById("bannerErrorVendors").textContent =
-            "Please select at least one vendor.";
+          document.getElementById("bannerErrorVendors").textContent = "Please select at least one vendor.";
 
           valid = false;
         } else {
           clearBannerError("Vendors");
         }
 
-        const calendarWeek = document
-          .getElementById("bannerCalendarWeek")
-          .value.trim();
+        const calendarWeek = document.getElementById("bannerCalendarWeek").value.trim();
 
         if (!/^\d{2}CW\d{2}$/.test(calendarWeek)) {
-          document.getElementById("bannerErrorCalendarWeek").textContent =
-            "Calendar Week must use YYCWXX format.";
+          document.getElementById("bannerErrorCalendarWeek").textContent = "Calendar Week must use YYCWXX format.";
 
           valid = false;
         } else {
@@ -3974,10 +3566,7 @@ updateBannerSelectionMode(false);
       function generateBannerNames() {
         if (!validateBanner()) return;
 
-        const selectedCountry = BANNER_COUNTRIES.find(
-          (country) =>
-            country.org === document.getElementById("bannerCountry").value,
-        );
+        const selectedCountry = BANNER_COUNTRIES.find((country) => country.org === document.getElementById("bannerCountry").value);
 
         if (!selectedCountry) return;
 
@@ -3992,13 +3581,9 @@ updateBannerSelectionMode(false);
           .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
           .join("");
 
-        const campaignId = document
-          .getElementById("bannerCampaignID")
-          .value.trim();
+        const campaignId = document.getElementById("bannerCampaignID").value.trim();
 
-        const calendarWeek = document
-          .getElementById("bannerCalendarWeek")
-          .value.trim();
+        const calendarWeek = document.getElementById("bannerCalendarWeek").value.trim();
 
         const isMulti = bannerMultiMode.checked;
 
@@ -4026,9 +3611,7 @@ updateBannerSelectionMode(false);
         tableBody.innerHTML = "";
 
         combinations.forEach(({ position, size }) => {
-          const code =
-            `${selectedCountry.org}_${vendors}_${calendarWeek}_` +
-            `${language}${campaign}_${campaignId}_${position}_${size}`;
+          const code = `${selectedCountry.org}_${vendors}_${calendarWeek}_` + `${language}${campaign}_${campaignId}_${position}_${size}`;
 
           const row = document.createElement("tr");
 
@@ -4065,9 +3648,7 @@ updateBannerSelectionMode(false);
         document.getElementById("result").classList.remove("visible");
 
         document.getElementById("firstSpiritResult").hidden = true;
-        document
-          .getElementById("firstSpiritResult")
-          .classList.remove("visible");
+        document.getElementById("firstSpiritResult").classList.remove("visible");
 
         document.getElementById("emptyResult").style.display = "none";
 
@@ -4113,9 +3694,7 @@ updateBannerSelectionMode(false);
       }
 
       // Generate button
-      document
-        .getElementById("generateBanner")
-        .addEventListener("click", generateBannerNames);
+      document.getElementById("generateBanner").addEventListener("click", generateBannerNames);
 
       // --------------------------------------------
       // RESET BANNER ONLY
@@ -4145,23 +3724,12 @@ updateBannerSelectionMode(false);
         updateBannerSelectionMode();
         document.getElementById("bannerCountry").value = "";
 
-        document.getElementById("bannerLanguage").innerHTML =
-          '<option value="">Select a country first</option>';
+        document.getElementById("bannerLanguage").innerHTML = '<option value="">Select a country first</option>';
 
         document.getElementById("bannerLanguage").disabled = true;
-        document.getElementById("bannerCalendarWeek").value =
-          getBannerCalendarWeek();
+        document.getElementById("bannerCalendarWeek").value = getBannerCalendarWeek();
 
-        [
-          "Vendors",
-          "CampaignName",
-          "CampaignID",
-          "Position",
-          "Size",
-          "Country",
-          "Language",
-          "CalendarWeek",
-        ].forEach(clearBannerError);
+        ["Vendors", "CampaignName", "CampaignID", "Position", "Size", "Country", "Language", "CalendarWeek"].forEach(clearBannerError);
 
         document.getElementById("bannerOutputBody").innerHTML = "";
         document.getElementById("bannerResultMeta").textContent = "";
@@ -4180,7 +3748,6 @@ updateBannerSelectionMode(false);
       // INITIALIZE GENERATOR
       // ============================================
 
-      switchGeneratorMode("marketo");
       initializeDate();
     </script>
   </body>
