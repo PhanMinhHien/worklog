@@ -2542,21 +2542,28 @@
       }
 
       // ============================================
-      // TAB EVENTS + RESTORE LAST SELECTED TAB
-      // ============================================
+// TAB EVENTS + RESTORE LAST SELECTED TAB
+// ============================================
 
-      // document.querySelectorAll(".generator-tab").forEach((tab) => {
-      //   tab.addEventListener("click", () => {
-      //     switchGeneratorMode(tab.dataset.mode);
-      //   });
-      // });
+// Register tab click events.
+document.querySelectorAll(".generator-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    switchGeneratorMode(tab.dataset.mode);
+  });
+});
 
-      // Restore last selected tab after refresh.
-      const savedGeneratorMode = localStorage.getItem(GENERATOR_MODE_KEY);
+// Restore last selected tab after refresh.
+const savedGeneratorMode = localStorage.getItem(GENERATOR_MODE_KEY);
 
-      const initialGeneratorMode = ["marketo", "firstspirit", "banner"].includes(savedGeneratorMode) ? savedGeneratorMode : "marketo";
+const initialGeneratorMode = [
+  "marketo",
+  "firstspirit",
+  "banner"
+].includes(savedGeneratorMode)
+  ? savedGeneratorMode
+  : "marketo";
 
-      switchGeneratorMode(initialGeneratorMode, false);
+switchGeneratorMode(initialGeneratorMode, false);
 
       // ============================================
       // FIRSTSPIRIT SUB PAGE
