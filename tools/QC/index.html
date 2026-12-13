@@ -1422,16 +1422,50 @@ let selectedPptxFile = null;
 let extractedPptxText = "";
 
 // Switch between paste and PPTX modes.
+
+// ========================================
+// BRIEF SOURCE MODE SWITCHER
+// ========================================
+
 function setBriefSourceMode(mode) {
-  let isPptx = mode === "pptx";
+  const validModes = ["paste", "pptx", "docx"];
 
-  $("briefPastePanel").classList.toggle("hidden", isPptx);
-  $("briefPptxPanel").classList.toggle("hidden", !isPptx);
+  if (!validModes.includes(mode)) return;
 
-  $("briefPasteTab").classList.toggle("active", !isPptx);
-  $("briefPptxTab").classList.toggle("active", isPptx);
+  // Toggle panels.
+  $("briefPastePanel").classList.toggle(
+    "hidden",
+    mode !== "paste"
+  );
+
+  $("briefPptxPanel").classList.toggle(
+    "hidden",
+    mode !== "pptx"
+  );
+
+  $("briefDocxPanel").classList.toggle(
+    "hidden",
+    mode !== "docx"
+  );
+
+  // Toggle active tabs.
+  $("briefPasteTab").classList.toggle(
+    "active",
+    mode === "paste"
+  );
+
+  $("briefPptxTab").classList.toggle(
+    "active",
+    mode === "pptx"
+  );
+
+  $("briefDocxTab").classList.toggle(
+    "active",
+    mode === "docx"
+  );
 }
 
+// Tab events.
 $("briefPasteTab").onclick = () => {
   setBriefSourceMode("paste");
 };
@@ -1439,6 +1473,19 @@ $("briefPasteTab").onclick = () => {
 $("briefPptxTab").onclick = () => {
   setBriefSourceMode("pptx");
 };
+
+$("briefDocxTab").onclick = () => {
+  setBriefSourceMode("docx");
+};
+
+
+// $("briefPasteTab").onclick = () => {
+//   setBriefSourceMode("paste");
+// };
+
+// $("briefPptxTab").onclick = () => {
+//   setBriefSourceMode("pptx");
+// };
 
 // Select file.
 $("pickPptx").onclick = () => {
@@ -1772,15 +1819,15 @@ let selectedDocxFile = null;
 let extractedDocxText = "";
 
 // Switch brief source.
-$("briefDocxTab").onclick = () => {
-  $("briefPastePanel").classList.add("hidden");
-  $("briefPptxPanel").classList.add("hidden");
-  $("briefDocxPanel").classList.remove("hidden");
+// $("briefDocxTab").onclick = () => {
+//   $("briefPastePanel").classList.add("hidden");
+//   $("briefPptxPanel").classList.add("hidden");
+//   $("briefDocxPanel").classList.remove("hidden");
 
-  $("briefPasteTab").classList.remove("active");
-  $("briefPptxTab").classList.remove("active");
-  $("briefDocxTab").classList.add("active");
-};
+//   $("briefPasteTab").classList.remove("active");
+//   $("briefPptxTab").classList.remove("active");
+//   $("briefDocxTab").classList.add("active");
+// };
 
 // Select file.
 $("pickDocx").onclick = () => {
@@ -2002,11 +2049,7 @@ $("useDocxBrief").onclick = () => {
 
   persistInputs();
 
-  $("briefDocxPanel").classList.add("hidden");
-  $("briefPastePanel").classList.remove("hidden");
-
-  $("briefDocxTab").classList.remove("active");
-  $("briefPasteTab").classList.add("active");
+setBriefSourceMode("paste");
 
   toast("DOCX text added to Approved brief copy.");
 };
