@@ -2568,9 +2568,9 @@ $("clearDocx").onclick = () => {
       // ("køb" vs "kab") is still a real difference.
       var ACCENT_LOOKALIKE = {
         ø: "[øoe]",
-        ö: "[öoøe]",
+        ö: "[öoøed]",
         å: "[åaàáä]",
-        ä: "[äaå]",
+        ä: "[äaåd]",
         æ: "(?:æ|ae|ee|ze|a|e|z|œ)",
         ü: "[üu]",
         é: "[éeè]",
@@ -2687,29 +2687,94 @@ $("clearDocx").onclick = () => {
 
         return changes === 1;
       }
-      function tokEq(a, b) {
-        if (
-          a === b ||
-          ocrSame(a, b) ||
-          accentLookalike(a, b) ||
-          cyrillicLookalike(a, b) ||
-          greekLookalike(a, b) ||
-          codeSame(a, b) ||
-          wideFontSame(a, b)
-        )
-          return 2;
-        if (nordicOcrDigitCandidate(a, b)) return 2;
-        if (!isNumTok(a) && deaccent(a) === deaccent(b)) return 1;
-        if (
-          !isNumTok(a) &&
-          !isNumTok(b) &&
-          a.length >= 3 &&
-          b.length >= 3 &&
-          lev1(a, b)
-        )
-          return 1;
-        return 0;
+     
+function tokEq(a, b) {
+  // Explicit user-defined OCR replacements.
+  if (customOcrReplacementMatch(a, b)) return 2;
+
+  if (
+    a === b ||
+    ocrSame(a, b) ||
+    accentLookalike(a, b) ||
+    cyrillicLookalike(a, b) ||
+    greekLookalike(a, b) ||
+    codeSame(a, b) ||
+    wideFontSame(a, b)
+  )
+    return 2;
+
+  if (nordicOcrDigitCandidate(a, b)) return 2;
+
+  if (!isNumTok(a) && deaccent(a) === deaccent(b))
+    return 1;
+
+  if (
+    !isNumTok(a) &&
+    !isNumTok(b) &&
+    a.length >= 3 &&
+    b.length >= 3 &&
+    lev1(a, b)
+  )
+    return 1;
+
+  return 0;
+}
+
+
+// ========================================
+// CUSTOM OCR REPLACEMENT DICTIONARY
+// ========================================
+// Format:
+// "Approved brief word": ["OCR alternative 1", "OCR alternative 2"]
+//
+// This dictionary is INTERNAL ONLY.
+// It does not modify the original brief or OCR output.
+// It only affects comparison matching.
+
+var CUSTOM_OCR_REPLACEMENTS = {
+  "från": ["fran"],
+  "køb": ["keb"],
+  "AI": ["А"],
+  "Online": ["OnIine"],
+  "Lenovo": ["Len0vo"],
+
+  // Add more custom replacements below.
+};
+
+// Normalize individual tokens for dictionary lookup.
+function normalizeCustomOcrToken(value) {
+  return String(value == null ? "" : value)
+    .normalize("NFKC")
+    .toLowerCase();
+}
+
+// Check whether an OCR token is an approved alternative.
+function customOcrReplacementMatch(briefToken, ocrToken) {
+  var expected = normalizeCustomOcrToken(briefToken);
+  var actual = normalizeCustomOcrToken(ocrToken);
+
+  if (!expected || !actual) return false;
+
+  var alternatives = CUSTOM_OCR_REPLACEMENTS[briefToken];
+
+  // Also support case-insensitive dictionary keys.
+  if (!alternatives) {
+    var key = Object.keys(CUSTOM_OCR_REPLACEMENTS).find(
+      function (k) {
+        return normalizeCustomOcrToken(k) === expected;
       }
+    );
+
+    alternatives = key
+      ? CUSTOM_OCR_REPLACEMENTS[key]
+      : [];
+  }
+
+  return alternatives.some(function (alternative) {
+    return normalizeCustomOcrToken(alternative) === actual;
+  });
+}
+
       // Word-level alignment of a brief segment B against a slice W of the OCR text. Semi-global: every
       // brief word is accounted for, the design slice's leading/trailing words are free, and skipped or
       // extra words inside cost points, so a nearby compact match beats scattered exact words.
@@ -3604,28 +3669,28 @@ $("clearDocx").onclick = () => {
                     best.W[e.w + (e.wk || 1)] &&
                     best.W[e.w + (e.wk || 1)].ln === best.W[e.w].ln
                   );
-                if (
-                  wantQ !== gotQ &&
-                  !(
-                    isLastOnLine &&
-                    e.b === n - 1 &&
-                    wantQ === "." &&
-                    !gotQ &&
-                    false
-                  )
-                ) {
-                  // , and . look alike in small print: treat them as the same mark
-                  if (
-                    !(
-                      (wantQ === "," && gotQ === ".") ||
-                      (wantQ === "." && gotQ === ",")
-                    )
-                  ) {
-                    item.op = "punct";
-                    item.b = item.b + wantQ;
-                    item.w = item.w + gotQ;
-                  }
-                }
+                if (wantQ !== gotQ) {
+  var isCustomOcrMatch =
+    typeof customOcrReplacementMatch === "function" &&
+    customOcrReplacementMatch(item.b, item.w);
+
+  var isCustomTrailingDot =
+    isCustomOcrMatch && !wantQ && gotQ === ".";
+
+  if (isCustomTrailingDot) {
+    item.__customOcrMatch = true;
+    item.w += gotQ;
+  } else if (
+    !(
+      (wantQ === "," && gotQ === ".") ||
+      (wantQ === "." && gotQ === ",")
+    )
+  ) {
+    item.op = "punct";
+    item.b = item.b + wantQ;
+    item.w = item.w + gotQ;
+  }
+}
               }
             }
           }
@@ -3670,9 +3735,10 @@ $("clearDocx").onclick = () => {
         res.accentNotes = res.seq
           .filter(function (e) {
             return (
-              (e.op === "same" || e.op === "punct") &&
-              e.b &&
-              e.w &&
+             (e.op === "same" || e.op === "punct") &&
+!e.__customOcrMatch &&
+e.b &&
+e.w &&
               ((e.b.toLowerCase() !== e.w.toLowerCase() &&
                 /[^\x00-\x7f]/.test(e.b) &&
                 accentLookalike(e.b.toLowerCase(), e.w.toLowerCase())) ||
