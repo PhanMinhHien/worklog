@@ -1997,9 +1997,13 @@
         });
         return _tessPromise;
       }
-      // Lower-case, unify quotes/dashes, then split into word tokens. Keeps numbers like 29,99 / 12.10.2026 / 50% whole.
-      function cmpTokens(s) {
-        s = String(s || "")
+      function normalizeTokenSource(s) {
+        return String(s || "")
+          // A superscript reference after sentence punctuation is a footnote, not a word suffix.
+          .replace(/([\p{L}]+[.!?])\s*[⁰¹²³⁴⁵⁶⁷⁸⁹]+/gu, "$1")
+          .replace(/([\p{N}])\s+%/gu, "$1%")
+          // OCR sometimes joins a French year count and its unit ("5ans").
+          .replace(/(^|[^\p{L}\p{N}])(\p{N}+)(ans)(?![\p{L}\p{N}])/giu, "$1$2 $3")
           .normalize("NFKC")
           .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "")
           .replace(/[\u2010\u2011]/g, "-")
@@ -2008,31 +2012,25 @@
           .replace(/(\d)-(?=[\p{L}\p{N}])/gu, "$1 ")
           .replace(/([\p{L}\p{N}])-(?=\d)/gu, "$1 ")
           .replace(/[‘’ʼ`´]/g, "'")
-          .replace(/[“”]/g, '"')
-          .toLowerCase();
+          .replace(/[“”]/g, '"');
+      }
+      // Lower-case, unify quotes/dashes, then split into word tokens. Keeps numbers like 29,99 / 12.10.2026 / 50% whole.
+      function cmpTokens(s) {
+        s = normalizeTokenSource(s).toLowerCase();
         return s.match(TOKEN_RE) || [];
       }
       // Words / numbers, plus currency symbols as their own token so "€299" vs "$299" is a difference.
       var TOKEN_RE = /[\p{L}\p{N}]+(?:[.,:'\/-][\p{L}\p{N}]+)*%?|[€$£¥₹]/gu;
       // Tokens with the "!" or "?" that follows each one (if any) — e.g. "i dag!" → ["i",""],["dag","!"].
       function cmpTokensPunct(s) {
-        s = String(s || "")
-          .normalize("NFKC")
-          .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "")
-          .replace(/[\u2010\u2011]/g, "-")
-          .replace(/[\u2215\u2044\uFF0F]/g, "/")
-          .replace(/\s*[×✕✖⨯]\s*/g, " x ")
-          .replace(/(\d)-(?=[\p{L}\p{N}])/gu, "$1 ")
-          .replace(/([\p{L}\p{N}])-(?=\d)/gu, "$1 ")
-          .replace(/[\u2018\u2019\u02bc`´]/g, "'")
-          .replace(/[\u201c\u201d]/g, '"');
+        s = normalizeTokenSource(s).replace(/[\u2018\u2019\u02bc`´]/g, "'").replace(/[\u201c\u201d]/g, '"');
         var out = [],
           m,
           re = new RegExp(TOKEN_RE.source, "gu");
         while ((m = re.exec(s))) {
           var rest = s.slice(re.lastIndex);
-          var tail = rest.match(/^[)\]"'”’»]*([!?¡¿]+)/);
-          var soft = rest.match(/^[)\]"'”’»]*([.,:;])/); // full stop, comma, colon, semicolon
+          var tail = rest.match(/^[)\]"'”’»\s]*([!?¡¿]+)/);
+          var soft = rest.match(/^[)\]"'”’»\s]*([.,:;])/); // full stop, comma, colon, semicolon
           out.push({
             r: m[0],
             p: tail ? tail[1].replace(/[¡¿]/g, "").slice(0, 1) : "",
@@ -2043,16 +2041,7 @@
       }
       // Same tokens as cmpTokens but keeping the original capitalisation, for display.
       function cmpTokensRaw(s) {
-        s = String(s || "")
-          .normalize("NFKC")
-          .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "")
-          .replace(/[\u2010\u2011]/g, "-")
-          .replace(/[\u2215\u2044\uFF0F]/g, "/")
-          .replace(/\s*[×✕✖⨯]\s*/g, " x ")
-          .replace(/(\d)-(?=[\p{L}\p{N}])/gu, "$1 ")
-          .replace(/([\p{L}\p{N}])-(?=\d)/gu, "$1 ")
-          .replace(/[\u2018\u2019\u02bc`´]/g, "'")
-          .replace(/[\u201c\u201d]/g, '"');
+        s = normalizeTokenSource(s).replace(/[\u2018\u2019\u02bc`´]/g, "'").replace(/[\u201c\u201d]/g, '"');
         return s.match(TOKEN_RE) || [];
       }
       function isNumTok(t) {
@@ -2421,31 +2410,33 @@
         missB: -0.6,
         extraW: -0.7,
       };
+      var GENERIC_NUMBER_ANCHORS = new Set(["usd", "eur", "gbp", "dkk", "sek", "nok", "pln", "chf", "czk", "huf", "ron", "try", "cad", "aud", "in", "on", "at", "of", "to", "for", "and", "or", "the", "a", "an", "i", "per", "each"]);
       // Letter-spaced headings and line-break hyphens make OCR split one word into pieces ("Pa rtner",
       // "Pre- / Sales", "high- / quality"). A brief word may therefore match 2–3 consecutive design pieces.
       function joinEq(bTok, parts) {
+        return joinEqText(bTok, parts.join(""));
+      }
+      function joinEqText(bTok, joined) {
         var strip = function (x) {
           return x.replace(/[-'’\/.]/g, "");
         };
 
-        var j = strip(parts.join(""));
+        var j = strip(joined);
         var b = strip(bTok);
 
-        if (j === b || ocrSame(b, j) || accentLookalike(b, j) || codeSame(bTok, parts.join("")) || wideFontSame(b, j)) return 2;
+        if (j === b || ocrSame(b, j) || accentLookalike(b, j) || codeSame(bTok, joined) || wideFontSame(b, j)) return 2;
 
         if (!isNumTok(b) && b.length >= 5 && lev1(b, j)) return 1;
 
         return 0;
       }
-      function numberContextSupported(B, W, i, j) {
+      function numberContextSupported(B, W, i, j, tokenMatcher) {
         var current = W[j - 1];
 
         if (!current) return false;
 
         // Những từ này không đủ giá trị để xác nhận hai con số là cùng ngữ cảnh.
         // Ví dụ: 50 USD và 4100 USD chỉ cùng có một đơn vị tiền tệ.
-        var genericAnchors = new Set(["usd", "eur", "gbp", "dkk", "sek", "nok", "pln", "chf", "czk", "huf", "ron", "try", "cad", "aud", "in", "on", "at", "of", "to", "for", "and", "or", "the", "a", "an", "i", "per", "each"]);
-
         var meaningfulAnchors = 0;
         var totalAnchors = 0;
 
@@ -2478,12 +2469,12 @@
           var briefWord = B[bi];
           var designWord = W[wi];
 
-          if (tokEq(briefWord, designWord.t) !== 2) continue;
+          if ((tokenMatcher ? tokenMatcher(briefWord, designWord.t) : tokEq(briefWord, designWord.t)) !== 2) continue;
           if (!isNearCurrent(designWord)) continue;
 
           totalAnchors++;
 
-          if (!genericAnchors.has(String(briefWord).toLowerCase())) {
+          if (!GENERIC_NUMBER_ANCHORS.has(String(briefWord).toLowerCase())) {
             meaningfulAnchors++;
           }
         }
@@ -2492,13 +2483,53 @@
         // USD, %, từ nối... không được tự mình xác nhận một số khác.
         return meaningfulAnchors >= 1 && totalAnchors >= 1;
       }
-      function alignTokens(B, W) {
+      function alignTokens(B, W, cache) {
         var n = B.length,
           m = W.length,
           D = [],
           P = [],
           i,
           j;
+        var tokenMatcher = function (briefToken, ocrToken) {
+          if (!cache) return tokEq(briefToken, ocrToken);
+          var byOcr = cache.tokenEq.get(briefToken);
+          if (!byOcr) {
+            byOcr = new Map();
+            cache.tokenEq.set(briefToken, byOcr);
+          }
+          if (!byOcr.has(ocrToken)) byOcr.set(ocrToken, tokEq(briefToken, ocrToken));
+          return byOcr.get(ocrToken);
+        };
+        var nordicMatcher = function (briefToken, ocrToken) {
+          if (!cache) return nordicOcrDigitCandidate(briefToken, ocrToken);
+          var byOcr = cache.nordic.get(briefToken);
+          if (!byOcr) {
+            byOcr = new Map();
+            cache.nordic.set(briefToken, byOcr);
+          }
+          if (!byOcr.has(ocrToken)) byOcr.set(ocrToken, nordicOcrDigitCandidate(briefToken, ocrToken));
+          return byOcr.get(ocrToken);
+        };
+        var joinedMatcher = function (briefToken, joined) {
+          if (!cache) return joinEqText(briefToken, joined);
+          var byJoined = cache.joinEq.get(briefToken);
+          if (!byJoined) {
+            byJoined = new Map();
+            cache.joinEq.set(briefToken, byJoined);
+          }
+          if (!byJoined.has(joined)) byJoined.set(joined, joinEqText(briefToken, joined));
+          return byJoined.get(joined);
+        };
+        var briefNumeric = B.map(isNumTok);
+        var ocrNumeric = W.map(function (w) {
+          return isNumTok(w.t);
+        });
+        var reverseJoined = [[], [], [], []];
+        for (i = 2; i <= n; i++) {
+          for (var reverseCount = 2; reverseCount <= 3 && i - reverseCount >= 0; reverseCount++) {
+            reverseJoined[reverseCount][i] = B.slice(i - reverseCount, i).join("");
+          }
+        }
         for (i = 0; i <= n; i++) {
           D.push(new Array(m + 1).fill(0));
           P.push(new Array(m + 1).fill(0));
@@ -2512,18 +2543,23 @@
             var briefToken = B[i - 1];
             var ocrToken = W[j - 1].t;
 
-            var numericBrief = isNumTok(briefToken);
-            var numericOcr = isNumTok(ocrToken);
+            var numericBrief = briefNumeric[i - 1];
+            var numericOcr = ocrNumeric[j - 1];
 
             // Never treat a number and a letter as an exact OCR match.
-            var nordicDigitCandidate = nordicOcrDigitCandidate(briefToken, ocrToken);
+            var nordicDigitCandidate = nordicMatcher(briefToken, ocrToken);
 
-            var e = numericBrief !== numericOcr && !nordicDigitCandidate ? 0 : tokEq(briefToken, ocrToken);
+            var e = numericBrief !== numericOcr && !nordicDigitCandidate ? 0 : tokenMatcher(briefToken, ocrToken);
 
             var weak = W[j - 1].weak;
             var numericPair = numericBrief && numericOcr;
 
-            var subCost = numericPair ? (numberContextSupported(B, W, i, j) ? AL.subNum : -1e9) : AL.sub;
+            var subCost =
+              numericPair
+                ? e === 2 || numberContextSupported(B, W, i, j, tokenMatcher)
+                  ? AL.subNum
+                  : -1e9
+                : AL.sub;
             var v = weak && e !== 2 ? -1e9 : D[i - 1][j - 1] + (e === 2 ? AL.same : e === 1 ? AL.typo : subCost),
               pp = 3;
             var up = D[i - 1][j] + AL.missB,
@@ -2537,13 +2573,13 @@
               pp = 2;
             }
             for (var k = 2; k <= 4 && j - k >= 0; k++) {
-              var parts = [],
+              var joined = "",
                 anyWeak = false;
               for (var q = j - k; q < j; q++) {
-                parts.push(W[q].t);
+                joined += W[q].t;
                 if (W[q].weak) anyWeak = true;
               }
-              var je = joinEq(B[i - 1], parts);
+              var je = joinedMatcher(B[i - 1], joined);
               if (anyWeak && je !== 2) je = 0;
               if (je) {
                 var jv = D[i - 1][j - k] + (je === 2 ? AL.same : AL.typo);
@@ -2555,7 +2591,7 @@
             }
             // …and the reverse: a missing space in the design ("ALSOA/S") — 2–3 brief words vs one design word
             for (var kb = 2; kb <= 3 && i - kb >= 0; kb++) {
-              var bj = B.slice(i - kb, i).join("");
+              var bj = reverseJoined[kb][i];
               var be = bj.replace(/[-'’]/g, "") === W[j - 1].t.replace(/[-'’]/g, "") || (!weak && ocrSame(bj, W[j - 1].t)) ? 2 : 0;
               if (be) {
                 var bv = D[i - kb][j - 1] + kb * AL.same - 0.3;
@@ -2691,6 +2727,10 @@
         "banner(?: text)?",
         "hero(?: text)?",
         "usp",
+        // French
+        "titres?",
+        "sous[- ]?titres?",
+        "intertitres?",
         // Danish / Norwegian
         "overskrift",
         "underoverskrift",
@@ -2844,8 +2884,8 @@
       // Aligns B against W, then drops every design line in the window that contributed no matched word
       // (another column, a caption, leftover scraps) and aligns again — so "Extra in design" only ever
       // lists words that sit on the same line as the matched text.
-      function alignFocused(B, W) {
-        var a = alignTokens(B, W);
+      function alignFocused(B, W, cache) {
+        var a = alignTokens(B, W, cache);
         for (var round = 0; round < 2; round++) {
           var hit = {};
           W.forEach(function (w, idx) {
@@ -2856,18 +2896,32 @@
           });
           if (W2.length === W.length || !W2.length) break;
           W = W2;
-          a = alignTokens(B, W);
+          a = alignTokens(B, W, cache);
         }
         return { a: a, W: W };
       }
-      // Safety net for OCR line-grouping mistakes: a brief word reported "missing" is looked up in the
-      // design right around the matched text (same image, within ~2 lines above/below, same horizontal
-      // area). If the exact word is there — just put on a different line by OCR — it counts as found.
-      // Only exact matches of words with 4+ characters (or numbers), so real omissions are still flagged.
+      // Safety net for OCR line-grouping mistakes: an exact missing word can be recovered near matched
+      // neighboring words, including short words split across OCR lines.
       function rescueMovedWords(B, best, O) {
         var a = best.a,
           used = [],
-          hs = [];
+          hs = [],
+          assigned = new Set(),
+          rescuedInserts = new Set();
+        var wordAt = function (item, last) {
+          if (item.wTok) return item.wTok;
+          if (item.w === undefined || item.op === "ins") return null;
+          return best.W[item.w + (last ? (item.wk || 1) - 1 : 0)] || null;
+        };
+        a.seq.forEach(function (item) {
+          if (item.op === "ins") return;
+          var start = item.wTok ? 0 : item.w;
+          var count = item.wTok ? 1 : item.w === undefined ? 0 : item.wk || 1;
+          for (var i = 0; i < count; i++) {
+            var word = item.wTok || best.W[start + i];
+            if (word) assigned.add(word);
+          }
+        });
         best.W.forEach(function (w, idx) {
           if (a.wUsed[idx] && w.y0 !== undefined) {
             used.push(w);
@@ -2909,25 +2963,64 @@
             }),
           );
         var pad = 0.25 * (xMax - xMin);
-        var taken = new Set(used);
-        a.seq.forEach(function (e) {
-          if (e.op !== "del") return;
+        var nearWord = function (o, w) {
+          if (!w || o.img !== w.img || o.y0 === undefined || w.y0 === undefined) return false;
+          var h = Math.max(1, o.y1 - o.y0, w.y1 - w.y0);
+          var verticalGap = Math.max(o.y0 - w.y1, w.y0 - o.y1, 0);
+          var horizontalGap = Math.max(o.x0 - w.x1, w.x0 - o.x1, 0);
+          return verticalGap <= 2.2 * h && horizontalGap <= 8 * h;
+        };
+        var taken = new Set(assigned);
+        for (var seqIndex = 0; seqIndex < a.seq.length; seqIndex++) {
+          var e = a.seq[seqIndex];
+          if (e.op !== "del") continue;
           var tok = B[e.b];
-          if (!(tok.length >= 4 || isNumTok(tok))) return;
+          var shortWord = tok.length < 4 && !isNumTok(tok);
+          var before = null;
+          var after = null;
+          for (var p = seqIndex - 1; p >= 0 && !before; p--) before = wordAt(a.seq[p], true);
+          for (var q = seqIndex + 1; q < a.seq.length && !after; q++) after = wordAt(a.seq[q], false);
           var hit = null;
-          for (var i = 0; i < O.length && !hit; i++) {
+          var hitDistance = Infinity;
+          for (var i = 0; i < O.length; i++) {
             var o = O[i];
-            if (o.img !== img || taken.has(o) || o.y0 === undefined) continue;
-            if (o.y0 < yMin || o.y1 > yMax || o.x1 < xMin - pad || o.x0 > xMax + pad) continue;
-            if (tokEq(tok, o.t) === 2) hit = o;
+            if (o.img !== img || taken.has(o) || o.y0 === undefined || tokEq(tok, o.t) !== 2) continue;
+            var nearBefore = nearWord(o, before);
+            var nearAfter = nearWord(o, after);
+            if (shortWord && !nearBefore && !nearAfter) continue;
+            var inArea = o.y0 >= yMin && o.y1 <= yMax && o.x1 >= xMin - pad && o.x0 <= xMax + pad;
+            if (!inArea && !nearBefore && !nearAfter) continue;
+            var distance = Math.min(
+              nearBefore ? Math.max(0, o.y0 - before.y1, before.y0 - o.y1) + Math.max(0, o.x0 - before.x1, before.x0 - o.x1) : Infinity,
+              nearAfter ? Math.max(0, o.y0 - after.y1, after.y0 - o.y1) + Math.max(0, o.x0 - after.x1, after.x0 - o.x1) : Infinity,
+            );
+            if (distance < hitDistance) {
+              hit = o;
+              hitDistance = distance;
+            }
           }
           if (hit) {
             taken.add(hit);
+            var hitIndex = best.W.indexOf(hit);
+            if (
+              hitIndex >= 0 &&
+              a.seq.some(function (item) {
+                return item.op === "ins" && item.w === hitIndex;
+              })
+            ) {
+              rescuedInserts.add(hitIndex);
+              a.wUsed[hitIndex] = false;
+            }
             e.op = "same";
             e.wTok = hit;
             a.bOps[e.b] = "ok";
           }
-        });
+        }
+        if (rescuedInserts.size) {
+          a.seq = a.seq.filter(function (item) {
+            return item.op !== "ins" || !rescuedInserts.has(item.w);
+          });
+        }
       }
       function shortLineMatch(B, O, lineMap) {
         var n = B.length,
@@ -3279,7 +3372,7 @@
         });
         return out;
       }
-      function compareBriefToOcr(briefText, O, opts) {
+      async function compareBriefToOcr(briefText, O, opts) {
         opts = opts || {};
         O.forEach(function (o) {
           delete o.__used;
@@ -3304,7 +3397,19 @@
         var full = mk(O),
           lineMap = full.lineMap;
         var segs = splitBrief(briefText);
-        var matchSeg = function (seg, ctx) {
+        console.log("[COMPARE DEBUG] INPUT", {
+  ocrTokens: O.length,
+  briefSegments: segs.length,
+  briefTokens: segs.reduce(function (sum, seg) {
+    return sum + cmpTokens(seg).length;
+  }, 0)
+});
+        var yieldToBrowser = function () {
+          return new Promise(function (resolve) {
+            setTimeout(resolve, 0);
+          });
+        };
+        var matchSeg = async function (seg, ctx, progressInfo) {
           var O = ctx.O,
             lineMap = ctx.lineMap,
             index = ctx.index;
@@ -3323,9 +3428,21 @@
             });
           });
           var best = null;
-          Object.keys(starts).forEach(function (k) {
+var startKeys = Object.keys(starts);
+          var alignmentCache = { tokenEq: new Map(), nordic: new Map(), joinEq: new Map() };
+
+console.log("[COMPARE DEBUG] SEGMENT START", {
+  text: seg.slice(0, 100),
+  briefTokens: n,
+  candidates: startKeys.length
+});
+
+console.time("[COMPARE DEBUG] SEGMENT " + seg.slice(0, 30));
+
+for (var candidateIndex = 0; candidateIndex < startKeys.length; candidateIndex++) {
+            var k = startKeys[candidateIndex];
             var s = +k,
-              r = alignFocused(B, O.slice(Math.max(0, s - 3), s + Math.ceil(n * 1.5) + 12));
+              r = alignFocused(B, O.slice(Math.max(0, s - 3), s + Math.ceil(n * 1.5) + 12), alignmentCache);
             // Equal matches: prefer the place where the brief line is a whole design line on its own
             // (the heading "Live-demo", not the word "live-demo" inside a paragraph).
             var lns = {},
@@ -3347,7 +3464,34 @@
             if (!best || r.a.rank > best.a.rank) {
               best = r;
             }
-          });
+            if ((candidateIndex + 1) % 16 === 0) {
+              if (progressInfo && typeof opts.onProgress === "function") {
+                opts.onProgress(
+                  0.8 * (progressInfo.index + (candidateIndex + 1) / Math.max(1, startKeys.length)) / progressInfo.total,
+                  "Comparing brief lines " +
+                    (progressInfo.index + 1) +
+                    "/" +
+                    progressInfo.total +
+                    " · " +
+                    (candidateIndex + 1) +
+                    "/" +
+                    startKeys.length +
+                    " candidates",
+                );
+              }
+              await yieldToBrowser();
+            }
+          }
+          console.timeEnd("[COMPARE DEBUG] SEGMENT " + seg.slice(0, 30));
+
+console.log("[COMPARE DEBUG] SEGMENT DONE", {
+  text: seg.slice(0, 100),
+  candidates: startKeys.length,
+  matched: !!best
+});
+          if (progressInfo && typeof opts.onProgress === "function") {
+    opts.onProgress(0.8 * (progressInfo.index + 1) / progressInfo.total, "Compared brief lines " + (progressInfo.index + 1) + "/" + progressInfo.total);
+          }
           var res = { seg: seg, tokens: B, status: "missing" };
           if (!best) return res;
           rescueMovedWords(B, best, O);
@@ -3370,37 +3514,60 @@
           }
           return buildResult(seg, B, best, res);
         };
-        var results = segs.map(function (seg) {
-          return matchSeg(seg, full);
-        });
+       var results = [];
+
+        for (var segIndex = 0; segIndex < segs.length; segIndex++) {
+          console.log("[COMPARE DEBUG] PROGRESS", segIndex + 1, "/", segs.length);
+          results.push(await matchSeg(segs[segIndex], full, { index: segIndex, total: segs.length }));
+          if (typeof opts.onProgress === "function") {
+            opts.onProgress(
+              0.8 * (segIndex + 1) / segs.length,
+              "Compared brief lines " + (segIndex + 1) + "/" + segs.length,
+            );
+          }
+          await yieldToBrowser();
+        }
+
+console.log("[COMPARE DEBUG] ALL SEGMENTS DONE");
         // ---- "Label: value" lines ----
         // A label set in another font ("Dato:" in bold, the value in regular) is often read as its own line,
         // or the value wraps onto the next line. Match the label and the value separately; when both are
         // found word for word, the line is fine.
-        results = results.map(function (r) {
-          if (r.status === "ok") return r;
-          var m = r.seg.match(/^\s*([^:]{1,40}?):\s+(.+)$/);
-          if (!m || cmpTokens(m[1]).length > 5 || !cmpTokens(m[1]).length || !cmpTokens(m[2]).length) return r;
-          var a = matchSeg(m[1] + ":", full),
-            b = matchSeg(m[2], full);
-          if (a.status !== "ok" || b.status !== "ok") return r;
-          return {
-            seg: r.seg,
-            tokens: r.tokens,
-            status: "ok",
-            seq: a.seq.concat(b.seq),
-            img: a.img,
-            accentNotes: (a.accentNotes || []).concat(b.accentNotes || []),
-            caseNotes: (a.caseNotes || []).concat(b.caseNotes || []),
-            typoOnly: true,
-            caseOnly: false,
-            punctOnly: false,
-            numberIssue: false,
-            splitLabel: true,
-            __toks: (a.__toks || []).concat(b.__toks || []),
-            __own: (a.__own || []).concat(b.__own || []),
-          };
-        });
+        for (var labelIndex = 0; labelIndex < results.length; labelIndex++) {
+          var r = results[labelIndex];
+          if (r.status !== "ok") {
+            var m = r.seg.match(/^\s*([^:]{1,40}?):\s+(.+)$/);
+            if (m && cmpTokens(m[1]).length <= 5 && cmpTokens(m[1]).length && cmpTokens(m[2]).length) {
+              var a = await matchSeg(m[1] + ":", full),
+                b = await matchSeg(m[2], full);
+              if (a.status === "ok" && b.status === "ok") {
+                results[labelIndex] = {
+                  seg: r.seg,
+                  tokens: r.tokens,
+                  status: "ok",
+                  seq: a.seq.concat(b.seq),
+                  img: a.img,
+                  accentNotes: (a.accentNotes || []).concat(b.accentNotes || []),
+                  caseNotes: (a.caseNotes || []).concat(b.caseNotes || []),
+                  typoOnly: true,
+                  caseOnly: false,
+                  punctOnly: false,
+                  numberIssue: false,
+                  splitLabel: true,
+                  __toks: (a.__toks || []).concat(b.__toks || []),
+                  __own: (a.__own || []).concat(b.__own || []),
+                };
+              }
+            }
+          }
+          if (typeof opts.onProgress === "function") {
+            opts.onProgress(
+              0.8 + 0.1 * (labelIndex + 1) / Math.max(1, results.length),
+              "Checking split labels " + (labelIndex + 1) + "/" + results.length,
+            );
+          }
+          if (labelIndex % 4 === 3) await yieldToBrowser();
+        }
         // ---- Two brief lines claiming the same design words ----
         // Each brief line is matched on its own, so a short line ("Køb billet") can borrow words from a
         // longer one ("Køb din billet i dag") when its own copy in the design differs. The better match
@@ -3441,9 +3608,19 @@
             .sort(function (p, q) {
               return quality(results[q]) - quality(results[p]) || results[q].tokens.length - results[p].tokens.length;
             });
-          order.forEach(function (i) {
+          for (var orderIndex = 0; orderIndex < order.length; orderIndex++) {
+            if (orderIndex % 4 === 0) {
+              if (typeof opts.onProgress === "function") {
+                opts.onProgress(
+                  0.9 + 0.1 * (round + orderIndex / Math.max(1, order.length)) / 3,
+                  "Resolving overlapping brief matches (" + (round + 1) + "/3)",
+                );
+              }
+              await yieldToBrowser();
+            }
+            var i = order[orderIndex];
             var r = results[i];
-            if (!r.__own) return;
+            if (!r.__own) continue;
             // only words a line really matched count: a line that merely put a different word in that
             // place ("changed X → 49B2U6903CH/00") must not take the code away from the line that has it
             var clash = r.__own.some(function (w) {
@@ -3454,7 +3631,7 @@
               r.__own.forEach(function (w) {
                 if (!owner.has(w)) owner.set(w, i);
               });
-              return;
+              continue;
             }
             // A short brief line (a model code, a heading) that is wholly part of a longer matched line
             // ("49B2U6903CH/00" inside "• 49B2U6903CH/00 – En funksjonsrik…") is found there: share it.
@@ -3472,14 +3649,14 @@
                 results[+Object.keys(owners)[0]].tokens.length > r.tokens.length;
               if (ok1) {
                 r.sharedWith = results[+Object.keys(owners)[0]].seg;
-                return;
+                continue;
               }
             }
             var taken = new Set();
             owner.forEach(function (o, w) {
               if (results[o].seg !== r.seg) taken.add(w);
             });
-            var r2 = matchSeg(
+            var r2 = await matchSeg(
               r.seg,
               mk(
                 O.filter(function (w) {
@@ -3493,7 +3670,7 @@
               r2.__own.forEach(function (w) {
                 if (!owner.has(w)) owner.set(w, i);
               });
-          });
+          }
           if (!changed) break;
         }
         O.forEach(function (o) {
@@ -5171,17 +5348,26 @@
                 try {
                   eraseBullets(ctx, c.width, c.height);
                 } catch (e) {}
+                console.log("[OCR DEBUG]", "Tile", k + 1, "/", ys.length, "START");
                 readColumns()
                   .then(function () {
+                        console.log("[OCR DEBUG]", "Tile", k + 1, "columns DONE");
+
                     sink = fullLines;
                     curPart = undefined;
                     return worker.recognize(c, {}, { text: true, blocks: true });
                   })
-                  .then(function (r) {
-                    return rereadAll(collect(r, 1)).then(function () {
-                      return rescueMissed(r);
-                    });
-                  })
+                 .then(function (r) {
+  console.log("[OCR DEBUG]", "Tile", k + 1, "full OCR DONE");
+
+  return rereadAll(collect(r, 1)).then(function () {
+    console.log("[OCR DEBUG]", "Tile", k + 1, "rescue START");
+
+    return rescueMissed(r).then(function () {
+      console.log("[OCR DEBUG]", "Tile", k + 1, "rescue DONE");
+    });
+  });
+})
                   .then(function () {
                     // ----------------------------------------
                     // Supplemental Pass: Sparse Text (PSM 11)
@@ -5286,6 +5472,7 @@
                   })
                   .then(function () {
                     // Passes 4 and 2 only where the tile is dark or coloured (a plain white area has no light text)
+                   console.log("[OCR DEBUG]", "Tile", k + 1, "DARK PASS START");
                     var regs = darkRegions(ctx, c.width, c.height);
                     hasDark = regs.length > 0;
                     if (!hasDark) return null;
@@ -5319,16 +5506,25 @@
                     invCtx = ix;
                     dotCtx = invCtx;
                     return readAreas(inv, 4).then(function () {
+                      console.log("[OCR DEBUG]", "Tile", k + 1, "INVERT PASS DONE");
                       dotCtx = null;
                       lightTextToDark(ctx, c.width, c.height);
-                      return readAreas(c, 2);
+return readAreas(c, 2).then(function () {
+  console.log("[OCR DEBUG]", "Tile", k + 1, "LIGHT TEXT PASS DONE");
+});
                     });
                   })
                   .then(function () {
-                    doneTiles++;
-                    onTile(doneTiles, ys.length);
-                    tileDone();
-                  })
+  console.log("[OCR DEBUG]", "Tile", k + 1, "FINAL PASS DONE");
+
+  doneTiles++;
+  console.log("[OCR DEBUG]", "Tile progress:", doneTiles, "/", ys.length);
+
+  onTile(doneTiles, ys.length);
+  console.log("[OCR DEBUG]", "Tile", k + 1, "CALLBACK DONE");
+
+  tileDone();
+})
                   .catch(reject);
               });
             };
@@ -5341,9 +5537,18 @@
                 })();
               }),
             )
-              .then(function () {
-                var toks = linesToBlockTokens(lines, imgIndex);
-                toks.imgW = w;
+             .then(function () {
+  console.log("[OCR DEBUG] ALL TILES DONE. Total lines:", lines.length);
+
+  console.time("[OCR DEBUG] linesToBlockTokens");
+
+  var toks = linesToBlockTokens(lines, imgIndex);
+
+  console.timeEnd("[OCR DEBUG] linesToBlockTokens");
+
+  console.log("[OCR DEBUG] Token conversion DONE:", toks.length);
+
+  toks.imgW = w;
                 toks.imgH = h;
                 resolve(toks);
               })
@@ -5718,162 +5923,394 @@
       // at a few sizes (and as a negative on dark backgrounds). If any of those readings spells exactly
       // what the brief says, it was a misread ("Oppdag" read as "Onpnpdag"), not a difference. A real typo
       // stays flagged: no reading of those pixels spells the brief's word.
-      function verifyDifferences(worker, results, entries) {
-        var jobs = [];
-        results.forEach(function (r) {
-          (r.seq || []).forEach(function (e) {
-            if ((e.op === "sub" || e.op === "typo" || (e.op === "punct" && (punctuationOnlyDiff(e.b, e.w) || accentTokenDiff(e.b, e.w)))) && e.b && e.w && e.box && r.img !== undefined) jobs.push({ r: r, e: e });
-          });
-        });
-        if (!jobs.length || !worker) return Promise.resolve();
-        jobs = jobs.slice(0, 40);
-        var imgs = {};
-        var loadImg = function (i) {
-          if (imgs[i]) return imgs[i];
-          return (imgs[i] = new Promise(function (res) {
-            var im = new Image();
-            im.onload = function () {
-              res(im);
-            };
-            im.onerror = function () {
-              res(null);
-            };
-            im.src = (entries[i] || {}).data;
-          }));
-        };
-        var lum = function (d, i) {
-          return (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000;
-        };
-        var changed = new Set();
+     
+function verifyDifferences(workers, results, entries, onProgress) {
+  var jobs = [];
+
+  var verificationBox = function (r, index, e) {
+    if (e.box) return e.box;
+    if (e.op !== "del" || !e.anchor) return null;
+
+    var before = null;
+    var after = null;
+    for (var p = index - 1; p >= 0; p--) {
+      if (r.seq[p].box) {
+        before = r.seq[p].box;
+        break;
+      }
+    }
+    for (var q = index + 1; q < r.seq.length; q++) {
+      if (r.seq[q].box) {
+        after = r.seq[q].box;
+        break;
+      }
+    }
+
+    var ref = before || after;
+    if (!ref) return null;
+
+    var h = Math.max(4, ref.y1 - ref.y0);
+    var tokenWidth = Math.max(h * 1.2, Math.min(h * 8, cmpTokens(e.b).join("").length * h * 0.62));
+    var edge = h * 0.4;
+    var y0 = e.anchor.y - h * 0.7;
+    var y1 = e.anchor.y + h * 0.7;
+    [before, after].forEach(function (neighbor) {
+      if (!neighbor) return;
+      y0 = Math.min(y0, neighbor.y0 - h * 0.3);
+      y1 = Math.max(y1, neighbor.y1 + h * 0.3);
+    });
+    var multiLine =
+      before &&
+      after &&
+      Math.abs((before.y0 + before.y1 - after.y0 - after.y1) / 2) > h;
+
+    // Re-read a small region where the omitted brief word should sit.
+    return {
+      x0: Math.min(
+        e.anchor.x - tokenWidth,
+        before ? before.x0 : Infinity,
+        after ? after.x0 - tokenWidth : Infinity,
+      ),
+      x1: Math.max(
+        e.anchor.x + tokenWidth,
+        before ? before.x1 : -Infinity,
+        after ? after.x1 : -Infinity,
+      ),
+      y0: y0,
+      y1: y1,
+      psm: multiLine ? "6" : "7",
+    };
+  };
+
+  results.forEach(function (r) {
+    (r.seq || []).forEach(function (e, index) {
+      var missingBriefWord = e.op === "del";
+      var verifiableDifference =
+        missingBriefWord ||
+        (
+          e.op === "sub" ||
+          e.op === "typo" ||
+          (
+            e.op === "punct" &&
+            (punctuationOnlyDiff(e.b, e.w) || accentTokenDiff(e.b, e.w))
+          )
+        );
+      if (!verifiableDifference || !e.b || (!missingBriefWord && !e.w) || r.img === undefined) return;
+
+      var box = verificationBox(r, index, e);
+      if (box) jobs.push({ r: r, e: e, box: box });
+    });
+  });
+
+  if (!jobs.length || !workers) {
+    if (onProgress) onProgress(0, 0);
+    return Promise.resolve();
+  }
+
+  // Prioritize omitted words so they are not skipped when many other differences need verification.
+  jobs.sort(function (a, b) {
+    var priority = function (job) {
+      if (job.e.op !== "del") return 2;
+      return isNumTok(job.e.b) ? 0 : 1;
+    };
+    return priority(a) - priority(b);
+  });
+
+  // Keep the existing safety limit.
+  jobs = jobs.slice(0, 40);
+
+  // Accept either one worker or the complete worker pool.
+  var workerList = Array.isArray(workers) ? workers.filter(Boolean) : [workers];
+
+  if (!workerList.length) return Promise.resolve();
+
+  var imgs = {};
+
+  var loadImg = function (i) {
+    if (imgs[i]) return imgs[i];
+
+    return (imgs[i] = new Promise(function (res) {
+      var im = new Image();
+
+      im.onload = function () {
+        res(im);
+      };
+
+      im.onerror = function () {
+        res(null);
+      };
+
+      im.src = (entries[i] || {}).data;
+    }));
+  };
+
+  var lum = function (d, i) {
+    return (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000;
+  };
+
+  var changed = new Set();
+  var completed = 0;
+
+  // Prepare all workers for single-line verification.
+  return Promise.all(
+    workerList.map(function (worker) {
+      return worker
+        .setParameters({ tessedit_pageseg_mode: "7" })
+        .catch(function () {});
+    })
+  )
+    .then(function () {
+      // Distribute jobs evenly across the available workers.
+      var queues = workerList.map(function () {
+        return [];
+      });
+
+      jobs.forEach(function (job, index) {
+        queues[index % workerList.length].push(job);
+      });
+
+      function processJob(worker, jb) {
+        var bx = jb.box;
+        var h = Math.max(4, bx.y1 - bx.y0);
+
         return worker
-          .setParameters({ tessedit_pageseg_mode: "7" })
-          .catch(function () {})
+          .setParameters({ tessedit_pageseg_mode: bx.psm || "7" })
           .then(function () {
-            return jobs.reduce(function (pr, jb) {
-              return pr.then(function () {
-                var bx = jb.e.box,
-                  h = Math.max(4, bx.y1 - bx.y0),
-                  w = Math.max(4, bx.x1 - bx.x0);
-                return loadImg(jb.r.img).then(function (im) {
-                  if (!im) return;
-                  var px = Math.round(0.35 * h),
-                    py = Math.round(0.3 * h);
-                  var sx = Math.max(0, Math.floor(bx.x0 - px)),
-                    sy = Math.max(0, Math.floor(bx.y0 - py));
-                  var sw = Math.min(im.naturalWidth, Math.ceil(bx.x1 + px)) - sx,
-                    sh = Math.min(im.naturalHeight, Math.ceil(bx.y1 + py)) - sy;
-                  if (sw < 4 || sh < 4) return;
-                  var base = Math.max(0.5, Math.min(4, 48 / h));
-                  var variants = [base, base * 0.6, base * 1.6];
-                  var tried = 0,
-                    found = false;
-                  var readOne = function (f, invert) {
-                    var c = document.createElement("canvas");
-                    c.width = Math.max(8, Math.round(sw * f));
-                    c.height = Math.max(8, Math.round(sh * f));
-                    var x = c.getContext("2d");
-                    x.fillStyle = "#fff";
-                    x.fillRect(0, 0, c.width, c.height);
-                    x.imageSmoothingQuality = "high";
-                    x.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
-                    if (invert) {
-                      var id = x.getImageData(0, 0, c.width, c.height),
-                        d = id.data;
-                      for (var q = 0; q < d.length; q += 4) {
-                        var v = 255 - lum(d, q);
-                        d[q] = d[q + 1] = d[q + 2] = v;
-                      }
-                      x.putImageData(id, 0, 0);
-                    }
-                    return worker
-                      .recognize(c, {}, { text: true })
-                      .then(function (rr) {
-                        var toks = cmpTokens((rr && rr.data && rr.data.text) || "");
-                        var want = cmpTokens(jb.e.b);
-                        var hit =
-                          want.length &&
-                          want.every(function (t2) {
-                            return toks.some(function (t3) {
-                              return t3 === t2 || punctuationOnlyDiff(t2, t3);
-                            });
-                          });
-                        if (!hit && want.length === 1) {
-                          // pieces of one word ("Opp dag")
-                          var j = toks.join("").replace(/[-'’\/.]/g, "");
-                          hit = j.indexOf(want[0].replace(/[-'’\/.]/g, "")) >= 0 && j.length <= want[0].length + 4;
-                        }
-                        if (hit) found = true;
-                      })
-                      .catch(function () {});
-                  };
-                  // is the word on a dark background? then also read the negative
-                  var probe = document.createElement("canvas");
-                  probe.width = sw;
-                  probe.height = sh;
-                  var pctx = probe.getContext("2d");
-                  pctx.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
-                  var pd = pctx.getImageData(0, 0, sw, sh).data,
-                    lv = [];
-                  for (var k = 0; k < pd.length; k += 16) lv.push(lum(pd, k));
-                  lv.sort(function (a, b) {
-                    return a - b;
-                  });
-                  var dark = lv.length && lv[Math.floor(lv.length / 2)] < 110;
-                  var steps = [];
-                  variants.forEach(function (f) {
-                    if (dark) steps.push([f, true]);
-                    steps.push([f, false]);
-                  });
-                  return steps
-                    .reduce(function (p2, stp) {
-                      return p2.then(function () {
-                        if (found) return;
-                        tried++;
-                        return readOne(stp[0], stp[1]);
+            return loadImg(jb.r.img);
+          })
+          .then(function (im) {
+            if (!im) return;
+
+            var px = Math.round(0.35 * h);
+            var py = Math.round(0.3 * h);
+
+            var sx = Math.max(0, Math.floor(bx.x0 - px));
+            var sy = Math.max(0, Math.floor(bx.y0 - py));
+
+            var sw =
+              Math.min(im.naturalWidth, Math.ceil(bx.x1 + px)) - sx;
+
+            var sh =
+              Math.min(im.naturalHeight, Math.ceil(bx.y1 + py)) - sy;
+
+            if (sw < 4 || sh < 4) return;
+
+            var base = Math.max(0.5, Math.min(4, 48 / h));
+
+            // Keep all three original scale variants.
+            var variants = [base, base * 0.6, base * 1.6];
+
+            var found = false;
+
+            function readOne(f, invert) {
+              var c = document.createElement("canvas");
+
+              c.width = Math.max(8, Math.round(sw * f));
+              c.height = Math.max(8, Math.round(sh * f));
+
+              var x = c.getContext("2d");
+
+              x.fillStyle = "#fff";
+              x.fillRect(0, 0, c.width, c.height);
+
+              x.imageSmoothingQuality = "high";
+
+              x.drawImage(
+                im,
+                sx,
+                sy,
+                sw,
+                sh,
+                0,
+                0,
+                c.width,
+                c.height
+              );
+
+              if (invert) {
+                var id = x.getImageData(0, 0, c.width, c.height);
+                var d = id.data;
+
+                for (var q = 0; q < d.length; q += 4) {
+                  var v = 255 - lum(d, q);
+                  d[q] = d[q + 1] = d[q + 2] = v;
+                }
+
+                x.putImageData(id, 0, 0);
+              }
+
+              return worker
+                .recognize(c, {}, { text: true })
+                .then(function (rr) {
+                  var toks = cmpTokens(
+                    (rr && rr.data && rr.data.text) || ""
+                  );
+
+                  var want = cmpTokens(jb.e.b);
+
+                  var hit =
+                    want.length &&
+                    want.every(function (t2) {
+                      return toks.some(function (t3) {
+                        return (
+                          t3 === t2 ||
+                          punctuationOnlyDiff(t2, t3)
+                        );
                       });
-                    }, Promise.resolve())
-                    .then(function () {
-                      if (found) {
-                        jb.e.op = "same";
-                        jb.e.verified = true;
-                        jb.e.uncertain = false;
-                        jb.e.w = jb.e.b;
-                        changed.add(jb.r);
-                      }
                     });
-                });
-              });
-            }, Promise.resolve());
-          })
-          .then(function () {
-            // back to tesseract.js's default (single block): the reader is reused by the next compare
-            return worker.setParameters({ tessedit_pageseg_mode: "6" }).catch(function () {});
-          })
-          .then(function () {
-            changed.forEach(function (res) {
-              var bad = res.seq.filter(function (e) {
-                return e.op !== "same";
-              }).length;
-              res.typoOnly = res.seq.every(function (e) {
-                return e.op === "same" || e.op === "typo";
-              });
-              res.caseOnly =
-                bad > 0 &&
-                res.seq.every(function (e) {
-                  return e.op === "same" || e.op === "case";
-                });
-              res.punctOnly =
-                bad > 0 &&
-                res.seq.every(function (e) {
-                  return e.op === "same" || e.op === "punct";
-                });
-              res.numberIssue = res.seq.some(function (e) {
-                return (e.op === "sub" || e.op === "del" || e.op === "ins" || e.op === "typo") && ((e.b && isNumTok(e.b)) || (e.w && isNumTok(e.w)));
-              });
-              if (!bad) res.status = "ok";
+
+                  if (!hit && want.length === 1) {
+                    // Preserve split-word verification.
+                    var j = toks.join("").replace(/[-'’\/.]/g, "");
+
+                    hit =
+                      j.indexOf(
+                        want[0].replace(/[-'’\/.]/g, "")
+                      ) >= 0 &&
+                      j.length <= want[0].length + 4;
+                  }
+
+                  if (hit) found = true;
+                })
+                .catch(function () {});
+            }
+
+            // Detect dark background using a bounded pixel sample.
+            // This avoids reading and sorting an unnecessarily large array.
+            var probe = document.createElement("canvas");
+
+            probe.width = sw;
+            probe.height = sh;
+
+            var pctx = probe.getContext("2d");
+
+            pctx.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
+
+            var pd = pctx.getImageData(0, 0, sw, sh).data;
+            var lv = [];
+
+            var sampleStep = Math.max(
+              16,
+              Math.ceil((sw * sh) / 1500) * 4
+            );
+
+            for (var k = 0; k < pd.length; k += sampleStep) {
+              lv.push(lum(pd, k));
+            }
+
+            lv.sort(function (a, b) {
+              return a - b;
             });
+
+            var dark =
+              lv.length &&
+              lv[Math.floor(lv.length / 2)] < 110;
+
+            // Preserve the original reading order and all fallback variants.
+            var steps = [];
+
+            variants.forEach(function (f) {
+              if (dark) steps.push([f, true]);
+              steps.push([f, false]);
+            });
+
+            return steps
+              .reduce(function (p2, stp) {
+                return p2.then(function () {
+                  if (found) return;
+
+                  return readOne(stp[0], stp[1]);
+                });
+              }, Promise.resolve())
+              .then(function () {
+                if (found) {
+                  jb.e.op = "same";
+                  jb.e.verified = true;
+                  jb.e.uncertain = false;
+                  jb.e.w = jb.e.b;
+
+                  changed.add(jb.r);
+                }
+              });
           });
       }
+
+      // Each worker processes its own queue sequentially.
+      // Different workers can work simultaneously.
+      return Promise.all(
+        workerList.map(function (worker, workerIndex) {
+          return queues[workerIndex].reduce(function (promise, job) {
+            return promise
+              .then(function () {
+                return processJob(worker, job);
+              })
+              .catch(function (err) {
+                console.warn("[VERIFY] Job failed:", err);
+              })
+              .then(function () {
+                completed++;
+
+                if (onProgress) {
+                  onProgress(completed, jobs.length);
+                }
+              });
+          }, Promise.resolve());
+        })
+      );
+    })
+    .then(function () {
+      // Restore every worker to the normal OCR page segmentation mode.
+      return Promise.all(
+        workerList.map(function (worker) {
+          return worker
+            .setParameters({ tessedit_pageseg_mode: "6" })
+            .catch(function () {});
+        })
+      );
+    })
+    .then(function () {
+      // Recalculate result flags only for rows that were verified.
+      changed.forEach(function (res) {
+        var bad = res.seq.filter(function (e) {
+          return e.op !== "same";
+        }).length;
+
+        res.typoOnly = res.seq.every(function (e) {
+          return e.op === "same" || e.op === "typo";
+        });
+
+        res.caseOnly =
+          bad > 0 &&
+          res.seq.every(function (e) {
+            return e.op === "same" || e.op === "case";
+          });
+
+        res.punctOnly =
+          bad > 0 &&
+          res.seq.every(function (e) {
+            return e.op === "same" || e.op === "punct";
+          });
+
+        res.numberIssue = res.seq.some(function (e) {
+          return (
+            (
+              e.op === "sub" ||
+              e.op === "del" ||
+              e.op === "ins" ||
+              e.op === "typo"
+            ) &&
+            (
+              (e.b && isNumTok(e.b)) ||
+              (e.w && isNumTok(e.w))
+            )
+          );
+        });
+
+        if (!bad) res.status = "ok";
+      });
+    });
+}
+
       // The reader is kept loaded between compares (loading it takes several seconds), and closed after
       // 10 idle minutes to free memory. On a computer several readers work on different parts of an image
       // at the same time; phones/iPads use one (memory).
@@ -5914,16 +6351,39 @@
             .catch(function () {});
         }
 
-        var n = ocrWorkerCount();
+        var n = Math.min(2, ocrWorkerCount());
+        var modelProgress = new Array(n).fill(0);
+        var reportedProgress = 0;
+        var createOcrWorker = function (workerIndex) {
+          return T.createWorker(langs.split("+"), 1, {
+            langPath: "https://tessdata.projectnaptha.com/4.0.0_best",
+            cachePath: "image-text-checker-tessdata-best-v1",
+            gzip: true,
+            logger: function (message) {
+              if (!message || message.status !== "loading language traineddata") return;
+              var progress = Number(message.progress);
+              if (Number.isFinite(progress)) {
+                modelProgress[workerIndex] = Math.max(modelProgress[workerIndex], Math.max(0, Math.min(1, progress)));
+              }
+              var averageProgress = modelProgress.reduce(function (sum, value) {
+                return sum + value;
+              }, 0) / n;
+              reportedProgress = Math.max(reportedProgress, averageProgress);
+              updateProgress(
+                4 + 0.9 * reportedProgress,
+                "Loading high-accuracy OCR models (" + langs + ") " + Math.round(reportedProgress * 100) + "%",
+              );
+            },
+          });
+        };
 
-        // The first worker downloads language data.
-        // Additional workers reuse the browser cache.
-        _ocrPool.workers = T.createWorker(langs.split("+")).then(function (first) {
+        // Use the full-precision best-trained LSTM data; keep its cache separate from older model versions.
+        _ocrPool.workers = createOcrWorker(0).then(function (first) {
           var more = [];
 
           for (var i = 1; i < n; i++) {
             more.push(
-              T.createWorker(langs.split("+")).catch(function () {
+              createOcrWorker(i).catch(function () {
                 return null;
               }),
             );
@@ -6732,7 +7192,7 @@
 
           T = await loadTesseract();
 
-          updateProgress(4, "Loading " + langs + " language data…");
+          updateProgress(4, "Loading high-accuracy OCR models for " + langs + "…");
 
           // --------------------------------
           // 3. Restore original worker pool
@@ -6773,25 +7233,43 @@
 
                 updateProgress(p, `Image ${i + 1}/${images.length} · tile ${done}/${total} · ${entry.name}`);
               },
+              
             );
-
+console.log("[QC DEBUG] OCR IMAGE DONE:", {
+  image: entry.name,
+  tokens: toks.length
+});
             entry.result = toks;
             all = all.concat(toks);
           }
 
-          currentOcrTokens = all;
+   currentOcrTokens = all;
 
-          // --------------------------------
-          // 5. Compare OCR against brief
-          // --------------------------------
+console.log("[QC DEBUG] A - OCR TOKENS ASSIGNED", all.length);
 
-          updateProgress(82, "Comparing brief lines against OCR text…");
+// --------------------------------
+// 5. Compare OCR against brief
+// --------------------------------
 
-          let results = compareBriefToOcr(brief, all, {
-            briefOnly: $("briefOnly").checked,
-            lang: lang,
-          });
+console.log("[QC DEBUG] B - BEFORE updateProgress");
 
+updateProgress(82, "Comparing brief lines against OCR text…");
+
+console.log("[QC DEBUG] C - AFTER updateProgress");
+
+console.time("[QC DEBUG] compareBriefToOcr");
+console.log("[QC DEBUG] D - COMPARE START");
+
+let results = await compareBriefToOcr(brief, all, {
+  briefOnly: $("briefOnly").checked,
+  lang: lang,
+  onProgress: function (fraction, message) {
+    updateProgress(82 + 2.8 * fraction, message);
+  },
+});
+
+console.timeEnd("[QC DEBUG] compareBriefToOcr");
+console.log("[QC DEBUG] E - COMPARE DONE", results.length);
           currentResults = results;
 
           // --------------------------------
@@ -6800,8 +7278,26 @@
 
           updateProgress(85, "Verifying possible OCR misreads on the original image crops…");
 
-          await verifyDifferences(worker, results, images);
+console.time("[QC DEBUG] verifyDifferences");
+console.log("[QC DEBUG] Verify START");
 
+await verifyDifferences(
+  workers,
+  results,
+  images,
+  function (done, total) {
+    var percent = total
+      ? 85 + (9 * done) / total
+      : 94;
+
+    updateProgress(
+      percent,
+      `Verifying OCR differences · ${done}/${total}`
+    );
+  }
+);
+console.timeEnd("[QC DEBUG] verifyDifferences");
+console.log("[QC DEBUG] Verify DONE");
           currentResults = results;
 
           // --------------------------------
