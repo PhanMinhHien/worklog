@@ -1238,6 +1238,8 @@
   border-radius: 0;
 }
 
+
+
 #assetLibrary .asset-file-row:last-child {
   border-bottom: 0;
 }
@@ -1285,7 +1287,32 @@
   font-size: 10px;
   white-space: nowrap;
 }
+/* Individual file actions */
 
+#assetLibrary .asset-file-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+#assetLibrary .asset-download-button {
+  color: #bfdbfe;
+  background: #172b47;
+  border-color: #345078;
+}
+
+#assetLibrary .asset-download-button:hover {
+  color: #eff6ff;
+  background: #203b60;
+  border-color: var(--accent);
+}
+
+#assetLibrary .asset-download-button.downloaded {
+  color: #a7f3d0;
+  background: #193b36;
+  border-color: #276454;
+}
 #assetLibrary .asset-delete-button {
   color: #fecaca;
   background: #452b31;
@@ -3688,19 +3715,45 @@ Object.keys(groups).sort().forEach(folderPath => {
 
     info.append(name, meta);
 
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "asset-delete-button";
-    deleteButton.textContent = "Delete";
+   // Individual file actions
+const fileActions = document.createElement("div");
+fileActions.className = "asset-file-actions";
 
-    deleteButton.addEventListener("click", () => {
-      deleteAssetFiles(
-        [file],
-        file.fileName || "this image"
-      );
-    });
+// Download individual image
+const downloadButton = document.createElement("button");
 
-    row.append(info, deleteButton);
-    fileList.appendChild(row);
+downloadButton.className = "asset-download-button";
+downloadButton.textContent = file.downloadedAt
+  ? "Re-download"
+  : "Download";
+
+downloadButton.title = "Download this image";
+
+if (file.downloadedAt) {
+  downloadButton.classList.add("downloaded");
+}
+
+downloadButton.addEventListener("click", () => {
+  downloadAssetFile(file, downloadButton);
+});
+
+// Delete individual image
+const deleteButton = document.createElement("button");
+
+deleteButton.className = "asset-delete-button";
+deleteButton.textContent = "Delete";
+
+deleteButton.addEventListener("click", () => {
+  deleteAssetFiles(
+    [file],
+    file.fileName || "this image"
+  );
+});
+
+fileActions.append(downloadButton, deleteButton);
+
+row.append(info, fileActions);
+fileList.appendChild(row);
   });
 
   folder.append(header, fileList);
@@ -3708,7 +3761,111 @@ Object.keys(groups).sort().forEach(folderPath => {
 });
 
       }
+// -------------------------------------
+// DOWNLOAD INDIVIDUAL IMAGE
+// -------------------------------------
 
+async function downloadAssetFile(file, button) {
+  if (assetLibraryBusy) return;
+
+  const originalText = file.downloadedAt
+    ? "Re-download"
+    : "Download";
+
+  button.disabled = true;
+  button.textContent = "Loading...";
+
+  try {
+    // Retrieve image from Firebase.
+    const snapshot = await get(
+      ref(db, `screenshotImages/${file.id}`)
+    );
+
+    if (!snapshot.exists()) {
+      throw new Error("Image data not found in Firebase.");
+    }
+
+    const imageData = snapshot.val();
+
+    // Convert Firebase Base64 data.
+    const base64 = assetGetBase64(imageData);
+
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+
+    const mimeType =
+      file.contentType || "image/png";
+
+    const blob = new Blob(
+      [bytes],
+      { type: mimeType }
+    );
+
+    // Trigger browser download.
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download =
+      file.fileName || `${file.id}.png`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 60000);
+
+    // Update download history.
+    const downloadedAt = Date.now();
+
+    const downloadCount =
+      (Number(file.downloadCount) || 0) + 1;
+
+    await update(
+      ref(db, `screenshotMetadata/${file.id}`),
+      {
+        downloadedAt,
+        downloadCount
+      }
+    );
+
+    // Update local data.
+    file.downloadedAt = downloadedAt;
+    file.downloadCount = downloadCount;
+
+    // Refresh individual file status.
+    renderAssetLibrary();
+
+    setAssetProgress(
+      `✓ Downloaded: ${file.fileName || "Screenshot"}`
+    );
+
+  } catch (error) {
+    console.error(
+      "Individual image download failed:",
+      error
+    );
+
+    alert(
+      error.message || "Could not download image."
+    );
+
+  } finally {
+    button.disabled = false;
+
+    // Button may have been replaced by renderAssetLibrary().
+    button.textContent = file.downloadedAt
+      ? "Re-download"
+      : originalText;
+  }
+}
       // -------------------------------------
       // DOWNLOAD ZIP
       // -------------------------------------
