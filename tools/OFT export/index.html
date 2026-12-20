@@ -42,115 +42,134 @@
         </div>
 
         <div class="configuration">
-  <div class="field">
-    <div class="field-label">
-      <label for="salutationInput">Salutation</label>
-      <span>Optional</span>
-    </div>
-    <input
-      id="salutationInput"
-      type="text"
-      value="Dear ALSO Partner,"
-      placeholder="Dear ALSO Partner,"
-    >
-    <small>
-      Replace the default Marketo salutation with your preferred greeting.
-    </small>
-  </div>
-<div class="field">
-  <div class="field-label">
-    <label for="alsoProductIdInput">ALSO Product ID</label>
-    <span>Optional</span>
-  </div>
+          <div class="field">
+            <div class="field-label">
+              <label for="salutationInput">Salutation</label>
+              <span>Optional</span>
+            </div>
+            <input
+              id="salutationInput"
+              type="text"
+              value="Dear ALSO Partner,"
+              placeholder="Dear ALSO Partner,"
+            />
+            <small>
+              Replace the default Marketo salutation with your preferred
+              greeting.
+            </small>
+          </div>
+          <div class="field">
+            <div class="field-label">
+              <label for="alsoProductIdInput">ALSO Product ID</label>
+              <span>Optional</span>
+            </div>
 
-  <input
-    id="alsoProductIdInput"
-    type="text"
-    inputmode="numeric"
-    value=""
-    placeholder="e.g. 3100"
-  >
+            <input
+              id="alsoProductIdInput"
+              type="text"
+              inputmode="numeric"
+              value=""
+              placeholder="e.g. 3100"
+            />
 
-  <small>
-    Insert the product ID into ALSO ProductDetailData URLs.
-  </small>
-</div>
-  <div class="rules">
-    <label class="rule">
-      <input type="checkbox" id="ruleEmToPx" checked>
-      <span>
-        <b>Convert em → px</b>
-        <small>Convert CSS em values using a fixed 12px base.</small>
-      </span>
-    </label>
+            <small>
+              Insert the product ID into ALSO ProductDetailData URLs.
+            </small>
+          </div>
+          <div class="rules">
+            <label class="rule">
+              <input type="checkbox" id="ruleEmToPx" checked />
+              <span>
+                <b>Convert em → px</b>
+                <small>Convert CSS em values using a fixed 12px base.</small>
+              </span>
+            </label>
 
-    <label class="rule">
-      <input type="checkbox" id="ruleSalutation" checked>
-      <span>
-        <b>Update salutation</b>
-        <small>Replace <code>Dear ALSO Partner,</code> with the value above.</small>
-      </span>
-    </label>
+            <label class="rule">
+              <input type="checkbox" id="ruleSalutation" checked />
+              <span>
+                <b>Update salutation</b>
+                <small
+                  >Replace <code>Dear ALSO Partner,</code> with the value
+                  above.</small
+                >
+              </span>
+            </label>
 
-    <label class="rule">
-      <input type="checkbox" id="ruleImages" checked>
-      <span>
-        <b>Update image links</b>
-        <small>Use the filename after the final <code>/</code> with the ALSO image host.</small>
-      </span>
-    </label>
+            <label class="rule">
+              <input type="checkbox" id="ruleImages" checked />
+              <span>
+                <b>Update image links</b>
+                <small
+                  >Use the filename after the final <code>/</code> with the ALSO
+                  image host.</small
+                >
+              </span>
+            </label>
 
-    <label class="rule">
-      <input type="checkbox" id="ruleBody" checked>
-      <span>
-        <b>Fix BodyBGColor</b>
-        <small>Replace <code>${BodyBGColor}</code> with <code>#f3f3eb</code>.</small>
-      </span>
-    </label>
-<label class="rule">
-  <input type="checkbox" id="ruleTemplateContainer" checked>
-  <span>
-    <b>Add template container</b>
-    <small>
-      Wrap the converted email content in a new
-      <code>#template-container</code> with 620px width and
-      <code>#f3f3eb</code> background.
-    </small>
-  </span>
-</label>
-    <label class="rule">
-      <input type="checkbox" id="ruleFooter" checked>
-      <span>
-        <b>Remove Footer module</b>
-        <small>Remove the complete <code>#Footer</code> module.</small>
-      </span>
-    </label>
+            <label class="rule">
+              <input type="checkbox" id="ruleBody" checked />
+              <span>
+                <b>Fix BodyBGColor</b>
+                <small
+                  >Replace <code>${BodyBGColor}</code> with
+                  <code>#f3f3eb</code>.</small
+                >
+              </span>
+            </label>
+            <label class="rule">
+              <input type="checkbox" id="ruleTemplateContainer" checked />
+              <span>
+                <b>Add template container</b>
+                <small>
+                  Wrap the converted email content in a new
+                  <code>#template-container</code> with 620px width and
+                  <code>#f3f3eb</code> background.
+                </small>
+              </span>
+            </label>
+            <label class="rule">
+              <input type="checkbox" id="ruleFooter" checked />
+              <span>
+                <b>Remove Footer module</b>
+                <small>Remove the complete <code>#Footer</code> module.</small>
+              </span>
+            </label>
 
-    <label class="rule">
-      <input type="checkbox" id="rulePreHeader" checked>
-      <span>
-        <b>Remove emailPreHeader</b>
-        <small>Remove the associated <code>table.full-wrap</code>.</small>
-      </span>
-    </label>
+            <label class="rule">
+              <input type="checkbox" id="rulePreHeader" checked />
+              <span>
+                <b>Remove emailPreHeader</b>
+                <small
+                  >Remove the associated <code>table.full-wrap</code>.</small
+                >
+              </span>
+            </label>
 
-    <label class="rule">
-      <input type="checkbox" id="ruleWidths" checked>
-      <span>
-        <b>Update Outlook widths</b>
-        <small>Apply the 550px / 560px → 620px Outlook rules.</small>
-      </span>
-    </label>
+            <label class="rule">
+              <input type="checkbox" id="ruleWidths" checked />
+              <span>
+                <b>Update Outlook widths</b>
+                <small>Apply the 550px / 560px → 620px Outlook rules.</small>
+              </span>
+            </label>
 
-    <label class="rule">
-      <input type="checkbox" id="ruleSpacer" checked>
-      <span>
-        <b>Convert spacer rows</b>
-        <small>Move NBSP spacer heights into top/bottom padding.</small>
-      </span>
-    </label>
-  </div>
-</div>
+            <label class="rule">
+              <input type="checkbox" id="ruleTableBorders" checked />
+              <span>
+                <b>Move Module 20 table borders to cells</b>
+              </span>
+            </label>
+
+            <label class="rule">
+              <input type="checkbox" id="ruleSpacer" checked />
+              <span>
+                <b>Convert spacer rows</b>
+                <small>Move NBSP spacer heights into top/bottom padding.</small>
+              </span>
+            </label>
+          </div>
+        </div>
 
         <button class="primary" id="convertBtn" type="button" disabled>
           Convert HTML
@@ -164,14 +183,14 @@
             <p id="resultSummary">Ready.</p>
           </div>
           <div class="actions">
-  <button class="secondary" id="copyBtn" type="button">
-    Copy HTML
-  </button>
+            <button class="secondary" id="copyBtn" type="button">
+              Copy HTML
+            </button>
 
-  <button class="secondary" id="downloadBtn" type="button">
-    Download HTML
-  </button>
-</div>
+            <button class="secondary" id="downloadBtn" type="button">
+              Download HTML
+            </button>
+          </div>
         </div>
 
         <div class="stats" id="stats"></div>
