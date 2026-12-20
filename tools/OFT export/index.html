@@ -76,99 +76,120 @@
               Insert the product ID into ALSO ProductDetailData URLs.
             </small>
           </div>
-          <div class="rules">
-            <label class="rule">
-              <input type="checkbox" id="ruleEmToPx" checked />
+          <details class="accordion rules-accordion">
+            <summary class="accordion-header">
               <span>
-                <b>Convert em → px</b>
-                <small>Convert CSS em values using a fixed 12px base.</small>
+                <b>Rules</b>
+                <small>Choose which transformations to apply.</small>
               </span>
-            </label>
+              <span class="accordion-arrow">⌄</span>
+            </summary>
 
-            <label class="rule">
-              <input type="checkbox" id="ruleSalutation" checked />
-              <span>
-                <b>Update salutation</b>
-                <small
-                  >Replace <code>Dear ALSO Partner,</code> with the value
-                  above.</small
-                >
-              </span>
-            </label>
+            <div class="accordion-content">
+              <div class="rules">
+                <label class="rule">
+                  <input type="checkbox" id="ruleEmToPx" checked />
+                  <span>
+                    <b>Convert em → px</b>
+                    <small
+                      >Convert CSS em values using a fixed 12px base.</small
+                    >
+                  </span>
+                </label>
 
-            <label class="rule">
-              <input type="checkbox" id="ruleImages" checked />
-              <span>
-                <b>Update image links</b>
-                <small
-                  >Use the filename after the final <code>/</code> with the ALSO
-                  image host.</small
-                >
-              </span>
-            </label>
+                <label class="rule">
+                  <input type="checkbox" id="ruleSalutation" checked />
+                  <span>
+                    <b>Update salutation</b>
+                    <small
+                      >Replace <code>Dear ALSO Partner,</code> with the value
+                      above.</small
+                    >
+                  </span>
+                </label>
 
-            <label class="rule">
-              <input type="checkbox" id="ruleBody" checked />
-              <span>
-                <b>Fix BodyBGColor</b>
-                <small
-                  >Replace <code>${BodyBGColor}</code> with
-                  <code>#f3f3eb</code>.</small
-                >
-              </span>
-            </label>
-            <label class="rule">
-              <input type="checkbox" id="ruleTemplateContainer" checked />
-              <span>
-                <b>Add template container</b>
-                <small>
-                  Wrap the converted email content in a new
-                  <code>#template-container</code> with 620px width and
-                  <code>#f3f3eb</code> background.
-                </small>
-              </span>
-            </label>
-            <label class="rule">
-              <input type="checkbox" id="ruleFooter" checked />
-              <span>
-                <b>Remove Footer module</b>
-                <small>Remove the complete <code>#Footer</code> module.</small>
-              </span>
-            </label>
+                <label class="rule">
+                  <input type="checkbox" id="ruleImages" checked />
+                  <span>
+                    <b>Update image links</b>
+                    <small
+                      >Use the filename after the final <code>/</code> with the
+                      ALSO image host.</small
+                    >
+                  </span>
+                </label>
 
-            <label class="rule">
-              <input type="checkbox" id="rulePreHeader" checked />
-              <span>
-                <b>Remove emailPreHeader</b>
-                <small
-                  >Remove the associated <code>table.full-wrap</code>.</small
-                >
-              </span>
-            </label>
+                <label class="rule">
+                  <input type="checkbox" id="ruleBody" checked />
+                  <span>
+                    <b>Fix BodyBGColor</b>
+                    <small
+                      >Replace <code>${BodyBGColor}</code> with
+                      <code>#f3f3eb</code>.</small
+                    >
+                  </span>
+                </label>
+                <label class="rule">
+                  <input type="checkbox" id="ruleTemplateContainer" checked />
+                  <span>
+                    <b>Add template container</b>
+                    <small>
+                      Wrap the converted email content in a new
+                      <code>#template-container</code> with 620px width and
+                      <code>#f3f3eb</code> background.
+                    </small>
+                  </span>
+                </label>
+                <label class="rule">
+                  <input type="checkbox" id="ruleFooter" checked />
+                  <span>
+                    <b>Remove Footer module</b>
+                    <small
+                      >Remove the complete <code>#Footer</code> module.</small
+                    >
+                  </span>
+                </label>
 
-            <label class="rule">
-              <input type="checkbox" id="ruleWidths" checked />
-              <span>
-                <b>Update Outlook widths</b>
-                <small>Apply the 550px / 560px → 620px Outlook rules.</small>
-              </span>
-            </label>
+                <label class="rule">
+                  <input type="checkbox" id="rulePreHeader" checked />
+                  <span>
+                    <b>Remove emailPreHeader</b>
+                    <small
+                      >Remove the associated
+                      <code>table.full-wrap</code>.</small
+                    >
+                  </span>
+                </label>
 
-            <label class="rule">
-              <input type="checkbox" id="ruleTableBorders" checked />
-              <span>
-                <b>Move Module 20 table borders to cells</b>
-              </span>
-            </label>
+                <label class="rule">
+                  <input type="checkbox" id="ruleWidths" checked />
+                  <span>
+                    <b>Update Outlook widths</b>
+                    <small
+                      >Apply the 550px / 560px → 620px Outlook rules.</small
+                    >
+                  </span>
+                </label>
 
-            <label class="rule">
-              <input type="checkbox" id="ruleSpacer" checked />
-              <span>
-                <b>Convert spacer rows</b>
-                <small>Move NBSP spacer heights into top/bottom padding.</small>
-              </span>
-            </label>
-          </div>
+                <label class="rule">
+                  <input type="checkbox" id="ruleTableBorders" checked />
+                  <span>
+                    <b>Move Module 20 table borders to cells</b>
+                  </span>
+                </label>
+
+                <label class="rule">
+                  <input type="checkbox" id="ruleSpacer" checked />
+                  <span>
+                    <b>Convert spacer rows</b>
+                    <small
+                      >Move NBSP spacer heights into top/bottom padding.</small
+                    >
+                  </span>
+                </label>
+              </div>
+            </div>
+          </details>
         </div>
 
         <button class="primary" id="convertBtn" type="button" disabled>
@@ -195,10 +216,21 @@
 
         <div class="stats" id="stats"></div>
 
-        <div class="change-log">
-          <h3>Change log</h3>
-          <div id="log"></div>
-        </div>
+        
+<details class="accordion change-log">
+  <summary class="accordion-header">
+    <span>
+      <b>Change log</b>
+      <small>Review the transformations applied.</small>
+    </span>
+    <span class="accordion-arrow">⌄</span>
+  </summary>
+
+  <div class="accordion-content">
+    <div id="log"></div>
+  </div>
+</details>
+
 
         <div class="preview-grid">
           <div>
