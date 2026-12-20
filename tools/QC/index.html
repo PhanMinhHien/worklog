@@ -7431,7 +7431,7 @@ function verifyDifferences(workers, results, entries, onProgress) {
           let label = hasUncertainty ? "OCR reading uncertain · Review" : r.numberIssue ? "Number / date / price differs" : r.caseOnly ? "Capitalisation differs" : r.punctOnly ? "Punctuation differs" : r.typoOnly ? "Possible typo" : hasWarning && changes.length === 0 ? "Review warning" : "Differs from brief";
           let line = seq.map((e) => (e.op === "same" ? `<span>${esc(e.b || "")}</span>` : `<del>${esc(e.b || "∅")}</del> <ins>${esc(e.w || "∅")}</ins>`)).join(" ");
           rows.push(
-            `<article class="result qc-result-card" data-result-index="${i}" title="Click to inspect this issue in the image"><div class="resulthead"><strong>${esc(r.seg)}</strong><span class="pill ${cls}">${esc(label)}</span></div><p>${r.status === "missing" ? (isWeb ? "This brief line was not found in the website text." : "No suitable text line was found in the OCR output.") : `${isWeb ? "Website text" : "Image " + (Number(r.img || 0) + 1)} · ${changes.length} difference(s)${r.secondCopy ? " · second copy" : ""}`}</p>${line ? `<div class="diffline">${line}</div>` : ""}${
+            `<article class="result qc-result-card" data-result-index="${i}" title="Click to inspect this issue in the image"><div class="resulthead"><strong>${esc(r.seg)}</strong><span class="pill ${cls}">${esc(label)}</span></div><p>${r.status === "missing" ? (r.note ? esc(r.note) : isWeb ? "This brief line was not found in the website text." : "No suitable text line was found in the OCR output.") : `${isWeb ? "Website text" : "Image " + (Number(r.img || 0) + 1)} · ${changes.length} difference(s)${r.secondCopy ? " · second copy" : ""}`}</p>${line ? `<div class="diffline">${line}</div>` : ""}${
               hasUncertainty ? `<p class="muted">OCR confidence is low for one or more mismatched words. Please verify the original image before treating this as a real content difference.</p>` : ""
             }${r.accentNotes && r.accentNotes.length ? `<p class="muted">Accent/look-alike to review: ${r.accentNotes.map((n) => esc(n.b + " → " + n.w)).join(", ")}</p>` : ""}${r.caseNotes && r.caseNotes.length ? `<p class="muted">Capitalisation cannot be confirmed by OCR: ${r.caseNotes.map((n) => esc(n.b + " → " + n.w)).join(", ")}</p>` : ""}</article>`,
           );
@@ -7460,6 +7460,10 @@ function verifyDifferences(workers, results, entries, onProgress) {
               : `<div class="empty">
           No results available yet.
         </div>`;
+        // Website mode: show source-page warnings (wrong / partial page) above everything else
+        (isWeb ? currentResults.warnings || [] : []).forEach((w) => {
+          $("imageResults").insertAdjacentHTML("afterbegin", `<article class="result"><div class="resulthead"><strong>Check the source page</strong><span class="pill bad">Warning</span></div><p>${esc(w.text)}</p></article>`);
+        });
         renderReviewNotes();
 
         // Rebuild image review markers
@@ -7957,6 +7961,84 @@ function buildWebsiteTextTokens(text) {
 // WEBSITE TEXT QC
 // ========================================
 
+// Fixed text every marketing email carries (footer, legal, unsubscribe, "view in browser"). It is not
+// campaign copy, so it is left out of "Text not found in brief". English + Nordic + German wording.
+const WEBSITE_BOILERPLATE = [
+  /unsubscribe|avsluta prenumerationen|e-?postpreferenser|preferenscenter|email preferences?|preference cent(?:er|re)|afmeld|afmelding|avmeld|avregistr|abmelden|abbestellen|peruuta tilaus|tilauksen peruutus|hallitse s[äa]hk[öo]postiasetuksia/i,
+  /view (?:it |this )?(?:email |newsletter )?in (?:your |a )?browser|(?:öppna|oppna).{0,20}browser|nyhetsbrevet märkligt|vis (?:den )?i (?:din )?browser|im browser (?:ansehen|öffnen)|avaa selaimessa/i,
+  /\bcookies?\b.*(?:policy|sekretess|privacy|personvern|privatliv|datenschutz|villkor|vilkår|terms|tietosuoja)/i,
+  /privacy policy|data sekretesspolicy|integritetspolicy|privatlivspolitik|personvernerkl|datenschutzerkl|tietosuojaseloste/i,
+  /(?:reproduktion av företagsnamn|reproduction of company names|reproduktion af firmanavne|gjengivelse av firmanavn|wiedergabe von firmennamen)/i,
+  /(?:skickades till|was sent to|has been sent to|sendt til|sendes til|wurde an .{1,60} gesendet|lähetettiin osoitteeseen)\s*\S+@/i,
+  /(?:frågor om innehållet i nyhetsbrevet|questions about (?:the content of )?this newsletter|spørgsmål til indholdet|spørsmål om innholdet|fragen zum inhalt des newsletters|kysymyksiä uutiskirjeen)/i,
+  /©|all rights reserved|alla rättigheter förbehållna/i,
+];
+
+// Compares the brief with the page before the real comparison. A page that shares almost no words with the
+// brief is nearly always the wrong email (wrong JSON, wrong proof link, an older campaign built on the same
+// template); a page far shorter than the brief means the collector only captured part of it.
+function websiteBriefSanityWarnings(brief, websiteText) {
+  const out = [];
+  const bt = cmpTokens(brief);
+  const wt = cmpTokens(websiteText);
+  if (!bt.length) return out;
+  const wSet = new Set(wt);
+  const bLong = Array.from(new Set(bt.filter((t) => t.length >= 4)));
+  const overlap = bLong.length ? bLong.filter((t) => wSet.has(t)).length / bLong.length : 1;
+  if (bLong.length >= 15 && overlap < 0.3) {
+    out.push({
+      kind: "wrong",
+      text: "Only " + Math.round(overlap * 100) + "% of the brief's words appear on this page. It is probably not the email for this brief (wrong JSON, wrong proof link, or another campaign built on the same template). Check the source page before trusting the results below.",
+    });
+  } else if (bt.length >= 40 && wt.length < 0.5 * bt.length) {
+    out.push({
+      kind: "short",
+      text: "The page text (" + wt.length + " words) is much shorter than the brief (" + bt.length + " words). The collector may have captured only part of the page. Compare the JSON with the real email before trusting the results below.",
+    });
+  }
+  return out;
+}
+
+// One-to-one matching for brief lines that repeat ("Anmäl dig här" three times). Each line on the page can
+// satisfy only one brief copy. When the brief has more copies than the page has, the surplus copy is
+// reported as missing — the one whose neighbouring brief line is itself missing goes first (a button
+// that belongs to a block that is not on the page), otherwise the last one.
+function demoteRepeatedBriefLines(results, websiteText) {
+  const key = (s) => cmpTokens(s).join(" ");
+  const pageCount = new Map();
+  String(websiteText || "")
+    .split(/\r?\n/)
+    .forEach((l) => {
+      const k = key(l);
+      if (k) pageCount.set(k, (pageCount.get(k) || 0) + 1);
+    });
+  const groups = new Map();
+  results.forEach((r, i) => {
+    const k = key(r.seg);
+    if (!k) return;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(i);
+  });
+  groups.forEach((idxs, k) => {
+    const onPage = pageCount.get(k) || 0;
+    // onPage = 0: the text only exists inside a longer line, so a whole-line count says nothing
+    if (idxs.length < 2 || onPage < 1) return;
+    const okIdx = idxs.filter((i) => results[i].status === "ok");
+    const surplus = okIdx.length - onPage;
+    if (surplus <= 0) return;
+    const rank = (i) => (i > 0 && results[i - 1].status !== "ok" ? 0 : 1);
+    okIdx.sort((a, b) => rank(a) - rank(b) || b - a);
+    okIdx.slice(0, surplus).forEach((i) => {
+      results[i] = {
+        seg: results[i].seg,
+        tokens: results[i].tokens,
+        status: "missing",
+        note: "This line appears " + idxs.length + "× in the brief but only " + onPage + "× on the page. This copy is probably in a block that is missing.",
+      };
+    });
+  });
+}
+
 function findWebsiteExtraLines(brief, websiteText, data) {
   const norm = (t) =>
     String(t || "")
@@ -7981,6 +8063,7 @@ function findWebsiteExtraLines(brief, websiteText, data) {
 
   const seen = new Set();
   const out = [];
+  const ignored = [];
   String(websiteText || "")
     .split(/\r?\n/)
     .forEach((line) => {
@@ -7992,6 +8075,12 @@ function findWebsiteExtraLines(brief, websiteText, data) {
       // Covered: the whole line already appears inside the brief.
       if (briefNorm.includes(" " + wn + " ")) return;
 
+      // Footer / legal / unsubscribe text every email carries: not campaign copy.
+      if (WEBSITE_BOILERPLATE.some((re) => re.test(text))) {
+        ignored.push(text);
+        return;
+      }
+
       // Covered (changed wording): most words of a longer line exist in the brief — that is a
       // "differs" case, not extra text.
       const tokens = wn.split(" ");
@@ -8002,6 +8091,7 @@ function findWebsiteExtraLines(brief, websiteText, data) {
 
       out.push({ img: 0, text, region: regionByText.get(wn) || "" });
     });
+  out.ignored = ignored;
   return out;
 }
 
@@ -8019,6 +8109,9 @@ async function runWebsiteJsonQc() {
     toast("Paste the approved brief copy first.");
     return;
   }
+
+  const sanityWarnings = websiteBriefSanityWarnings(brief, websiteJsonText);
+  if (sanityWarnings.length) toast("Warning: " + sanityWarnings[0].text.split(". ")[0] + ".");
 
   workerBusy = true;
   $("runWebsiteQc").disabled = true;
@@ -8062,6 +8155,10 @@ async function runWebsiteJsonQc() {
       }
     );
 
+    // Repeated brief lines (three "Anmäl dig här" buttons) may only use as many page lines as exist.
+    demoteRepeatedBriefLines(results, websiteJsonText);
+    results.warnings = sanityWarnings;
+
     currentResults = results;
 
     // Website text is plain lines, so "not in brief" is computed line by line (more reliable than OCR geometry).
@@ -8096,7 +8193,9 @@ async function runWebsiteJsonQc() {
       "Matched lines: " + matched,
       "Missing / differs: " + issues,
       "Extra website text groups: " + extra.length,
+      "Footer / legal lines ignored: " + (extra.ignored || []).length,
       "Brand flags: " + brands.length,
+      ...sanityWarnings.map((w) => "WARNING: " + w.text),
       "",
       "RESULTS",
       "=======",
