@@ -755,8 +755,121 @@
         color: var(--muted);
         margin: 7px 0 10px;
       }
-      .checkrow input {
+      .checkrow input,
+      .auto-card .checkrow input {
         accent-color: var(--blue);
+        width: auto;
+        flex: 0 0 auto;
+        margin: 0;
+        padding: 0;
+      }
+      .checkrow label {
+        flex: 1 1 auto;
+        min-width: 0;
+        text-align: left;
+        cursor: pointer;
+      }
+      details.adv {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 8px 10px;
+        margin: 8px 0;
+        background: #0b1929;
+      }
+      details.adv > summary {
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      details.adv[open] > summary {
+        margin-bottom: 8px;
+      }
+      .smartdrop {
+        border: 1.5px dashed #3a587a;
+        border-radius: 10px;
+        padding: 16px 12px;
+        text-align: center;
+        background: #0b1929;
+      }
+      .smartdrop.drag {
+        border-color: var(--blue);
+        background: #10253d;
+      }
+      .smartdrop strong {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 3px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 10px 0;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 11px;
+        background: #0b1929;
+        color: var(--muted);
+        max-width: 100%;
+      }
+      .chip.ok {
+        border-color: #1f7a55;
+        color: #8be9bd;
+      }
+      .chip.bad {
+        border-color: #8a3a4a;
+        color: #ff9bad;
+      }
+      .chip.warn {
+        border-color: #8a6a2a;
+        color: #f3cd7a;
+      }
+      .chip.none {
+        border-style: dashed;
+      }
+      .chip button {
+        background: none;
+        border: 0;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 0 0 2px;
+        font-size: 12px;
+      }
+      .chip span.nm {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 190px;
+      }
+      button.chip {
+        cursor: pointer;
+        font: inherit;
+        font-size: 11px;
+      }
+      .resulttabs .btn .badge {
+        display: inline-block;
+        min-width: 16px;
+        padding: 0 5px;
+        margin-left: 5px;
+        border-radius: 999px;
+        background: #26405f;
+        font-size: 10px;
+        line-height: 16px;
+      }
+      .resulttabs .btn .badge.bad {
+        background: #8a2f44;
+      }
+      .resulttabs .btn .badge.warn {
+        background: #7a5f1f;
       }
       .toast {
         position: fixed;
@@ -917,10 +1030,24 @@
               <span class="step">INPUT</span>
             </div>
             <div class="pb">
+              <!-- Smart drop: brief (pptx/docx), website JSON and images in one place -->
+              <div class="smartdrop" id="smartDrop">
+                <strong>Drop your files here</strong>
+                <span class="hint">Brief (.pptx / .docx) · Website JSON · Images — the type is detected automatically</span>
+                <div style="margin-top: 10px"><button class="btn" id="smartPick" type="button">Choose files</button></div>
+                <input class="hidden" id="smartFiles" type="file" multiple accept=".pptx,.docx,.json,application/json,image/*" />
+              </div>
+              <div class="chips" id="smartChips"></div>
+              <div class="toolbar">
+                <button class="btn primary" id="runAllQc" type="button" style="flex: 1">▶ Run QC</button>
+                <button class="btn" id="toggleAdvImport" type="button">Manual import</button>
+              </div>
+              <div class="hint" id="runAllHint" style="margin: 6px 0 12px"></div>
+
               <div class="field">
                 <label>Approved brief copy</label>
 
-                <div class="toolbar brief-source-tabs">
+                <div class="toolbar brief-source-tabs hidden" id="briefSourceTabs">
                   <button class="btn active" id="briefPasteTab" type="button">Paste text</button>
 
                   <button class="btn" id="briefPptxTab" type="button">Import PPTX</button>
@@ -998,6 +1125,18 @@
                   <button class="btn primary" id="useDocxBrief" type="button" disabled style="width: 100%">Use as approved brief</button>
                 </div>
               </div>
+
+              <!-- Approved brief links (auto-filled from PPTX/DOCX hyperlinks, editable) -->
+              <details class="adv" id="briefLinksBox">
+                <summary id="briefLinksSummary">Approved brief links · 0</summary>
+                <textarea class="brief" id="briefLinks" style="min-height: 110px" placeholder="One link per line:&#10;Label | https://example.com/page&#10;&#10;Auto-filled when you import PPTX / DOCX (links attached to text). You can also paste or edit manually."></textarea>
+                <div class="toolbar" style="margin-top: 6px">
+                  <button class="btn" id="scanBriefLinks" type="button">Detect URLs in brief text</button>
+                  <button class="btn" id="clearBriefLinks" type="button">Clear links</button>
+                </div>
+                <span class="hint" id="briefLinksInfo">No brief links yet. Import PPTX/DOCX with hyperlinks, or paste "Label | URL" lines.</span>
+              </details>
+              <details class="adv"><summary>OCR language</summary>
               <div class="field">
                 <label for="ocrLanguage">OCR language</label>
                 <select id="ocrLanguage">
@@ -1049,40 +1188,177 @@
                   </optgroup>
                 </select>
               </div>
-              <div class="drop" id="drop"><strong>Drop image assets here</strong><br /><span class="hint">PNG · JPG · WEBP · GIF · multiple images supported</span><br /><br /><button class="btn" id="pickImages">Add images</button><input class="hidden" id="imageFiles" type="file" accept="image/*" multiple /></div>
-              <div class="queue" id="queue">
-                <div class="empty">No images added yet.</div>
-              </div>
-              <div class="toolbar" style="margin-top: 12px"><button class="btn primary" id="runOcr">Run Image Text QC</button><button class="btn" id="clearImages">Remove images</button></div>
-              <div class="hint" style="margin-top: 9px">Images are processed in your browser. Tesseract.js and language data are downloaded from the CDN on first use; image files are not uploaded.</div>
+              </details>
+              <details class="adv" id="filesAdvanced">
+                <summary id="filesSummary">Files &amp; manual import</summary>
+              
+<div class="toolbar brief-source-tabs hidden" id="assetSourceTabs" style="margin-bottom: 10px">
+  <button class="btn active" id="assetImageTab" type="button">
+    Image Assets
+  </button>
+  <button class="btn" id="assetJsonTab" type="button">
+    Website JSON
+  </button>
+</div>
+
+<!-- IMAGE MODE -->
+<div id="assetImagePanel">
+  <div class="drop" id="drop">
+    <strong>Drop image assets here</strong>
+    <br />
+    <span class="hint">PNG · JPG · WEBP · GIF · multiple images supported</span>
+    <br /><br />
+    <button class="btn" id="pickImages">Add images</button>
+    <input class="hidden" id="imageFiles" type="file" accept="image/*" multiple />
+  </div>
+
+  <div class="queue" id="queue">
+    <div class="empty">No images added yet.</div>
+  </div>
+
+  <div class="toolbar" style="margin-top: 12px">
+    <button class="btn primary" id="runOcr">Run Image Text QC</button>
+    <button class="btn" id="clearImages">Remove images</button>
+  </div>
+
+  <div class="hint" style="margin-top: 9px">
+    Images are processed locally in your browser using Tesseract.js.
+  </div>
+</div>
+
+<!-- WEBSITE JSON MODE -->
+<div id="assetJsonPanel" class="hidden">
+  <div class="drop" id="jsonDrop">
+    <strong>Import website content JSON</strong>
+    <br />
+    <span class="hint">
+      Select the JSON exported by QC Page Content Collector
+    </span>
+    <br /><br />
+
+    <button class="btn" id="pickJson" type="button">
+      Choose JSON file
+    </button>
+
+    <input
+      class="hidden"
+      id="websiteJsonFile"
+      type="file"
+      accept=".json,application/json"
+    />
+  </div>
+
+  <div class="hint" id="websiteJsonInfo" style="margin-top: 10px">
+    No website JSON selected.
+  </div>
+
+
+<div class="field" style="margin-top: 12px">
+  <label for="websiteJsonPreview">
+    Extracted website text preview
+  </label>
+
+  <textarea
+    id="websiteJsonPreview"
+    class="brief"
+    readonly
+    placeholder="Website content will appear here after importing JSON..."
+  ></textarea>
+</div>
+
+<div class="field" style="margin-top: 12px">
+  <label for="websiteJsonLinksPreview">
+    Extracted links / CTA preview
+  </label>
+
+  <textarea
+    id="websiteJsonLinksPreview"
+    class="brief"
+    readonly
+    placeholder="Extracted URLs and CTA destinations will appear here..."
+  ></textarea>
+</div>
+
+  <div class="toolbar">
+    <button
+      class="btn primary"
+      id="runWebsiteQc"
+      type="button"
+      disabled
+    >
+      Run Website Text QC
+    </button>
+
+    <button
+      class="btn"
+      id="clearWebsiteJson"
+      type="button"
+    >
+      Clear JSON
+    </button>
+  </div>
+
+  <div class="hint" style="margin-top: 9px">
+    Website text is compared directly. No OCR engine is required.
+  </div>
+</div>
+
+              </details>
             </div>
           </aside>
           <section class="panel">
             <div class="ph">
-              <h3>02 · Link & OCR results</h3>
+              <h3>02 · Results</h3>
               <span class="step">CHECK & REVIEW</span>
             </div>
             <div class="pb">
-              <div class="section-title" style="margin-top: 0">Link Comparison</div>
-
+              <div class="chips" id="resultSummary"></div>
+              <div class="toolbar resulttabs" id="resultTabs">
+                <button class="btn" data-pane="links" type="button">Links <span class="badge" id="tabBadgeLinks">0</span></button>
+                <button class="btn active" data-pane="text" type="button">Text <span class="badge" id="tabBadgeText">0</span></button>
+                <button class="btn" data-pane="images" type="button">Images</button>
+                <button class="btn" data-pane="tools" type="button">Tools &amp; log</button>
+              </div>
+              <div id="paneLinks" class="resultpane hidden">
+              <div class="section-title">Link QC · Brief vs website</div>
               <div class="auto-card">
-                <h4>Compare two links</h4>
-
-                <label class="hint" for="linkOne">Link 1</label>
-                <input id="linkOne" type="text" placeholder="https://example.com/page" />
-
-                <label class="hint" for="linkTwo">Link 2</label>
-                <input id="linkTwo" type="text" placeholder="https://example.com/page" />
-
-                <button class="btn" id="compareLinks">Compare links</button>
-
-                <div class="auto-output" id="linkCompareResult"></div>
+                <h4>Check website links against brief links</h4>
+                <details class="adv" style="margin-top: 0"><summary>Matching options</summary>
+                <div class="checkrow"><input type="checkbox" id="lqcIgnoreTracking" checked /><label for="lqcIgnoreTracking">Ignore tracking params (utm_*, gclid, fbclid, mc_*…)</label></div>
+                <div class="checkrow"><input type="checkbox" id="lqcIgnoreHash" checked /><label for="lqcIgnoreHash">Ignore #hash</label></div>
+                <div class="checkrow"><input type="checkbox" id="lqcIgnoreTrailing" checked /><label for="lqcIgnoreTrailing">Ignore trailing slash, www. and http/https</label></div>
+                <div class="checkrow"><input type="checkbox" id="lqcIgnoreQuery" /><label for="lqcIgnoreQuery">Ignore the whole query string (?a=b)</label></div>
+                </details>
+                <div class="toolbar" style="margin-top: 8px">
+                  <button class="btn primary" id="runLinkQc" type="button">Run Link QC</button>
+                  <button class="btn" id="copyLinkQc" type="button">Copy link QC report</button>
+                </div>
+                <div class="hint" id="linkQcStatus" style="margin-top: 8px">Import website JSON (links) and add brief links, then run Link QC.</div>
+              </div>
+              <div class="stats" id="linkQcStats">
+                <div class="stat"><small>Brief links</small><b id="lqcStatBrief">0</b></div>
+                <div class="stat good"><small>OK</small><b id="lqcStatOk">0</b></div>
+                <div class="stat bad"><small>Wrong / missing</small><b id="lqcStatBad">0</b></div>
+                <div class="stat warn"><small>Label differs</small><b id="lqcStatLabel">0</b></div>
+                <div class="stat"><small>Extra on website</small><b id="lqcStatExtra">0</b></div>
+              </div>
+              <div class="toolbar qc-filter-toolbar">
+                <button class="btn" id="lqcShowAll" type="button">Show all</button>
+                <button class="btn active" id="lqcShowIssues" type="button">Issues only</button>
+                <button class="btn" id="lqcShowExtraTab" type="button">Not in brief <span id="lqcExtraTabCount">0</span></button>
+              </div>
+              <div class="toolbar qc-filter-toolbar" id="lqcExtraTools" style="display: none">
+                <button class="btn" id="lqcExtraCopy" type="button">Copy list</button>
+                <span class="muted" id="lqcExtraCount"></span>
+                <span id="lqcRegionChips" style="display: contents"></span>
+              </div>
+              <div id="linkQcResults" class="result-list">
+                <div class="empty">Link QC results will appear here.</div>
               </div>
 
-              <div class="divider"></div>
-
-              <div class="divider"></div>
-              <div class="section-title">Image Text QC · Brief comparison</div>
+              </div>
+              <div id="paneText" class="resultpane">
+              <div class="section-title">Text QC · Brief comparison</div>
               <div class="checkrow"><input type="checkbox" id="briefOnly" /><label for="briefOnly">Compare brief text only — ignore unrelated text in the design</label></div>
               <div class="statusline">
                 <span class="dot"></span><span id="ocrStatus">Ready. Add images and paste the approved brief, then run Image Text QC.</span>
@@ -1099,6 +1375,8 @@
               <div class="toolbar qc-filter-toolbar">
                 <button class="btn" id="showAllResults">Show all</button>
                 <button class="btn active" id="showMissingResults">Differs from brief</button>
+                <button class="btn" id="showAbsentResults"><span id="absentLabel">Missing from page</span> <span id="absentCount">0</span></button>
+                <button class="btn" id="showExtraResults">Not in brief <span id="extraTextCount">0</span></button>
                 <button class="btn" id="showWarningResults">Issues & warnings</button>
                 <span class="muted" id="resultFilterCount"></span>
               </div>
@@ -1106,16 +1384,42 @@
               <div id="imageResults" class="result-list">
                 <div class="empty">OCR results will appear here after the first run.</div>
               </div>
-              <div class="section-title">Review notes · local comments</div>
+              <details class="adv"><summary>Review notes · local comments</summary>
               <div class="toolbar" style="margin-bottom: 8px"><button class="btn" id="makeReviewNotes">Generate notes from QC flags</button><button class="btn" id="copyReviewNotes">Copy review notes</button></div>
               <div id="reviewNotes" class="result-list">
                 <div class="empty">Run Image Text QC, then generate review notes for missing or changed copy.</div>
               </div>
+              </details>
+              </div>
+              <div id="paneImages" class="resultpane hidden">
               <div class="section-title">Image review · OCR locations</div>
               <div id="imagePreview" class="preview">
                 <div class="empty" style="grid-column: 1/-1">Image previews and QC markers will appear here.</div>
               </div>
 
+              </div>
+              <div id="paneTools" class="resultpane hidden">
+              <div class="section-title">OCR log</div>
+              <div class="toolbar" style="margin-bottom: 8px"><button class="btn" id="copyLog">Copy log</button><button class="btn" id="downloadLog">Download TXT</button><button class="btn" id="openLog">Open log in new tab</button></div>
+              <pre class="log" id="ocrLog">No OCR log yet.</pre>
+                <div class="divider"></div>
+              <div class="section-title" style="margin-top: 0">Link Comparison</div>
+
+              <div class="auto-card">
+                <h4>Compare two links</h4>
+
+                <label class="hint" for="linkOne">Link 1</label>
+                <input id="linkOne" type="text" placeholder="https://example.com/page" />
+
+                <label class="hint" for="linkTwo">Link 2</label>
+                <input id="linkTwo" type="text" placeholder="https://example.com/page" />
+
+                <button class="btn" id="compareLinks">Compare links</button>
+
+                <div class="auto-output" id="linkCompareResult"></div>
+              </div>
+
+              </div>
               <!-- Image review lightbox -->
               <div id="imageLightbox" class="image-lightbox" aria-hidden="true">
                 <div class="image-lightbox-panel">
@@ -1140,9 +1444,6 @@
                 </div>
               </div>
 
-              <div class="section-title">OCR log</div>
-              <div class="toolbar" style="margin-bottom: 8px"><button class="btn" id="copyLog">Copy log</button><button class="btn" id="downloadLog">Download TXT</button><button class="btn" id="openLog">Open log in new tab</button></div>
-              <pre class="log" id="ocrLog">No OCR log yet.</pre>
             </div>
           </section>
         </div>
@@ -1173,6 +1474,11 @@
         toast.t = setTimeout(() => $("toast").classList.remove("show"), 2600);
       }
       const images = [];
+
+let selectedWebsiteJson = null;
+let websiteJsonText = "";
+let websiteJsonData = null;
+
       let lastLog = "",
         lastReport = {},
         reviewNotes = [];
@@ -1180,6 +1486,7 @@
         currentResults = [];
 
       let imageResultsFilter = "missing";
+      let resultsSource = "image"; // "image" (OCR) or "website" (JSON text)
 
       // Image review interaction state
       let imageReviewItems = [];
@@ -1193,6 +1500,7 @@
             "qc_toolkit_local_v2",
             JSON.stringify({
               briefCopy: $("briefCopy").value,
+              briefLinks: $("briefLinks").value,
               ocrLanguage: $("ocrLanguage").value,
               briefOnly: $("briefOnly").checked,
               linkOne: $("linkOne").value,
@@ -1409,6 +1717,134 @@
         return sortPptxSlidePaths(Object.keys(zip.files).filter((path) => /^ppt\/slides\/slide\d+\.xml$/i.test(path)));
       }
 
+      // ========================================
+      // HYPERLINK HELPERS (shared by PPTX / DOCX / pasted brief)
+      // ========================================
+      const NS_A = "http://schemas.openxmlformats.org/drawingml/2006/main";
+      const NS_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+      const NS_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+      let extractedPptxLinks = [];
+      let extractedDocxLinks = [];
+
+      // Read a .rels file into { rId: { target, type, external } }.
+      async function readRelationshipMap(zip, relsPath) {
+        const map = {};
+        const f = zip.file(relsPath);
+        if (!f) return map;
+        const xml = new DOMParser().parseFromString(await f.async("text"), "application/xml");
+        if (xml.getElementsByTagName("parsererror").length) return map;
+        Array.from(xml.getElementsByTagName("Relationship")).forEach((rel) => {
+          const id = rel.getAttribute("Id");
+          if (!id) return;
+          map[id] = {
+            target: (rel.getAttribute("Target") || "").trim(),
+            type: rel.getAttribute("Type") || "",
+            external: (rel.getAttribute("TargetMode") || "").toLowerCase() === "external",
+          };
+        });
+        return map;
+      }
+
+      // Only real web / mail / phone destinations count as links (skip slide jumps, bookmarks, files).
+      function isUsableLinkTarget(target) {
+        return /^(https?:\/\/|mailto:|tel:|www\.)/i.test(String(target || "").trim());
+      }
+
+      // Find plain-text URLs in a string.
+      function findUrlsInText(text) {
+        const out = [];
+        const re = /(?:https?:\/\/|www\.|mailto:)[^\s<>"'\u201c\u201d\u2018\u2019]+/gi;
+        let m;
+        while ((m = re.exec(String(text || "")))) {
+          const url = m[0].replace(/[.,;:!?)\]}>]+$/, "");
+          if (url.length > 4) out.push(url);
+        }
+        return out;
+      }
+
+      function cleanLinkLabel(s) {
+        return String(s || "").replace(/[\u00a0\s]+/g, " ").trim();
+      }
+
+      // Add a link to a list, skipping exact duplicates (same url + label).
+      function pushLink(list, link) {
+        const url = String(link.url || "").trim();
+        if (!isUsableLinkTarget(url)) return;
+        const label = cleanLinkLabel(link.label);
+        if (list.some((x) => x.url === url && x.label === label && x.source === link.source)) return;
+        list.push({ label, url, source: link.source || "", kind: link.kind || "text" });
+      }
+
+      // Add bare URLs typed in text (not attached to words) when not already captured as hyperlinks.
+      function addPlainUrlsFromText(list, text, source) {
+        findUrlsInText(text).forEach((url) => {
+          if (list.some((x) => x.url === url || x.label === url)) return;
+          pushLink(list, { label: "", url, source, kind: "plain" });
+        });
+      }
+
+      // Hyperlinks attached to text runs or shapes on one slide.
+      function getPptxSlideLinks(xmlText, relMap, slideNumber, fileName) {
+        const xml = parsePptxXml(xmlText, fileName);
+        const source = "Slide " + slideNumber;
+        const links = [];
+
+        function resolveRel(el) {
+          if (!el) return "";
+          const id = el.getAttributeNS(NS_R, "id") || el.getAttribute("r:id");
+          const rel = id ? relMap[id] : null;
+          if (!rel || !/\/hyperlink$/i.test(rel.type)) return "";
+          return rel.target;
+        }
+
+        // 1) Hyperlinks on text runs: group neighbouring runs that share the same link.
+        Array.from(xml.getElementsByTagNameNS(NS_A, "p")).forEach((para) => {
+          let current = null;
+          const flush = () => {
+            if (current) pushLink(links, { label: current.label, url: current.url, source, kind: "text" });
+            current = null;
+          };
+          Array.from(para.childNodes).forEach((node) => {
+            if (node.nodeType !== 1) return;
+            const name = node.localName;
+            if (name !== "r" && name !== "fld") {
+              if (name === "br") return;
+              flush();
+              return;
+            }
+            const rPr = Array.from(node.childNodes).find((c) => c.nodeType === 1 && c.localName === "rPr");
+            const hl = rPr ? Array.from(rPr.childNodes).find((c) => c.nodeType === 1 && c.localName === "hlinkClick") : null;
+            const url = hl ? resolveRel(hl) : "";
+            const text = Array.from(node.getElementsByTagNameNS(NS_A, "t")).map((t) => t.textContent || "").join("");
+            if (url && current && current.url === url) {
+              current.label += text;
+            } else {
+              flush();
+              if (url) current = { url, label: text };
+            }
+          });
+          flush();
+        });
+
+        // 2) Hyperlinks on a whole shape / picture / button (cNvPr > hlinkClick).
+        Array.from(xml.getElementsByTagNameNS(NS_A, "hlinkClick")).forEach((hl) => {
+          const parent = hl.parentNode;
+          if (!parent || parent.localName !== "cNvPr") return;
+          const url = resolveRel(hl);
+          if (!url) return;
+          let shape = parent.parentNode;
+          while (shape && shape.parentNode && !/^(sp|pic|cxnSp|graphicFrame)$/.test(shape.localName || "")) shape = shape.parentNode;
+          let label = "";
+          if (shape && shape.getElementsByTagNameNS) {
+            label = Array.from(shape.getElementsByTagNameNS(NS_A, "t")).map((t) => t.textContent || "").join(" ");
+          }
+          if (!cleanLinkLabel(label)) label = parent.getAttribute("descr") || parent.getAttribute("name") || "";
+          pushLink(links, { label, url, source: source + " (shape/button)", kind: "shape" });
+        });
+
+        return links;
+      }
+
       // Extract all slide text.
       async function extractPptxText(file) {
         if (!window.JSZip) {
@@ -1424,6 +1860,7 @@
         }
 
         let output = [];
+        let allLinks = [];
 
         for (let i = 0; i < slidePaths.length; i++) {
           let path = slidePaths[i];
@@ -1435,10 +1872,22 @@
 
           let paragraphs = getPptxParagraphs(xmlText, path);
 
+          // Hyperlinks live in ppt/slides/_rels/slideN.xml.rels, referenced by r:id from the slide text.
+          try {
+            let relsPath = path.replace(/([^\/]+)$/, "_rels/$1.rels");
+            let relMap = await readRelationshipMap(zip, relsPath);
+            getPptxSlideLinks(xmlText, relMap, i + 1, path).forEach((l) => pushLink(allLinks, l));
+            addPlainUrlsFromText(allLinks, paragraphs.join("\n"), "Slide " + (i + 1));
+          } catch (linkError) {
+            console.warn("PPTX link extraction skipped for " + path, linkError);
+          }
+
           output.push(["========================================", "SLIDE " + (i + 1), "========================================", paragraphs.length ? paragraphs.join("\n") : "[No extractable text]"].join("\n"));
 
           $("pptxStatus").textContent = "Extracting slide " + (i + 1) + "/" + slidePaths.length + "...";
         }
+
+        extractedPptxLinks = allLinks;
 
         return output.join("\n\n");
       }
@@ -1470,7 +1919,7 @@
 
           let wordCount = extractedPptxText.replace(/^=+$/gm, "").split(/\s+/).filter(Boolean).length;
 
-          $("pptxStatus").textContent = "Extraction complete · " + slideCount + " slides · " + wordCount + " words.";
+          $("pptxStatus").textContent = "Extraction complete · " + slideCount + " slides · " + wordCount + " words · " + extractedPptxLinks.length + " links found.";
 
           $("usePptxBrief").disabled = false;
 
@@ -1492,11 +1941,13 @@
 
         $("briefCopy").value = extractedPptxText;
 
+        setBriefLinks(extractedPptxLinks);
+
         persistInputs();
 
         setBriefSourceMode("paste");
 
-        toast("PPTX text added to Approved brief copy.");
+        toast("PPTX text added to Approved brief copy · " + extractedPptxLinks.length + " links added.");
       };
 
       // Clear PPTX selection and extraction.
@@ -1506,6 +1957,7 @@
 
         $("pptxFile").value = "";
         $("pptxFileInfo").textContent = "No PowerPoint file selected.";
+        extractedPptxLinks = [];
         $("pptxStatus").textContent = "Text will be extracted locally in your browser.";
 
         $("pptxExtractPreview").value = "";
@@ -1593,6 +2045,66 @@
         $("useDocxBrief").disabled = true;
       });
 
+      // Read hyperlinks from word/document.xml: <w:hyperlink r:id>, HYPERLINK fields and <w:fldSimple>.
+      async function extractDocxLinks(arrayBuffer) {
+        const zip = await JSZip.loadAsync(arrayBuffer);
+        const links = [];
+        const parts = ["word/document.xml", "word/footnotes.xml", "word/endnotes.xml"];
+
+        for (const part of parts) {
+          const f = zip.file(part);
+          if (!f) continue;
+          const relsPath = part.replace(/([^\/]+)$/, "_rels/$1.rels");
+          const relMap = await readRelationshipMap(zip, relsPath);
+          const xml = new DOMParser().parseFromString(await f.async("text"), "application/xml");
+          if (xml.getElementsByTagName("parsererror").length) continue;
+          const source = part === "word/document.xml" ? "Document" : part.replace("word/", "").replace(".xml", "");
+          const textOf = (el) => Array.from(el.getElementsByTagNameNS(NS_W, "t")).map((t) => t.textContent || "").join("");
+
+          // 1) <w:hyperlink r:id="…">linked text</w:hyperlink>
+          Array.from(xml.getElementsByTagNameNS(NS_W, "hyperlink")).forEach((h) => {
+            const id = h.getAttributeNS(NS_R, "id") || h.getAttribute("r:id");
+            const rel = id ? relMap[id] : null;
+            if (!rel || !/\/hyperlink$/i.test(rel.type)) return;
+            let url = rel.target;
+            pushLink(links, { label: textOf(h), url, source, kind: "text" });
+          });
+
+          // 2) Field codes: { HYPERLINK "https://…" } result text { }
+          Array.from(xml.getElementsByTagNameNS(NS_W, "p")).forEach((p) => {
+            const stack = [];
+            (function walk(node) {
+              Array.from(node.childNodes).forEach((n) => {
+                if (n.nodeType !== 1) return;
+                const name = n.localName;
+                const top = stack[stack.length - 1];
+                if (name === "fldChar") {
+                  const type = n.getAttributeNS(NS_W, "fldCharType") || n.getAttribute("w:fldCharType");
+                  if (type === "begin") stack.push({ instr: "", label: "", phase: "instr" });
+                  else if (type === "separate" && top) top.phase = "result";
+                  else if (type === "end" && top) {
+                    stack.pop();
+                    const m = top.instr.match(/HYPERLINK\s+(?!\\l)"([^"]+)"/i) || top.instr.match(/HYPERLINK\s+(?!\\l)(\S+)/i);
+                    if (m) pushLink(links, { label: top.label || m[1], url: m[1], source, kind: "text" });
+                  }
+                } else if (name === "instrText") {
+                  if (top && top.phase === "instr") top.instr += n.textContent || "";
+                } else if (name === "t") {
+                  if (top && top.phase === "result") top.label += n.textContent || "";
+                } else if (name === "fldSimple") {
+                  const instr = n.getAttributeNS(NS_W, "instr") || n.getAttribute("w:instr") || "";
+                  const m = instr.match(/HYPERLINK\s+(?!\\l)"([^"]+)"/i);
+                  if (m) pushLink(links, { label: textOf(n) || m[1], url: m[1], source, kind: "text" });
+                  return;
+                }
+                walk(n);
+              });
+            })(p);
+          });
+        }
+        return links;
+      }
+
       // Extract Word content.
       async function extractDocxText(file) {
         if (!window.mammoth) {
@@ -1600,6 +2112,14 @@
         }
 
         let arrayBuffer = await file.arrayBuffer();
+
+        // Hyperlinks (read straight from the DOCX XML so linked text is never lost).
+        let docxLinks = [];
+        try {
+          docxLinks = await extractDocxLinks(arrayBuffer);
+        } catch (linkError) {
+          console.warn("DOCX link extraction (XML) skipped:", linkError);
+        }
 
         // Convert DOCX to HTML to preserve paragraph and table order.
         let result = await mammoth.convertToHtml({
@@ -1639,12 +2159,13 @@
             return "• " + children.trim() + "\n";
           }
 
+          // Table cells become their own lines (no " | " separators) so each cell is one brief line.
           if (tag === "tr") {
-            return children.trim() + "\n";
+            return children;
           }
 
           if (tag === "td" || tag === "th") {
-            return children.trim() + " | ";
+            return children.trim() ? children.trim() + "\n" : "";
           }
 
           return children;
@@ -1656,6 +2177,9 @@
 
         let text = output
           .join("")
+          .replace(/^[\s|]+$/gm, "")
+          .replace(/^(?:\s*\|)+\s*/gm, "")
+          .replace(/(?:\s*\|)+\s*$/gm, "")
           .replace(/\u00a0/g, " ")
           .replace(/[ \t]+\n/g, "\n")
           .replace(/\n{3,}/g, "\n\n")
@@ -1665,9 +2189,21 @@
           throw new Error("No extractable text found in this document.");
         }
 
+        // Safety net: add links Mammoth saw that the XML pass did not.
+        Array.from(doc.querySelectorAll("a[href]")).forEach((a) => {
+          const href = (a.getAttribute("href") || "").trim();
+          if (!isUsableLinkTarget(href)) return;
+          if (docxLinks.some((l) => l.url === href)) return;
+          pushLink(docxLinks, { label: a.textContent, url: href, source: "Document", kind: "text" });
+        });
+        addPlainUrlsFromText(docxLinks, text, "Document");
+
+        extractedDocxLinks = docxLinks;
+
         return {
           text,
           warnings: result.messages || [],
+          links: docxLinks,
         };
       }
 
@@ -1694,7 +2230,7 @@
 
           let wordCount = extractedDocxText.split(/\s+/).filter(Boolean).length;
 
-          $("docxStatus").textContent = "Extraction complete · " + wordCount + " words · " + result.warnings.length + " conversion message(s).";
+          $("docxStatus").textContent = "Extraction complete · " + wordCount + " words · " + result.links.length + " links found · " + result.warnings.length + " conversion message(s).";
 
           $("useDocxBrief").disabled = false;
 
@@ -1720,11 +2256,13 @@
 
         $("briefCopy").value = extractedDocxText;
 
+        setBriefLinks(extractedDocxLinks);
+
         persistInputs();
 
         setBriefSourceMode("paste");
 
-        toast("DOCX text added to Approved brief copy.");
+        toast("DOCX text added to Approved brief copy · " + extractedDocxLinks.length + " links added.");
       };
 
       // Clear DOCX.
@@ -1735,6 +2273,7 @@
         $("docxFile").value = "";
         $("docxFileInfo").textContent = "No Word file selected.";
 
+        extractedDocxLinks = [];
         $("docxStatus").textContent = "Word content will be extracted locally in your browser.";
 
         $("docxExtractPreview").value = "";
@@ -1742,12 +2281,196 @@
         $("extractDocx").disabled = true;
         $("useDocxBrief").disabled = true;
       };
-      ["briefCopy", "ocrLanguage", "briefOnly", "linkOne", "linkTwo"].forEach((id) => $(id).addEventListener("change", persistInputs));
+      ["briefCopy", "briefLinks", "ocrLanguage", "briefOnly", "linkOne", "linkTwo"].forEach((id) => $(id).addEventListener("change", persistInputs));
       function updateProgress(p, msg) {
         $("progressBar").style.width = Math.max(0, Math.min(100, p)) + "%";
         $("progressPct").textContent = Math.round(p) + "%";
         if (msg) $("ocrStatus").textContent = msg;
       }
+
+// ========================================
+// WEBSITE JSON INPUT
+// ========================================
+
+function setAssetSourceMode(mode) {
+  const isImage = mode === "image";
+
+  $("assetImagePanel").classList.toggle("hidden", !isImage);
+  $("assetJsonPanel").classList.toggle("hidden", isImage);
+
+  $("assetImageTab").classList.toggle("active", isImage);
+  $("assetJsonTab").classList.toggle("active", !isImage);
+}
+
+$("assetImageTab").onclick = () => {
+  setAssetSourceMode("image");
+};
+
+$("assetJsonTab").onclick = () => {
+  setAssetSourceMode("json");
+};
+
+$("pickJson").onclick = () => {
+  $("websiteJsonFile").click();
+};
+
+function extractWebsiteJsonText(data) {
+  if (!data || typeof data !== "object") {
+    throw new Error("Invalid website JSON structure.");
+  }
+
+  // Primary source: Page Content Collector fullText.
+  let fullText = data.textContent?.fullText;
+
+  // Fallback: reconstruct text from extracted elements.
+  if (!fullText || !String(fullText).trim()) {
+    const elements = data.textContent?.elements;
+
+    if (Array.isArray(elements)) {
+      fullText = elements
+        .map((item) => item.text || "")
+        .filter(Boolean)
+        .join("\n");
+    }
+  }
+
+  if (!fullText || !String(fullText).trim()) {
+    throw new Error(
+      "No readable website text found in this JSON file."
+    );
+  }
+
+  return String(fullText).trim();
+}
+
+
+function extractWebsiteJsonLinks(data) {
+  const links = Array.isArray(data?.links)
+    ? data.links
+    : [];
+
+  return links.map((item, index) => {
+    return {
+      number: index + 1,
+      text: item.text || "(No link text)",
+      url: item.url || "",
+      tag: item.tag || "",
+      type: item.type || "link",
+      source: item.source || "",
+      region: item.region || ""
+    };
+  });
+}
+
+function formatWebsiteJsonLinks(data) {
+  const links = extractWebsiteJsonLinks(data);
+
+  if (!links.length) {
+    return "No URLs or CTA destinations found in this JSON.";
+  }
+
+  return links.map(item => {
+    return [
+      `${item.number}. ${item.text}`,
+      `   Type: ${item.type} (${item.tag})`,
+      `   URL: ${item.url}`,
+      item.region ? `   Region: ${item.region}` : ""
+    ].filter(Boolean).join("\n");
+  }).join("\n\n");
+}
+
+
+async function importWebsiteJsonFile(file) {
+  if (!file) return;
+
+  try {
+    const raw = await file.text();
+    const data = JSON.parse(raw);
+
+    const extractedText = extractWebsiteJsonText(data);
+    const extractedLinks = formatWebsiteJsonLinks(data);
+
+    selectedWebsiteJson = file;
+    websiteJsonData = data;
+    websiteJsonText = extractedText;
+
+    const wordCount = extractedText
+      .split(/\s+/)
+      .filter(Boolean).length;
+
+    const linkCount = extractWebsiteJsonLinks(data).length;
+
+    $("websiteJsonInfo").textContent =
+      file.name +
+      " · " +
+      wordCount.toLocaleString() +
+      " words · " +
+      extractedText.length.toLocaleString() +
+      " characters · " +
+      linkCount.toLocaleString() +
+      " links / CTAs";
+
+    $("websiteJsonPreview").value = extractedText;
+
+    $("websiteJsonLinksPreview").value = extractedLinks;
+
+    $("runWebsiteQc").disabled = false;
+
+    toast("Website JSON imported successfully.");
+
+  } catch (error) {
+    console.error("Website JSON import error:", error);
+
+    selectedWebsiteJson = null;
+    websiteJsonData = null;
+    websiteJsonText = "";
+
+    $("websiteJsonInfo").textContent =
+      "Could not read JSON: " + error.message;
+
+    $("websiteJsonPreview").value = "";
+    $("websiteJsonLinksPreview").value = "";
+
+    $("runWebsiteQc").disabled = true;
+
+    toast("Invalid or unsupported website JSON.");
+
+  }
+}
+
+$("websiteJsonFile").addEventListener("change", async (e) => {
+  await importWebsiteJsonFile(e.target.files?.[0]);
+  e.target.value = "";
+});
+
+
+$("clearWebsiteJson").onclick = () => {
+  selectedWebsiteJson = null;
+  websiteJsonData = null;
+  websiteJsonText = "";
+
+  $("websiteJsonFile").value = "";
+  $("websiteJsonInfo").textContent =
+    "No website JSON selected.";
+
+  $("websiteJsonPreview").value = "";
+  $("websiteJsonLinksPreview").value = "";
+  $("runWebsiteQc").disabled = true;
+
+  currentResults = [];
+  currentOcrTokens = [];
+  reviewNotes = [];
+
+  renderImageResults();
+
+  $("ocrLog").textContent = "No QC log yet.";
+  lastLog = "";
+
+  updateProgress(0, "Website JSON cleared.");
+
+  toast("Website JSON cleared.");
+};
+
       function renderQueue() {
         $("queue").innerHTML = images.length ? images.map((x, i) => `<div class="qitem"><img src="${x.url}" alt=""><div><strong>${esc(x.name)}</strong><small>${x.w} × ${x.h}px${x.result ? " · OCR ready" : ""}</small></div><button class="iconbtn" data-remove="${i}" title="Remove">×</button></div>`).join("") : '<div class="empty">No images added yet.</div>';
         $("statImages").textContent = images.length;
@@ -1823,6 +2546,10 @@
 
         $("showWarningResults").classList.toggle("active", filter === "warnings");
 
+        $("showAbsentResults").classList.toggle("active", filter === "absent");
+
+        $("showExtraResults").classList.toggle("active", filter === "extra");
+
         renderImageResults();
       }
 
@@ -1836,6 +2563,14 @@
 
       $("showWarningResults").onclick = () => {
         setImageResultsFilter("warnings");
+      };
+
+      $("showAbsentResults").onclick = () => {
+        setImageResultsFilter("absent");
+      };
+
+      $("showExtraResults").onclick = () => {
+        setImageResultsFilter("extra");
       };
 
       /* OCR implementation below is ported from the supplied QC-board source. It includes the original
@@ -2842,13 +3577,34 @@
 
             line = line.replace(/\s{2,}/g, " ").trim();
 
-            if (!line) return;
-            if (_briefSkipRe.test(line) || /^(?:https?:\/\/|www\.)\S+$/i.test(line) || /^[\[{<].*[\]}>]$/.test(line)) {
-              ignored.push(line);
-              return;
-            }
+          if (!line) return;
 
-            var m = line.match(_briefLabelRe);
+// Ignore standalone numbered-list markers.
+// Example: "1." or "2)"
+var standaloneNumber = line.match(/^\d{1,3}[.)]$/);
+
+if (standaloneNumber) {
+  ignored.push(line);
+  return;
+}
+
+// Remove a numbered-list prefix attached to the actual copy.
+// Example: "3. There is no minimum purchase requirement."
+var numberedPrefix = line.match(/^\d{1,3}[.)]\s+(.+)$/);
+
+if (numberedPrefix) {
+  ignored.push(line.match(/^\d{1,3}[.)]/)[0]);
+  line = numberedPrefix[1].trim();
+}
+
+if (!line) return;
+
+if (_briefSkipRe.test(line) || /^(?:https?:\/\/|www\.)\S+$/i.test(line) || /^[\[{<].*[\]}>]$/.test(line)) {
+  ignored.push(line);
+  return;
+}
+
+var m = line.match(_briefLabelRe);
 
             if (m) {
               var rest = line.slice(m[0].length).trim();
@@ -6621,8 +7377,15 @@ function verifyDifferences(workers, results, entries, onProgress) {
         $("statIssues").textContent = issues;
         $("statExtra").textContent = extra.length;
         $("statBrand").textContent = brands.length;
+        const isWeb = resultsSource === "website";
+        const absentCount = currentResults.filter((r) => r.status === "missing").length;
+        $("absentCount").textContent = absentCount;
+        $("extraTextCount").textContent = extra.length;
+        $("absentLabel").textContent = isWeb ? "Missing from page" : "Missing from image";
         let rows = [];
         currentResults.forEach((r, i) => {
+          if (imageResultsFilter === "extra") return;
+          if (imageResultsFilter === "absent" && r.status !== "missing") return;
           let seq = r.seq || [],
             changes = seq.filter((e) => e.op !== "same");
 
@@ -6652,15 +7415,15 @@ function verifyDifferences(workers, results, entries, onProgress) {
           let label = hasUncertainty ? "OCR reading uncertain · Review" : r.numberIssue ? "Number / date / price differs" : r.caseOnly ? "Capitalisation differs" : r.punctOnly ? "Punctuation differs" : r.typoOnly ? "Possible typo" : hasWarning && changes.length === 0 ? "Review warning" : "Differs from brief";
           let line = seq.map((e) => (e.op === "same" ? `<span>${esc(e.b || "")}</span>` : `<del>${esc(e.b || "∅")}</del> <ins>${esc(e.w || "∅")}</ins>`)).join(" ");
           rows.push(
-            `<article class="result qc-result-card" data-result-index="${i}" title="Click to inspect this issue in the image"><div class="resulthead"><strong>${esc(r.seg)}</strong><span class="pill ${cls}">${esc(label)}</span></div><p>${r.status === "missing" ? "No suitable text line was found in the OCR output." : `Image ${Number(r.img || 0) + 1} · ${changes.length} difference(s)${r.secondCopy ? " · second copy" : ""}`}</p>${line ? `<div class="diffline">${line}</div>` : ""}${
+            `<article class="result qc-result-card" data-result-index="${i}" title="Click to inspect this issue in the image"><div class="resulthead"><strong>${esc(r.seg)}</strong><span class="pill ${cls}">${esc(label)}</span></div><p>${r.status === "missing" ? (isWeb ? "This brief line was not found in the website text." : "No suitable text line was found in the OCR output.") : `${isWeb ? "Website text" : "Image " + (Number(r.img || 0) + 1)} · ${changes.length} difference(s)${r.secondCopy ? " · second copy" : ""}`}</p>${line ? `<div class="diffline">${line}</div>` : ""}${
               hasUncertainty ? `<p class="muted">OCR confidence is low for one or more mismatched words. Please verify the original image before treating this as a real content difference.</p>` : ""
             }${r.accentNotes && r.accentNotes.length ? `<p class="muted">Accent/look-alike to review: ${r.accentNotes.map((n) => esc(n.b + " → " + n.w)).join(", ")}</p>` : ""}${r.caseNotes && r.caseNotes.length ? `<p class="muted">Capitalisation cannot be confirmed by OCR: ${r.caseNotes.map((n) => esc(n.b + " → " + n.w)).join(", ")}</p>` : ""}</article>`,
           );
         });
-        if (imageResultsFilter !== "missing") {
-          brands.forEach((b) => rows.push(`<article class="result"><div class="resulthead"><strong>Brand name should be ALSO</strong><span class="pill warn">${b.where === "design" ? "Design" : "Brief"}</span></div><p>${esc(b.text)} · ${esc(b.context || "")}</p></article>`));
+        if (imageResultsFilter !== "missing" && imageResultsFilter !== "absent") {
+          if (imageResultsFilter !== "extra") brands.forEach((b) => rows.push(`<article class="result"><div class="resulthead"><strong>Brand name should be ALSO</strong><span class="pill warn">${b.where === "design" ? "Design" : "Brief"}</span></div><p>${esc(b.text)} · ${esc(b.context || "")}</p></article>`));
 
-          extra.forEach((x) => rows.push(`<article class="result"><div class="resulthead"><strong>Text not found in brief</strong><span class="pill warn">Image ${x.img + 1}</span></div><p>${esc(x.text)}</p></article>`));
+          extra.forEach((x) => rows.push(`<article class="result"><div class="resulthead"><strong>Text not found in brief</strong><span class="pill warn">${isWeb ? esc(x.region || "Website") : "Image " + (x.img + 1)}</span></div><p>${esc(x.text)}</p></article>`));
         }
         $("resultFilterCount").textContent = `${rows.length} item${rows.length === 1 ? "" : "s"} shown`;
 
@@ -6670,7 +7433,11 @@ function verifyDifferences(workers, results, entries, onProgress) {
             ? `<div class="empty">
     No differences found.
   </div>`
-            : imageResultsFilter === "warnings"
+            : imageResultsFilter === "absent"
+              ? `<div class="empty">Every brief line was found.</div>`
+              : imageResultsFilter === "extra"
+                ? `<div class="empty">No extra text — everything on the page is covered by the brief.</div>`
+                : imageResultsFilter === "warnings"
               ? `<div class="empty">
           No issues or warnings to review.
         </div>`
@@ -7111,6 +7878,7 @@ function verifyDifferences(workers, results, entries, onProgress) {
 
       // Click a QC result to open its corresponding image and issue
       $("imageResults").addEventListener("click", (e) => {
+        if (!images.length) return;
         let card = e.target.closest("[data-result-index]");
 
         if (!card) return;
@@ -7128,6 +7896,260 @@ function verifyDifferences(workers, results, entries, onProgress) {
           openImageLightbox(result.img || 0);
         }
       });
+
+// ========================================
+// WEBSITE TEXT TOKEN BUILDER
+// ========================================
+
+function buildWebsiteTextTokens(text) {
+  const tokens = [];
+  const lines = String(text || "").split(/\r?\n/);
+
+  lines.forEach((line, lineIndex) => {
+    if (!line.trim()) return;
+
+    const punctTokens = cmpTokensPunct(line);
+
+    punctTokens.forEach((item) => {
+      const raw = item.r || "";
+
+      const normalized = normalizeTokenSource(raw)
+        .toLowerCase();
+
+      if (!normalized) return;
+
+      tokens.push({
+        t: normalized,
+        r: raw,
+
+        p: item.p || "",
+        q: item.q || "",
+
+        ln: lineIndex,
+        img: 0,
+
+        confidence: 100,
+        weak: false
+      });
+    });
+  });
+
+  return tokens;
+}
+
+// ========================================
+// WEBSITE TEXT QC
+// ========================================
+
+function findWebsiteExtraLines(brief, websiteText, data) {
+  const norm = (t) =>
+    String(t || "")
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const briefNorm = " " + norm(brief) + " ";
+  const briefTokens = new Set(norm(brief).split(" ").filter(Boolean));
+
+  // Region lookup from the collector's element list (when available).
+  const regionByText = new Map();
+  const elements = data?.textContent?.elements;
+  if (Array.isArray(elements)) {
+    elements.forEach((el) => {
+      const k = norm(el.text);
+      if (k && !regionByText.has(k)) regionByText.set(k, el.region || el.source || "");
+    });
+  }
+
+  const seen = new Set();
+  const out = [];
+  String(websiteText || "")
+    .split(/\r?\n/)
+    .forEach((line) => {
+      const text = line.trim();
+      const wn = norm(text);
+      if (!wn || seen.has(wn)) return;
+      seen.add(wn);
+
+      // Covered: the whole line already appears inside the brief.
+      if (briefNorm.includes(" " + wn + " ")) return;
+
+      // Covered (changed wording): most words of a longer line exist in the brief — that is a
+      // "differs" case, not extra text.
+      const tokens = wn.split(" ");
+      if (tokens.length >= 3) {
+        const hit = tokens.filter((t) => briefTokens.has(t)).length;
+        if (hit / tokens.length >= 0.8) return;
+      }
+
+      out.push({ img: 0, text, region: regionByText.get(wn) || "" });
+    });
+  return out;
+}
+
+async function runWebsiteJsonQc() {
+  if (workerBusy) return;
+
+  if (!websiteJsonText.trim()) {
+    toast("Import a website JSON file first.");
+    return;
+  }
+
+  const brief = cleanBriefForCompare($("briefCopy").value);
+
+  if (!brief) {
+    toast("Paste the approved brief copy first.");
+    return;
+  }
+
+  workerBusy = true;
+  $("runWebsiteQc").disabled = true;
+
+  currentResults = [];
+  currentOcrTokens = [];
+  resultsSource = "website";
+
+  $("imageResults").innerHTML =
+    '<div class="empty">Comparing website content…</div>';
+
+  $("imagePreview").innerHTML =
+    '<div class="empty" style="grid-column:1/-1">Website text source · No image OCR preview.</div>';
+
+  try {
+    updateProgress(5, "Preparing website text…");
+
+    const tokens = buildWebsiteTextTokens(websiteJsonText);
+
+    if (!tokens.length) {
+      throw new Error("No comparable text tokens found.");
+    }
+
+    currentOcrTokens = tokens;
+
+    const detected = detectOcrLang(brief);
+
+    const results = await compareBriefToOcr(
+      brief,
+      tokens,
+      {
+        briefOnly: $("briefOnly").checked,
+        lang: detected,
+
+        onProgress: function (fraction, message) {
+          updateProgress(
+            10 + 85 * fraction,
+            message || "Comparing website text…"
+          );
+        }
+      }
+    );
+
+    currentResults = results;
+
+    // Website text is plain lines, so "not in brief" is computed line by line (more reliable than OCR geometry).
+    results.extraDesign = findWebsiteExtraLines(brief, websiteJsonText, websiteJsonData);
+
+    // Website text does not have OCR image coordinates.
+    // Disable image-specific review markers.
+    imageReviewItems = [];
+
+    const matched = results.filter(
+      (r) => r.status === "ok"
+    ).length;
+
+    const issues = results.filter(
+      (r) => r.status !== "ok"
+    ).length;
+
+    const extra = results.extraDesign || [];
+    const brands = results.brandIssues || [];
+
+    lastLog = [
+      "QC WEBSITE TEXT REPORT",
+      "======================",
+      "",
+      "Source: " + (selectedWebsiteJson?.name || "Website JSON"),
+      "URL: " + (websiteJsonData?.page?.url || "Unknown"),
+      "Title: " + (websiteJsonData?.page?.title || "Unknown"),
+      "",
+      "Website characters: " + websiteJsonText.length,
+      "Website tokens: " + tokens.length,
+      "Brief lines: " + results.length,
+      "Matched lines: " + matched,
+      "Missing / differs: " + issues,
+      "Extra website text groups: " + extra.length,
+      "Brand flags: " + brands.length,
+      "",
+      "RESULTS",
+      "=======",
+      ...results.map((r) => {
+        const differences = (r.seq || [])
+          .filter((e) => e.op !== "same")
+          .map((e) =>
+            (e.b || "∅") + " → " + (e.w || "∅")
+          )
+          .join("; ");
+
+        return [
+          "[" + r.status.toUpperCase() + "]",
+          r.seg,
+          differences
+        ].filter(Boolean).join("\n");
+      })
+    ].join("\n\n");
+
+    $("ocrLog").textContent = lastLog;
+
+    lastReport.websiteText = {
+      source: selectedWebsiteJson?.name || "",
+      url: websiteJsonData?.page?.url || "",
+      title: websiteJsonData?.page?.title || "",
+      characters: websiteJsonText.length,
+      tokens: tokens.length,
+      results: results.map((r) => ({
+        seg: r.seg,
+        status: r.status,
+        seq: r.seq,
+        numberIssue: r.numberIssue,
+        typoOnly: r.typoOnly,
+        caseOnly: r.caseOnly,
+        punctOnly: r.punctOnly
+      })),
+      extraDesign: results.extraDesign || [],
+      brandIssues: results.brandIssues || []
+    };
+
+    renderImageResults();
+
+    updateProgress(
+      100,
+      "Website Text QC completed. Review all differences against the source page."
+    );
+
+    // Also check links against the brief when brief links are available.
+    if (getBriefLinks().length) runLinkQc({ silent: true });
+
+    toast("Website Text QC completed.");
+
+  } catch (error) {
+    console.error("Website QC error:", error);
+
+    updateProgress(
+      0,
+      "Website QC failed: " + error.message
+    );
+
+    toast("Website Text QC failed.");
+  } finally {
+    workerBusy = false;
+    $("runWebsiteQc").disabled = !websiteJsonText;
+  }
+}
+
+$("runWebsiteQc").onclick = runWebsiteJsonQc;
+
       async function runImageQc() {
         if (workerBusy) return;
 
@@ -7136,7 +8158,7 @@ function verifyDifferences(workers, results, entries, onProgress) {
           return;
         }
 
-        let brief = $("briefCopy").value.trim();
+        let brief = cleanBriefForCompare($("briefCopy").value);
 
         if (!brief) {
           toast("Paste the approved brief copy first.");
@@ -7147,6 +8169,7 @@ function verifyDifferences(workers, results, entries, onProgress) {
         $("runOcr").disabled = true;
 
         currentResults = [];
+        resultsSource = "image";
         currentOcrTokens = [];
 
         images.forEach(function (x) {
@@ -7465,6 +8488,7 @@ console.log("[QC DEBUG] Verify DONE");
         let report = {
           createdAt: new Date().toISOString(),
           briefCopy: $("briefCopy").value,
+          briefLinks: getBriefLinks(),
           briefOnly: $("briefOnly").checked,
           images: images.map((x) => ({
             name: x.name,
@@ -7493,6 +8517,12 @@ console.log("[QC DEBUG] Verify DONE");
       $("clearAll").onclick = () => {
         if (!confirm("Clear all inputs, images, QC results and local workspace data?")) return;
         $("briefCopy").value = "";
+        $("briefLinks").value = "";
+        updateBriefLinksInfo();
+        linkQcItems = [];
+        renderLinkQc();
+        ["lqcStatBrief", "lqcStatOk", "lqcStatBad", "lqcStatLabel", "lqcStatExtra"].forEach((id) => ($(id).textContent = "0"));
+        $("linkQcStatus").textContent = "Import website JSON (links) and add brief links, then run Link QC.";
         $("linkOne").value = "";
         $("linkTwo").value = "";
         $("linkCompareResult").innerHTML = "";
@@ -7502,11 +8532,746 @@ console.log("[QC DEBUG] Verify DONE");
         reviewNotes = [];
         renderReviewNotes();
         localStorage.removeItem("qc_toolkit_local_v2");
+        selectedWebsiteJson = null;
+websiteJsonData = null;
+websiteJsonText = "";
+
+$("websiteJsonFile").value = "";
+$("websiteJsonInfo").textContent = "No website JSON selected.";
+$("websiteJsonPreview").value = "";
+$("runWebsiteQc").disabled = true;
+
+setAssetSourceMode("image");
         $("clearImages").click();
         updateProgress(0, "Workspace cleared. Add images and paste the approved brief to start again.");
       };
+      // ========================================
+      // LINK QC · BRIEF vs WEBSITE
+      // ========================================
+      let linkQcItems = [];
+      let linkQcFilter = "issues";
+      let linkQcReportText = "";
+
+      // ---- Brief links textarea: "Label | URL  ## Source" per line ----
+      function formatBriefLinks(list) {
+        return (list || [])
+          .map((l) => {
+            const label = (l.label || "").replace(/\s*\|\s*/g, " / ");
+            return (label ? label + " | " : "") + l.url + (l.source ? "  ## " + l.source : "");
+          })
+          .join("\n");
+      }
+
+      function parseBriefLinks(text) {
+        const out = [];
+        String(text || "")
+          .split(/\r?\n/)
+          .forEach((rawLine) => {
+            let line = rawLine.trim();
+            if (!line) return;
+            let source = "";
+            const parts = line.split(/\s+##\s+/);
+            if (parts.length > 1) {
+              source = parts.slice(1).join(" ").trim();
+              line = parts[0].trim();
+            }
+            let label = "";
+            let url = "";
+            const bar = line.lastIndexOf("|");
+            if (bar >= 0) {
+              label = line.slice(0, bar).trim();
+              url = line.slice(bar + 1).trim();
+            } else {
+              const found = findUrlsInText(line);
+              if (found.length) {
+                url = found[0];
+                label = line.replace(url, "").replace(/[\s:–—-]+$/, "").trim();
+              } else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(line)) {
+                url = line;
+              }
+            }
+            if (!url) return;
+            out.push({ label, url, source });
+          });
+        return out;
+      }
+
+      function getBriefLinks() {
+        return parseBriefLinks($("briefLinks").value);
+      }
+
+      function updateBriefLinksInfo() {
+        const n = getBriefLinks().length;
+        $("briefLinksSummary").textContent = "Approved brief links · " + n;
+        $("briefLinksInfo").textContent = n ? n + " brief link" + (n === 1 ? "" : "s") + " ready for Link QC." : 'No brief links yet. Import PPTX/DOCX with hyperlinks, or paste "Label | URL" lines.';
+      }
+
+      function setBriefLinks(list) {
+        $("briefLinks").value = formatBriefLinks(list);
+        updateBriefLinksInfo();
+        persistInputs();
+      }
+
+      $("briefLinks").addEventListener("input", updateBriefLinksInfo);
+
+      $("scanBriefLinks").onclick = () => {
+        const existing = getBriefLinks();
+        const found = findUrlsInText($("briefCopy").value);
+        let added = 0;
+        found.forEach((url) => {
+          if (existing.some((l) => l.url === url)) return;
+          existing.push({ label: "", url, source: "Brief text" });
+          added++;
+        });
+        setBriefLinks(existing);
+        toast(added ? added + " URL(s) detected in brief text." : "No new URLs found in brief text.");
+      };
+
+      // A brand-new brief should not inherit links from the previous one:
+      // pasting over the whole brief (or emptying it) resets the links to the URLs found in the new text.
+      $("briefCopy").addEventListener("paste", () => {
+        const el = $("briefCopy");
+        const before = el.value.trim();
+        setTimeout(() => {
+          const after = el.value;
+          // Treat it as a NEW brief when the old brief's opening text is no longer there.
+          const replaced = !before || !after.includes(before.slice(0, 60));
+          if (!replaced) return;
+          setBriefLinks(findUrlsInText(after).map((url) => ({ label: "", url, source: "Brief text" })));
+          linkQcItems = [];
+          renderLinkQc();
+          persistInputs();
+        }, 0);
+      });
+      $("briefCopy").addEventListener("input", () => {
+        if (!$("briefCopy").value.trim()) setBriefLinks([]);
+      });
+
+      $("clearBriefLinks").onclick = () => {
+        setBriefLinks([]);
+        toast("Brief links cleared.");
+      };
+
+      // ---- Normalisation ----
+      const TRACKING_PARAM = /^(utm_[a-z0-9_]+|gclid|gbraid|wbraid|fbclid|msclkid|dclid|yclid|igshid|mc_cid|mc_eid|_hsenc|_hsmi|hsa_[a-z]+|ref_src|ref|cmpid|cid|sfmc_[a-z_]+)$/i;
+
+      function lqcOptions() {
+        return {
+          tracking: $("lqcIgnoreTracking").checked,
+          hash: $("lqcIgnoreHash").checked,
+          loose: $("lqcIgnoreTrailing").checked,
+          query: $("lqcIgnoreQuery").checked,
+        };
+      }
+
+      // Returns { valid, key, pathKey, display }. key = full comparable identity, pathKey = host + path only.
+      function lqcNormalizeUrl(value, opts, baseUrl) {
+        let raw = String(value == null ? "" : value).trim();
+        if (!raw) return { valid: false, key: "", pathKey: "", display: "" };
+
+        if (/^mailto:/i.test(raw)) {
+          const addr = raw.slice(7).split("?")[0].trim().toLowerCase();
+          return { valid: !!addr, key: "mailto:" + addr, pathKey: "mailto:" + addr, display: "mailto:" + addr };
+        }
+        if (/^tel:/i.test(raw)) {
+          const num = raw.slice(4).replace(/[^\d+]/g, "");
+          return { valid: !!num, key: "tel:" + num, pathKey: "tel:" + num, display: "tel:" + num };
+        }
+        if (/^(javascript:|data:|blob:)/i.test(raw) || raw === "#") return { valid: false, key: "", pathKey: "", display: raw };
+
+        let abs = raw;
+        if (/^\/\//.test(raw)) {
+          abs = "https:" + raw;
+        } else if (!/^[a-z][a-z\d+.-]*:\/\//i.test(raw)) {
+          const looksLikeHost = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([\/?#]|$)/i.test(raw) && !/^\.{0,2}\//.test(raw);
+          if (looksLikeHost) abs = "https://" + raw;
+          else if (baseUrl) {
+            try {
+              abs = new URL(raw, baseUrl).href;
+            } catch (e) {
+              return { valid: false, key: "", pathKey: "", display: raw };
+            }
+          } else {
+            return { valid: false, key: "", pathKey: "", display: raw };
+          }
+        }
+
+        let u;
+        try {
+          u = new URL(abs);
+        } catch (e) {
+          return { valid: false, key: "", pathKey: "", display: raw };
+        }
+
+        let host = u.hostname.toLowerCase();
+        if (opts.loose) host = host.replace(/^www\./, "");
+        let path = u.pathname || "/";
+        try {
+          path = decodeURI(path);
+        } catch (e) {}
+        if (opts.loose) path = path.replace(/\/+$/, "");
+        else if (path === "/") path = "/";
+
+        let query = "";
+        if (!opts.query) {
+          const params = [];
+          u.searchParams.forEach((v, k) => {
+            if (opts.tracking && TRACKING_PARAM.test(k)) return;
+            params.push([k, v]);
+          });
+          params.sort((a, b) => (a[0] + "=" + a[1]).localeCompare(b[0] + "=" + b[1]));
+          query = params.map((p) => p[0] + "=" + p[1]).join("&");
+        }
+        const hash = opts.hash ? "" : u.hash;
+        const scheme = opts.loose ? "" : u.protocol + "//";
+        const pathKey = scheme + host + path;
+        const key = pathKey + (query ? "?" + query : "") + hash;
+        return { valid: true, key, pathKey, display: u.href };
+      }
+
+      function lqcNormalizeLabel(s) {
+        return String(s || "")
+          .normalize("NFKC")
+          .toLowerCase()
+          .replace(/[\u00a0\s]+/g, " ")
+          .replace(/[^\p{L}\p{N}\s]/gu, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function lqcLabelsAgree(a, b) {
+        if (!a || !b) return true; // nothing to compare
+        if (a === b) return true;
+        const short = a.length <= b.length ? a : b;
+        const long = a.length <= b.length ? b : a;
+        return short.length >= 3 && long.includes(short);
+      }
+
+      function lqcWebsiteLinks(opts) {
+        const base = websiteJsonData?.page?.url || "";
+        return extractWebsiteJsonLinks(websiteJsonData).map((w) => {
+          const n = lqcNormalizeUrl(w.url, opts, base);
+          const label = /^\(no link text\)$/i.test(w.text) ? "" : w.text;
+          return { ...w, text: label, norm: n, labelKey: lqcNormalizeLabel(label) };
+        });
+      }
+
+      // ---- Main comparison ----
+      function runLinkQc(options) {
+        const silent = !!(options && options.silent);
+
+        if (!websiteJsonData) {
+          if (!silent) toast("Import a website JSON file first.");
+          return;
+        }
+        const briefLinks = getBriefLinks();
+        if (!briefLinks.length) {
+          if (!silent) toast("Add brief links first (import PPTX/DOCX or paste them).");
+          $("linkQcStatus").textContent = "No brief links to check. Import PPTX/DOCX with hyperlinks or paste links into “Approved brief links”.";
+          return;
+        }
+
+        const opts = lqcOptions();
+        const website = lqcWebsiteLinks(opts);
+        const usedWebsite = new Set();
+        const items = [];
+
+        briefLinks.forEach((b, idx) => {
+          const bn = lqcNormalizeUrl(b.url, opts, "");
+          const bLabel = lqcNormalizeLabel(b.label);
+          const item = { kind: "", brief: b, briefNorm: bn.display || b.url, found: [], note: "" };
+
+          if (!bn.valid) {
+            item.kind = "invalid";
+            item.note = "Brief URL is not a valid web link — check the brief.";
+            items.push(item);
+            return;
+          }
+
+          // 1) Same URL on the website
+          const sameUrl = website.map((w, i) => ({ w, i })).filter((x) => x.w.norm.valid && x.w.norm.key === bn.key);
+          if (sameUrl.length) {
+            sameUrl.forEach((x) => usedWebsite.add(x.i));
+            item.found = sameUrl.map((x) => x.w);
+            const labelsKnown = sameUrl.filter((x) => x.w.labelKey);
+            const labelOk = !bLabel || !labelsKnown.length || labelsKnown.some((x) => lqcLabelsAgree(bLabel, x.w.labelKey));
+            if (labelOk) {
+              item.kind = "ok";
+              item.note = "URL found on website" + (sameUrl.length > 1 ? " (" + sameUrl.length + " places)" : "") + ".";
+            } else {
+              item.kind = "label";
+              item.note = "URL is correct but the link text on the website differs from the brief.";
+            }
+            items.push(item);
+            return;
+          }
+
+          // 2) Same link text, different URL  → wrong destination
+          const sameLabel = bLabel && bLabel.length >= 2 ? website.map((w, i) => ({ w, i })).filter((x) => x.w.labelKey && lqcLabelsAgree(bLabel, x.w.labelKey) && x.w.labelKey.length >= 2) : [];
+          if (sameLabel.length) {
+            sameLabel.forEach((x) => usedWebsite.add(x.i));
+            item.kind = "wrong";
+            item.found = sameLabel.map((x) => x.w);
+            const samePage = sameLabel.some((x) => x.w.norm.pathKey === bn.pathKey);
+            item.note = samePage ? "Same page, but parameters / query differ from the brief." : "Link text exists on the website but points to a different URL.";
+            items.push(item);
+            return;
+          }
+
+          // 3) Same page (host + path), different parameters and no label match
+          const samePage = website.map((w, i) => ({ w, i })).filter((x) => x.w.norm.valid && x.w.norm.pathKey === bn.pathKey);
+          if (samePage.length) {
+            samePage.forEach((x) => usedWebsite.add(x.i));
+            item.kind = "wrong";
+            item.found = samePage.map((x) => x.w);
+            item.note = "Same page found, but parameters / query differ from the brief.";
+            items.push(item);
+            return;
+          }
+
+          item.kind = "missing";
+          item.note = "Not found on the website.";
+          items.push(item);
+        });
+
+        // Website links that the brief does not mention
+        let extraCount = 0;
+        let ignored = 0;
+        {
+          const seen = new Map();
+          website.forEach((w, i) => {
+            if (usedWebsite.has(i)) return;
+            if (!w.norm.valid) {
+              ignored++;
+              return;
+            }
+            const k = w.norm.key;
+            if (!seen.has(k)) seen.set(k, { kind: "extra", brief: null, briefNorm: "", found: [], note: "Link is on the website but not in the brief." });
+            seen.get(k).found.push(w);
+          });
+          seen.forEach((v) => items.push(v));
+          extraCount = seen.size;
+        }
+
+        linkQcItems = items;
+
+        const count = (k) => items.filter((i) => i.kind === k).length;
+        $("lqcStatBrief").textContent = briefLinks.length;
+        $("lqcStatOk").textContent = count("ok");
+        $("lqcStatBad").textContent = count("wrong") + count("missing") + count("invalid");
+        $("lqcStatLabel").textContent = count("label");
+        $("lqcStatExtra").textContent = extraCount;
+
+        $("linkQcStatus").textContent = "Checked " + briefLinks.length + " brief link(s) against " + website.length + " website link(s)" + (ignored ? " · " + ignored + " non-web link(s) ignored (javascript:, #…)" : "") + ".";
+
+        renderLinkQc();
+        buildLinkQcReport();
+
+        lastReport.linkQc = {
+          source: selectedWebsiteJson?.name || "",
+          pageUrl: websiteJsonData?.page?.url || "",
+          options: opts,
+          summary: { brief: briefLinks.length, ok: count("ok"), wrong: count("wrong"), missing: count("missing"), invalid: count("invalid"), labelDiffers: count("label"), extraOnWebsite: extraCount },
+          items: items.map((i) => ({
+            status: i.kind,
+            briefLabel: i.brief ? i.brief.label : "",
+            briefUrl: i.brief ? i.brief.url : "",
+            briefSource: i.brief ? i.brief.source : "",
+            note: i.note,
+            website: i.found.map((w) => ({ text: w.text, url: w.url, type: w.type, region: w.region })),
+          })),
+        };
+
+        if (!silent) toast("Link QC completed.");
+      }
+
+      const LQC_LABELS = {
+        ok: ["OK", "good"],
+        label: ["LABEL DIFFERS", "warn"],
+        wrong: ["WRONG URL", "bad"],
+        missing: ["MISSING", "bad"],
+        invalid: ["INVALID", "bad"],
+        extra: ["NOT IN BRIEF", "warn"],
+      };
+
+      function lqcCardHtml(it) {
+            const [label, cls] = LQC_LABELS[it.kind] || [it.kind, "warn"];
+            const b = it.brief;
+            const title = b ? b.label || b.url : (it.found[0] && (it.found[0].text || it.found[0].url)) || "(link)";
+            const lines = [];
+            if (b) lines.push("<p><strong>Brief:</strong> " + esc(b.url) + (b.source ? ' <span class="muted">· ' + esc(b.source) + "</span>" : "") + "</p>");
+            if (b && b.label) lines.push("<p><strong>Brief text:</strong> " + esc(b.label) + "</p>");
+            it.found.slice(0, 6).forEach((w) => {
+              lines.push("<p><strong>Website:</strong> " + esc(w.url) + (w.text ? " — “" + esc(w.text) + "”" : "") + (w.region ? ' <span class="muted">· ' + esc(w.region) + "</span>" : "") + "</p>");
+            });
+            if (it.found.length > 6) lines.push('<p class="muted">+ ' + (it.found.length - 6) + " more…</p>");
+            return '<article class="result"><div class="resulthead"><strong>' + esc(title) + '</strong><span class="pill ' + cls + '">' + label + "</span></div><p>" + esc(it.note) + "</p>" + lines.join("") + "</article>";
+        }
+
+      function renderLinkQc() {
+        const mainItems = linkQcItems.filter((i) => i.kind !== "extra");
+        const extraItems = linkQcItems.filter((i) => i.kind === "extra");
+        $("lqcShowAll").classList.toggle("active", linkQcFilter === "all");
+        $("lqcShowIssues").classList.toggle("active", linkQcFilter === "issues");
+        $("lqcShowExtraTab").classList.toggle("active", linkQcFilter === "extra");
+        $("lqcExtraTabCount").textContent = extraItems.length;
+        $("lqcExtraTools").style.display = linkQcFilter === "extra" ? "" : "none";
+
+        if (!linkQcItems.length) {
+          $("linkQcResults").innerHTML = '<div class="empty">Link QC results will appear here.</div>';
+          return;
+        }
+
+        if (linkQcFilter === "extra") {
+          renderLinkQcExtras(extraItems);
+          return;
+        }
+
+        const list = linkQcFilter === "issues" ? mainItems.filter((i) => i.kind !== "ok") : mainItems;
+        if (!list.length) {
+          $("linkQcResults").innerHTML = '<div class="empty">All brief links match the website. 🎉</div>';
+          return;
+        }
+        $("linkQcResults").innerHTML = list.map(lqcCardHtml).join("");
+      }
+
+      let lqcHiddenRegions = new Set();
+      const lqcRegionOf = (it) => (it.found[0] && it.found[0].region) || "(no region)";
+
+      // "Not in brief" view: website links the brief does not mention, with region chips (hide nav / footer…).
+      function renderLinkQcExtras(extraItems) {
+        const regionCounts = {};
+        extraItems.forEach((it) => {
+          const r = lqcRegionOf(it);
+          regionCounts[r] = (regionCounts[r] || 0) + 1;
+        });
+        const regions = Object.keys(regionCounts).sort();
+        $("lqcRegionChips").innerHTML = regions.length > 1 ? '<span class="muted">Regions:</span>' + regions.map((r) => '<button class="btn' + (lqcHiddenRegions.has(r) ? "" : " active") + '" type="button" data-region="' + esc(r) + '">' + esc(r) + " · " + regionCounts[r] + "</button>").join("") : "";
+
+        const visible = extraItems.filter((it) => !lqcHiddenRegions.has(lqcRegionOf(it)));
+        $("lqcExtraCount").textContent = extraItems.length ? visible.length + " / " + extraItems.length + " link(s) shown" : "";
+
+        if (!extraItems.length) {
+          $("linkQcResults").innerHTML = '<div class="empty">No extra links — every website link is covered by the brief.</div>';
+          return;
+        }
+        $("linkQcResults").innerHTML = visible.length ? visible.map(lqcCardHtml).join("") : '<div class="empty">All regions are hidden — click a region above to show it.</div>';
+      }
+
+      $("lqcRegionChips").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-region]");
+        if (!btn) return;
+        const r = btn.getAttribute("data-region");
+        if (lqcHiddenRegions.has(r)) lqcHiddenRegions.delete(r);
+        else lqcHiddenRegions.add(r);
+        renderLinkQc();
+      });
+
+      $("lqcExtraCopy").onclick = async () => {
+        const extras = linkQcItems.filter((i) => i.kind === "extra" && !lqcHiddenRegions.has(lqcRegionOf(i)));
+        if (!extras.length) {
+          toast("No extra website links to copy.");
+          return;
+        }
+        const text = extras.map((it) => it.found.map((w) => (w.text ? w.text + " | " : "") + w.url + (w.region ? "  ## " + w.region : "")).join("\n")).join("\n");
+        try {
+          await navigator.clipboard.writeText(text);
+          toast("Extra links copied.");
+        } catch (e) {
+          toast("Could not copy.");
+        }
+      };
+
+      function buildLinkQcReport() {
+        const out = ["LINK QC · BRIEF vs WEBSITE", "==========================", "Page: " + (websiteJsonData?.page?.url || "Unknown"), ""];
+        linkQcItems.forEach((it, i) => {
+          const [label] = LQC_LABELS[it.kind] || [it.kind];
+          out.push("[" + label + "] " + (it.brief ? (it.brief.label ? it.brief.label + " → " : "") + it.brief.url : it.found[0]?.url || ""));
+          out.push("   " + it.note);
+          it.found.slice(0, 6).forEach((w) => out.push("   Website: " + w.url + (w.text ? "  (“" + w.text + "”)" : "")));
+          out.push("");
+        });
+        linkQcReportText = out.join("\n");
+        return linkQcReportText;
+      }
+
+      $("runLinkQc").onclick = () => runLinkQc();
+      $("lqcShowAll").onclick = () => {
+        linkQcFilter = "all";
+        renderLinkQc();
+      };
+      $("lqcShowExtraTab").onclick = () => {
+        linkQcFilter = "extra";
+        renderLinkQc();
+      };
+      $("lqcShowIssues").onclick = () => {
+        linkQcFilter = "issues";
+        renderLinkQc();
+      };
+      $("copyLinkQc").onclick = async () => {
+        if (!linkQcItems.length) {
+          toast("Run Link QC first.");
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(linkQcReportText);
+          toast("Link QC report copied.");
+        } catch (e) {
+          toast("Could not copy — select the results manually.");
+        }
+      };
+      ["lqcIgnoreTracking", "lqcIgnoreHash", "lqcIgnoreTrailing", "lqcIgnoreQuery"].forEach((id) =>
+        $(id).addEventListener("change", () => {
+          if (linkQcItems.length) runLinkQc({ silent: true });
+        }),
+      );
+
+
+      // ========================================
+      // SMART IMPORT · ONE-CLICK RUN · RESULT TABS
+      // ========================================
+      let briefSourceName = "";
+
+      // Drop the "SLIDE n" headers and "=====" rules that PPTX import adds — they are not copy.
+      function cleanBriefForCompare(text) {
+        return String(text || "")
+          .split(/\r?\n/)
+          .filter((l) => !/^\s*=+\s*$/.test(l) && !/^\s*SLIDE \d+\s*$/i.test(l))
+          // Leftover table separators ("text | | | |") are never real copy.
+          .map((l) => l.replace(/^(?:\s*\|)+\s*/, "").replace(/(?:\s*\|)+\s*$/, ""))
+          .filter((l) => l.trim())
+          .join("\n")
+          .trim();
+      }
+
+      function fmtNum(n) {
+        return Number(n || 0).toLocaleString();
+      }
+
+      // --- Smart drop: detect file type and load it automatically ---
+      async function smartImport(files) {
+        const list = Array.from(files || []);
+        if (!list.length) return;
+        const imgs = [];
+        let pptx = null,
+          docx = null,
+          json = null;
+        const skipped = [];
+        list.forEach((f) => {
+          const n = f.name.toLowerCase();
+          if (/\.pptx$/.test(n)) pptx = f;
+          else if (/\.docx$/.test(n)) docx = f;
+          else if (/\.json$/.test(n) || f.type === "application/json") json = f;
+          else if ((f.type || "").startsWith("image/") || /\.(png|jpe?g|webp|gif)$/.test(n)) imgs.push(f);
+          else skipped.push(f.name);
+        });
+
+        try {
+          if (pptx || docx) {
+            const f = pptx || docx;
+            toast("Reading " + f.name + "…");
+            let text = "",
+              links = [];
+            if (pptx) {
+              selectedPptxFile = pptx;
+              text = await extractPptxText(pptx);
+              links = extractedPptxLinks;
+              extractedPptxText = text;
+            } else {
+              selectedDocxFile = docx;
+              const r = await extractDocxText(docx);
+              text = r.text;
+              links = r.links;
+              extractedDocxText = text;
+            }
+            $("briefCopy").value = text;
+            setBriefLinks(links);
+            briefSourceName = f.name;
+            linkQcItems = [];
+            renderLinkQc();
+          }
+        } catch (err) {
+          console.error("Brief import error:", err);
+          toast("Could not read the brief file: " + err.message);
+        }
+
+        if (json) await importWebsiteJsonFile(json);
+        if (imgs.length) await addImages(imgs);
+        if (skipped.length) toast("Skipped unsupported file(s): " + skipped.join(", "));
+
+        persistInputs();
+        renderSmartChips();
+
+        // Website JSON + brief are fast to compare, so run straight away.
+        if ((pptx || docx || json) && websiteJsonData && ($("briefCopy").value.trim() || getBriefLinks().length)) {
+          await runAllQc({ auto: true });
+        }
+      }
+
+      $("smartPick").onclick = () => $("smartFiles").click();
+      $("smartFiles").addEventListener("change", async (e) => {
+        await smartImport(e.target.files);
+        e.target.value = "";
+      });
+      ["dragenter", "dragover"].forEach((ev) =>
+        $("smartDrop").addEventListener(ev, (e) => {
+          e.preventDefault();
+          $("smartDrop").classList.add("drag");
+        }),
+      );
+      ["dragleave", "drop"].forEach((ev) =>
+        $("smartDrop").addEventListener(ev, (e) => {
+          e.preventDefault();
+          $("smartDrop").classList.remove("drag");
+        }),
+      );
+      $("smartDrop").addEventListener("drop", (e) => smartImport(e.dataTransfer.files));
+
+      // --- Status chips (what is loaded) ---
+      function renderSmartChips() {
+        const brief = $("briefCopy").value.trim();
+        const nLinks = getBriefLinks().length;
+        const words = brief ? brief.split(/\s+/).length : 0;
+        const chips = [];
+        chips.push(brief || nLinks ? '<span class="chip ok"><span class="nm">📝 Brief · ' + esc(briefSourceName || "pasted text") + "</span> · " + fmtNum(words) + " words · " + nLinks + ' links <button type="button" data-clear="brief" title="Clear brief">✕</button></span>' : '<span class="chip none">📝 Brief — not loaded</span>');
+        chips.push(websiteJsonData ? '<span class="chip ok"><span class="nm">🌐 ' + esc(selectedWebsiteJson?.name || "Website JSON") + "</span> · " + fmtNum(extractWebsiteJsonLinks(websiteJsonData).length) + ' links <button type="button" data-clear="json" title="Clear website JSON">✕</button></span>' : '<span class="chip none">🌐 Website JSON — not loaded</span>');
+        chips.push(images.length ? '<span class="chip ok">🖼 ' + images.length + ' image' + (images.length === 1 ? "" : "s") + ' <button type="button" data-clear="images" title="Remove images">✕</button></span>' : '<span class="chip none">🖼 Images — none</span>');
+        const html = chips.join("");
+        if ($("smartChips").dataset.h !== html) {
+          $("smartChips").innerHTML = html;
+          $("smartChips").dataset.h = html;
+        }
+
+        const plan = [];
+        if (websiteJsonData && brief) plan.push("Text QC");
+        if (websiteJsonData && nLinks) plan.push("Link QC");
+        if (!websiteJsonData && images.length && brief) plan.push("Image text QC (OCR)");
+        let hint = plan.length ? "Will run: " + plan.join(" + ") : "Add a brief plus website JSON or images to start.";
+        if (websiteJsonData && images.length) hint += " · images are skipped while website JSON is loaded";
+        if ($("runAllHint").textContent !== hint) $("runAllHint").textContent = hint;
+        $("filesSummary").textContent = "Files & manual import" + (images.length ? " · " + images.length + " image(s)" : "");
+      }
+
+      $("smartChips").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-clear]");
+        if (!b) return;
+        const what = b.getAttribute("data-clear");
+        if (what === "brief") {
+          $("briefCopy").value = "";
+          briefSourceName = "";
+          setBriefLinks([]);
+          linkQcItems = [];
+          renderLinkQc();
+          persistInputs();
+        } else if (what === "json") {
+          $("clearWebsiteJson").click();
+        } else if (what === "images") {
+          $("clearImages").click();
+        }
+        renderSmartChips();
+      });
+      $("briefCopy").addEventListener("input", () => {
+        if (!$("briefCopy").value.trim()) briefSourceName = "";
+        renderSmartChips();
+      });
+      $("briefLinks").addEventListener("input", renderSmartChips);
+      setInterval(renderSmartChips, 700);
+
+      $("toggleAdvImport").onclick = () => {
+        const hide = !$("briefSourceTabs").classList.contains("hidden");
+        $("briefSourceTabs").classList.toggle("hidden", hide);
+        $("assetSourceTabs").classList.toggle("hidden", hide);
+        $("filesAdvanced").open = !hide;
+        $("toggleAdvImport").classList.toggle("active", !hide);
+      };
+
+      // --- One button: run whatever has enough data ---
+      async function runAllQc(opts) {
+        const auto = !!(opts && opts.auto);
+        const brief = $("briefCopy").value.trim();
+        const nLinks = getBriefLinks().length;
+        const hasJson = !!websiteJsonData;
+        const hasImgs = images.length > 0;
+
+        if (!brief && !nLinks) {
+          toast("Add a brief first (drop a PPTX/DOCX or paste text).");
+          return;
+        }
+        if (!hasJson && !hasImgs) {
+          toast("Add website JSON or images to check against the brief.");
+          return;
+        }
+
+        if (hasJson) {
+          if (brief) await runWebsiteJsonQc();
+          else runLinkQc({ silent: true });
+          const linkIssues = Number($("lqcStatBad").textContent) + Number($("lqcStatLabel").textContent);
+          const textIssues = Number($("statIssues").textContent) + Number($("absentCount").textContent);
+          setResultTab(brief ? (linkIssues && !textIssues ? "links" : "text") : "links");
+          if (hasImgs && !auto) toast("Website JSON is loaded, so images were skipped. Remove the JSON to run image OCR.");
+        } else {
+          if (!brief) {
+            toast("Image QC needs the brief text.");
+            return;
+          }
+          await runImageQc();
+          setResultTab("text");
+        }
+      }
+      $("runAllQc").onclick = () => runAllQc();
+
+      // --- Result tabs + summary ---
+      function setResultTab(name) {
+        ["links", "text", "images", "tools"].forEach((n) => {
+          const pane = $("pane" + n.charAt(0).toUpperCase() + n.slice(1));
+          if (pane) pane.classList.toggle("hidden", n !== name);
+        });
+        document.querySelectorAll("#resultTabs button[data-pane]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-pane") === name));
+      }
+      $("resultTabs").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-pane]");
+        if (b) setResultTab(b.getAttribute("data-pane"));
+      });
+
+      function updateResultSummary() {
+        const n = (id) => Number($(id).textContent) || 0;
+        const linkRan = n("lqcStatBrief") > 0;
+        const linkIssues = n("lqcStatBad") + n("lqcStatLabel");
+        const textRan = n("statMatched") + n("statIssues") + n("absentCount") > 0;
+        const absent = n("absentCount");
+        const textIssues = n("statIssues") + absent;
+        const textParts = [n("statIssues") ? n("statIssues") + " differ" : "", absent ? absent + " missing" : ""].filter(Boolean).join(" · ");
+        const extra = n("statExtra");
+        const brand = n("statBrand");
+        const chips = [];
+        if (linkRan) chips.push('<button class="chip ' + (linkIssues ? "bad" : "ok") + '" type="button" data-go="links">🔗 Links · ' + (linkIssues ? linkIssues + " issue(s)" : "all OK") + "</button>");
+        if (textRan) chips.push('<button class="chip ' + (textIssues ? "bad" : "ok") + '" type="button" data-go="text">📝 Text · ' + (textIssues ? textParts : "all match") + (extra ? " · " + extra + " extra" : "") + "</button>");
+        if (brand) chips.push('<button class="chip warn" type="button" data-go="text">🏷 ' + brand + " brand flag(s)</button>");
+        const html = chips.length ? chips.join("") : '<span class="chip none">No results yet — drop your files and press Run QC</span>';
+        if ($("resultSummary").dataset.h !== html) {
+          $("resultSummary").innerHTML = html;
+          $("resultSummary").dataset.h = html;
+        }
+        const setBadge = (id, count, cls) => {
+          const el = $(id);
+          el.textContent = count;
+          el.className = "badge" + (count ? " " + cls : "");
+        };
+        setBadge("tabBadgeLinks", linkRan ? linkIssues : 0, "bad");
+        setBadge("tabBadgeText", textRan ? textIssues : 0, "bad");
+      }
+      $("resultSummary").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-go]");
+        if (b) setResultTab(b.getAttribute("data-go"));
+      });
+      const summaryObserver = new MutationObserver(updateResultSummary);
+      ["lqcStatBrief", "lqcStatBad", "lqcStatLabel", "statMatched", "statIssues", "absentCount", "statExtra", "statBrand"].forEach((id) => summaryObserver.observe($(id), { childList: true, characterData: true, subtree: true }));
+
       restoreInputs();
+      updateBriefLinksInfo();
       renderQueue();
+      renderSmartChips();
+      updateResultSummary();
     </script>
   </body>
 </html>
