@@ -1,0 +1,186 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 360px;
+  margin: 0;
+  background: #15171d;
+  color: #e9edf2;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+
+.app {
+  padding: 18px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: #55bdb5;
+  color: #101719;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.header h1 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.header p {
+  margin: 0;
+  color: #8e9aa8;
+  font-size: 11px;
+}
+
+.page-info {
+  padding: 12px;
+  margin-bottom: 14px;
+  background: #20242d;
+  border: 1px solid #303641;
+}
+
+.section-label {
+  margin-bottom: 8px;
+  color: #55bdb5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.page-title {
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.page-url {
+  margin-top: 6px;
+  color: #8e9aa8;
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+button {
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.primary-btn {
+  background: #55bdb5;
+  color: #101719;
+}
+
+.primary-btn:hover:not(:disabled) {
+  background: #70d0c8;
+}
+
+.primary-btn:disabled {
+  cursor: wait;
+}
+
+.btn-icon {
+  margin-right: 7px;
+  font-size: 15px;
+}
+
+.status {
+  margin-top: 12px;
+  padding: 10px;
+  background: #20242d;
+  color: #aeb8c4;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.status.success {
+  color: #77d6a5;
+}
+
+.status.error {
+  color: #ff8585;
+}
+
+.results {
+  margin-top: 18px;
+}
+
+.hidden {
+  display: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stat {
+  padding: 12px;
+  background: #20242d;
+  border: 1px solid #303641;
+}
+
+.stat strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #55bdb5;
+  font-size: 22px;
+}
+
+.stat span {
+  color: #9ca8b5;
+  font-size: 10px;
+}
+
+.result-note {
+  margin: 10px 0;
+  color: #aeb8c4;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.secondary-btn {
+  background: #303641;
+  color: #e9edf2;
+  border: 1px solid #46515e;
+}
+
+.secondary-btn:hover:not(:disabled) {
+  background: #3b4552;
+}
+
+footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #303641;
+  color: #778391;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}

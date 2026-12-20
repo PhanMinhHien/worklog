@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QC Page Content Collector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand-mark">QC</div>
+      <div>
+        <h1>Page Content Collector</h1>
+        <p>DOM extraction · Version 1.1</p>
+      </div>
+    </header>
+
+    <section class="page-info">
+      <div class="section-label">CURRENT PAGE</div>
+      <div id="pageTitle" class="page-title">Loading page...</div>
+      <div id="pageUrl" class="page-url"></div>
+    </section>
+
+    <button id="collectBtn" class="primary-btn">
+      <span class="btn-icon">↻</span>
+      Collect Page Content
+    </button>
+
+    <div id="status" class="status" aria-live="polite">
+      Ready to collect page content.
+    </div>
+
+    <section id="results" class="results hidden">
+      <div class="section-label">COLLECTION RESULTS</div>
+
+      <div class="stats">
+        <div class="stat">
+          <strong id="textCount">0</strong>
+          <span>Text elements</span>
+        </div>
+        <div class="stat">
+          <strong id="charCount">0</strong>
+          <span>Characters</span>
+        </div>
+        <div class="stat">
+  <strong id="linkCount">0</strong>
+  <span>Links / CTAs</span>
+</div>
+        <div class="stat">
+          <strong id="imageCount">0</strong>
+          <span>Images</span>
+        </div>
+        <div class="stat">
+          <strong id="regionCount">0</strong>
+          <span>Page regions</span>
+        </div>
+        
+      </div>
+
+      <div id="resultNote" class="result-note"></div>
+
+      <button id="downloadBtn" class="secondary-btn" disabled>
+        ↓ Download JSON
+      </button>
+    </section>
+
+    <footer>
+      Text is collected directly from the rendered webpage.
+      OCR is not used.
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
