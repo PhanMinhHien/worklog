@@ -3599,7 +3599,9 @@ if (numberedPrefix) {
 
 if (!line) return;
 
-if (_briefSkipRe.test(line) || /^(?:https?:\/\/|www\.)\S+$/i.test(line) || /^[\[{<].*[\]}>]$/.test(line)) {
+// Designer notes: a whole line in round brackets "(Please use christmas image)" or an instruction
+// "Please use Cloud Connect as image for the banner here" is not copy.
+if (_briefSkipRe.test(line) || /^(?:https?:\/\/|www\.)\S+$/i.test(line) || /^[\[{<].*[\]}>]$/.test(line) || /^\(.*\)$/.test(line) || /^please\s+(?:use|add|insert|replace|change|make|note|check|keep)\b/i.test(line)) {
   ignored.push(line);
   return;
 }
@@ -3608,6 +3610,9 @@ var m = line.match(_briefLabelRe);
 
             if (m) {
               var rest = line.slice(m[0].length).trim();
+
+              // A button/CTA label followed by a note in brackets: "CTA: Anmäl dig här ( campaign name )"
+              if (/^(?:[-*•·]\s*)?(?:\d+[.)]\s*)?(?:cta|call to action|button|btn|knap|knapp|knaptekst|knapptext|schaltfläche|painike)/i.test(m[0])) rest = rest.replace(/\s*\([^()]*\)\s*$/, "").trim();
 
               ignored.push(m[0].replace(/[\s:|–—-]+$/, "").trim() || line);
 
@@ -4260,7 +4265,18 @@ console.log("[COMPARE DEBUG] SEGMENT DONE", {
             a.bOps.filter(function (x) {
               return x === "typo";
             }).length;
-          if (hitCount / n < 0.5 || (n <= 2 && (hitCount < n || okCount === 0))) {
+          // A short line (button, heading) whose only hits are tiny filler words ("med", "i", "och") found
+          // somewhere else is not a copy of that line: "Var med i tävlingen" must not be "matched" on
+          // "...tillsammans med oss i...". Such a line is missing, unless a same-length design line resembles it.
+          var onlyFillerHits =
+            n <= 4 &&
+            hitCount < n &&
+            B.filter(function (t, bi) {
+              return a.bOps[bi] === "ok" || a.bOps[bi] === "typo";
+            }).every(function (t) {
+              return t.length <= 3;
+            });
+          if (hitCount / n < 0.5 || onlyFillerHits || (n <= 2 && (hitCount < n || okCount === 0))) {
             // Short lines (buttons, headings): compare word by word against a design line of the same
             // length, so "Register Today" vs the button "Register Now" shows as a change — but "Learn more"
             // is never matched into a long sentence that happens to start with "Learn".
