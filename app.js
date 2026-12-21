@@ -4294,7 +4294,7 @@ function renderDashboardTasks() {
   const tasks = state.tasks
     .filter((t) => t.status !== STATUS.ARCHIVED)
     .sort((a, b) => dateValue(b.updatedAt || b.createdAt) - dateValue(a.updatedAt || a.createdAt))
-    .slice(0, 5);
+    .slice(0, 10);
   $("dashboardTasks").innerHTML = tasks.length ? tasks.map((t) => renderTask(t, true)).join("") : `<div class="empty-state"><div class="empty-title">No tasks yet</div><div class="empty-text">Create your first task to get started.</div></div>`;
 }
 
@@ -4348,7 +4348,7 @@ function renderRecentActivity() {
   const acts = state.activities
     .filter((a) => getTask(a.taskId))
     .sort(sortNewest)
-    .slice(0, 8);
+    .slice(0, 50);
   $("recentActivityList").innerHTML = acts.length
     ? acts
         .map((a) => {
