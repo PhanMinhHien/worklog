@@ -162,15 +162,19 @@ function convertHTML(source) {
       '[id^="mod18-limg3-"]',
       '[id^="mod18-rimg2-"]',
       '[id^="mod18-Rightimg3-"]',
-      '[id^="mod65050-txtRimgL-logo"]',
-      '[id^="module6-5050txtLimgR-logo"]',
+      
       '[id^="mod18_left_price_"]',
       '[id^="mod18-Righttext2-"]',
       '[id^="module-2productBCpoints"]',
 
       '[id^="mod18-Rightlogo-"]',
     ];
-
+// Elements that should be removed individually,
+// without removing their parent table row.
+const hiddenElementSelectors = [
+  '[id^="mod65050-txtRimgL-logo"]',
+      '[id^="module6-5050txtLimgR-logo"]',
+];
     const rowsToRemove = new Set();
 
     // Find rows by their specific module 18 element IDs.
@@ -195,6 +199,23 @@ function convertHTML(source) {
         }
       });
     });
+    // Remove specific hidden elements only.
+hiddenElementSelectors.forEach((selector) => {
+  doc.querySelectorAll(selector).forEach((element) => {
+    const hasHiddenDescendant = [
+      ...element.querySelectorAll("td[style], th[style]"),
+    ].some((cell) => cell.style.display === "none");
+
+    const isHidden =
+      element.style.display === "none" ||
+      hasHiddenDescendant;
+
+    if (isHidden) {
+      element.remove();
+      removedHiddenRows++;
+    }
+  });
+});
 
     // Find the specific hidden 15px spacer row.
     doc.querySelectorAll('tr > td[height="15"]').forEach((cell) => {
