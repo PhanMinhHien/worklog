@@ -199,18 +199,10 @@ const hiddenElementSelectors = [
         }
       });
     });
-    // Remove specific hidden elements only.
+  // Remove specific hidden elements only.
 hiddenElementSelectors.forEach((selector) => {
   doc.querySelectorAll(selector).forEach((element) => {
-    const hasHiddenDescendant = [
-      ...element.querySelectorAll("td[style], th[style]"),
-    ].some((cell) => cell.style.display === "none");
-
-    const isHidden =
-      element.style.display === "none" ||
-      hasHiddenDescendant;
-
-    if (isHidden) {
+    if (element.style.display === "none") {
       element.remove();
       removedHiddenRows++;
     }
