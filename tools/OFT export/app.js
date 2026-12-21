@@ -173,7 +173,7 @@ function convertHTML(source) {
 // without removing their parent table row.
 const hiddenElementSelectors = [
   '[id^="mod65050-txtRimgL-logo"]',
-      '[id^="module6-5050txtLimgR-logo"]',
+  '[id^="module6-5050txtLimgR-logo-"]',
 ];
     const rowsToRemove = new Set();
 
