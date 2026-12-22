@@ -431,15 +431,21 @@
       }
       /* Page map (website mode): snapshot of the page with QC status laid over it */
       .pm-layout { display: block; }
-      .pm-layout.has-map { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 14px; align-items: start; }
+      .pm-layout.has-map { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 34vw, 520px); gap: 14px; align-items: start; }
       .pm-dock { position: sticky; top: 10px; max-height: calc(100vh - 24px); overflow: auto; }
-      @media (max-width: 1180px) {
+      @media (max-width: 1000px) {
         .pm-layout.has-map { display: block; }
         .pm-dock { display: none; }
       }
       .pm { border: 1px solid var(--line); border-radius: 9px; background: #081625; padding: 8px; }
       .pm-head { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 10px; color: var(--muted); margin-bottom: 6px; }
       .pm-head i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px; vertical-align: middle; border: 1.5px solid; }
+      .wd del, .wd ins { padding: 0 1px; }
+      .pm-enlarge { margin-left: auto; padding: 3px 8px; font-size: 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; }
+      .pm-enlarge:hover { background: #ffffff14; }
+      .pm-modal { position: fixed; inset: 0; z-index: 60; background: #000c; overflow: auto; padding: 18px; display: flex; justify-content: center; }
+      .pm-modal-inner { width: min(960px, 96vw); }
+      .pm-modal .pm-stage { max-width: 100%; }
       .pm-hint { font-size: 10px; color: var(--muted); margin: 0 0 6px; }
       .pm-warn { font-size: 11px; color: var(--yellow); background: #3a2d0d; border: 1px solid #7a5d16; border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; line-height: 1.4; }
       .pm-stage { position: relative; line-height: 0; background: #fff; border-radius: 4px; overflow: hidden; }
@@ -1058,9 +1064,9 @@
               <!-- Smart drop: brief (pptx/docx), website JSON and images in one place -->
               <div class="smartdrop" id="smartDrop">
                 <strong>Drop your files here</strong>
-                <span class="hint">Brief (.pptx / .docx) · Website JSON · Images — the type is detected automatically</span>
+                <span class="hint">Brief (.pptx / .docx) · Website PDF or JSON · Images — the type is detected automatically</span>
                 <div style="margin-top: 10px"><button class="btn" id="smartPick" type="button">Choose files</button></div>
-                <input class="hidden" id="smartFiles" type="file" multiple accept=".pptx,.docx,.json,application/json,image/*" />
+                <input class="hidden" id="smartFiles" type="file" multiple accept=".pptx,.docx,.json,application/json,.pdf,application/pdf,image/*" />
               </div>
               <div class="chips" id="smartChips"></div>
               <div class="toolbar">
@@ -2387,7 +2393,9 @@ function extractWebsiteJsonLinks(data) {
     return {
       number: index + 1,
       text: item.text || "(No link text)",
-      url: item.url || "",
+      // Email links are tracking redirects. When the collector resolved them, compare the real destination.
+      url: item.finalUrl || item.url || "",
+      trackingUrl: item.finalUrl && item.finalUrl !== item.url ? item.url : "",
       tag: item.tag || "",
       type: item.type || "link",
       source: item.source || "",
@@ -2780,6 +2788,7 @@ function pageMapHtml(model, compact) {
     '</span><span><i style="border-color:#a78bfa;background:#a78bfa40"></i>Extra · ' +
     model.counts.extra +
     "</span>" +
+    (compact ? '<button type="button" class="pm-enlarge" title="Open the page map full size (Esc to close)">⤢ Enlarge</button>' : "") +
     (compact ? "" : '<span><i style="border-color:#55d69a88;background:#55d69a18"></i>OK</span>') +
     '</div><p class="pm-hint">Click a mark to open its card. Click a card to find it here.' +
     (compact ? "" : " Dashed red bands show where missing text should be.") +
@@ -2853,10 +2862,36 @@ function pmVisible(el) {
   return el && el.offsetParent !== null;
 }
 
+function closePageMapModal() {
+  document.getElementById("pmModal")?.remove();
+}
+
+function openPageMapModal() {
+  if (!pageMapModel) return;
+  closePageMapModal();
+  const modal = document.createElement("div");
+  modal.id = "pmModal";
+  modal.className = "pm-modal";
+  modal.innerHTML = '<div class="pm-modal-inner"><button type="button" class="pm-enlarge" data-close="1" style="margin:0 0 8px auto;display:block">✕ Close</button>' + pageMapHtml(pageMapModel, false) + "</div>";
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal || e.target.dataset.close) closePageMapModal();
+  });
+  document.body.appendChild(modal);
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closePageMapModal();
+});
+
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".pm-enlarge") && !e.target.dataset.close) openPageMapModal();
+});
+
 // Mark on the map → its card
 document.addEventListener("click", (e) => {
   const box = e.target.closest(".pm-box");
   if (!box || resultsSource !== "website") return;
+  closePageMapModal();
   const kind = box.dataset.kind;
   const ri = (box.dataset.ri || "").split(" ").filter(Boolean)[0];
   const xi = (box.dataset.xi || "").split(" ").filter(Boolean)[0];
@@ -7834,6 +7869,26 @@ function verifyDifferences(workers, results, entries, onProgress) {
       function renderReviewNotes() {
         $("reviewNotes").innerHTML = reviewNotes.length ? reviewNotes.map((n, i) => `<article class="result"><div class="resulthead"><strong>${esc(n.title)}</strong><span class="pill ${n.kind === "missing" ? "bad" : "warn"}">${esc(n.kindLabel)}</span></div><p>${esc(n.text)}</p></article>`).join("") : '<div class="empty">No review notes generated yet.</div>';
       }
+      // One changed word: show the part that is shared as plain text and mark only the characters that
+      // differ (a missing comma, a hyphen), instead of striking the whole word.
+      function pairDiffHtml(b, w) {
+        b = String(b == null ? "" : b);
+        w = String(w == null ? "" : w);
+        if (b && w) {
+          const n = Math.min(b.length, w.length);
+          let p = 0;
+          while (p < n && b[p] === w[p]) p++;
+          let q = 0;
+          while (q < n - p && b[b.length - 1 - q] === w[w.length - 1 - q]) q++;
+          if (p + q > 0 && p + q >= Math.ceil(n / 2)) {
+            const mb = b.slice(p, b.length - q);
+            const mw = w.slice(p, w.length - q);
+            return '<span class="wd">' + esc(b.slice(0, p)) + (mb ? "<del>" + esc(mb) + "</del>" : "") + (mw ? "<ins>" + esc(mw) + "</ins>" : "") + esc(b.slice(b.length - q)) + "</span>";
+          }
+        }
+        return "<del>" + esc(b || "∅") + "</del> <ins>" + esc(w || "∅") + "</ins>";
+      }
+
       function renderImageResults() {
         let extra = currentResults.extraDesign || [],
           brands = currentResults.brandIssues || [];
@@ -7893,7 +7948,7 @@ function verifyDifferences(workers, results, entries, onProgress) {
           });
 
           let label = hasUncertainty ? "OCR reading uncertain · Review" : r.numberIssue ? "Number / date / price differs" : r.caseOnly ? "Capitalisation differs" : r.punctOnly ? "Punctuation differs" : r.typoOnly ? "Possible typo" : hasWarning && changes.length === 0 ? "Review warning" : "Differs from brief";
-          let line = seq.map((e) => (e.op === "same" ? `<span>${esc(e.b || "")}</span>` : `<del>${esc(e.b || "∅")}</del> <ins>${esc(e.w || "∅")}</ins>`)).join(" ");
+          let line = seq.map((e) => (e.op === "same" ? `<span>${esc(e.b || "")}</span>` : pairDiffHtml(e.b, e.w))).join(" ");
           rows.push(
             `<article class="result qc-result-card" data-result-index="${i}" title="${isWeb ? "Click to show this on the page map" : "Click to inspect this issue in the image"}"><div class="resulthead"><strong>${esc(r.seg)}</strong><span class="pill ${cls}">${esc(label)}</span></div><p>${r.status === "missing" ? (r.note ? esc(r.note) : isWeb ? "This brief line was not found in the website text." : "No suitable text line was found in the OCR output.") : `${isWeb ? "Website text" : "Image " + (Number(r.img || 0) + 1)} · ${changes.length} difference(s)${r.secondCopy ? " · second copy" : ""}`}</p>${line ? `<div class="diffline">${line}</div>` : ""}${
               hasUncertainty ? `<p class="muted">OCR confidence is low for one or more mismatched words. Please verify the original image before treating this as a real content difference.</p>` : ""
@@ -9234,7 +9289,7 @@ setAssetSourceMode("image");
       };
 
       // ---- Normalisation ----
-      const TRACKING_PARAM = /^(utm_[a-z0-9_]+|gclid|gbraid|wbraid|fbclid|msclkid|dclid|yclid|igshid|mc_cid|mc_eid|_hsenc|_hsmi|hsa_[a-z]+|ref_src|ref|cmpid|cid|sfmc_[a-z_]+)$/i;
+      const TRACKING_PARAM = /^(utm_[a-z0-9_]+|gclid|gbraid|wbraid|fbclid|msclkid|dclid|yclid|igshid|mc_cid|mc_eid|_hsenc|_hsmi|hsa_[a-z]+|ref_src|ref|cmpid|cid|sfmc_[a-z_]+|mkt_[a-z0-9_]+|elq[a-z0-9_]*|_bta_[a-z]+|_ga|_gl|vero_id|oly_enc_id|oly_anon_id|__s|_kx)$/i;
 
       function lqcOptions() {
         return {
@@ -9443,7 +9498,41 @@ setAssetSourceMode("image");
         $("lqcStatLabel").textContent = count("label");
         $("lqcStatExtra").textContent = extraCount;
 
-        $("linkQcStatus").textContent = "Checked " + briefLinks.length + " brief link(s) against " + website.length + " website link(s)" + (ignored ? " · " + ignored + " non-web link(s) ignored (javascript:, #…)" : "") + ".";
+        // Links that are all redirects through one tracking host cannot be compared with the brief's real URLs.
+        let trackingWarning = "";
+        {
+          const unresolved = website.filter((w) => w.norm.valid && !w.trackingUrl && /^https?:/i.test(w.url));
+          const hostCount = new Map();
+          unresolved.forEach((w) => {
+            try {
+              const h = new URL(w.url).hostname;
+              hostCount.set(h, (hostCount.get(h) || 0) + 1);
+            } catch (e) {}
+          });
+          let topHost = "",
+            topN = 0;
+          hostCount.forEach((n, h) => {
+            if (n > topN) {
+              topN = n;
+              topHost = h;
+            }
+          });
+          const briefHosts = new Set(
+            briefLinks.map((b) => {
+              try {
+                return new URL(b.url).hostname;
+              } catch (e) {
+                return "";
+              }
+            }),
+          );
+          if (topN >= 5 && topN >= 0.6 * website.length && !briefHosts.has(topHost)) {
+            trackingWarning = " ⚠ " + topN + " of " + website.length + " website links go through " + topHost + " (a tracking redirect), so their real destination is not in the data and cannot match the brief. Capture the page again with “Resolve tracking links” on (collector 1.6.0+).";
+          }
+        }
+
+        $("linkQcStatus").textContent = "Checked " + briefLinks.length + " brief link(s) against " + website.length + " website link(s)" + (ignored ? " · " + ignored + " non-web link(s) ignored (javascript:, #…)" : "") + "." + trackingWarning;
+        if (trackingWarning && !silent) toast("Website links are tracking redirects — see the Links tab.");
 
         renderLinkQc();
         buildLinkQcReport();
@@ -9483,7 +9572,7 @@ setAssetSourceMode("image");
             if (b) lines.push("<p><strong>Brief:</strong> " + esc(b.url) + (b.source ? ' <span class="muted">· ' + esc(b.source) + "</span>" : "") + "</p>");
             if (b && b.label) lines.push("<p><strong>Brief text:</strong> " + esc(b.label) + "</p>");
             it.found.slice(0, 6).forEach((w) => {
-              lines.push("<p><strong>Website:</strong> " + esc(w.url) + (w.text ? " — “" + esc(w.text) + "”" : "") + (w.region ? ' <span class="muted">· ' + esc(w.region) + "</span>" : "") + "</p>");
+              lines.push("<p><strong>Website:</strong> " + esc(w.url) + (w.text ? " — “" + esc(w.text) + "”" : "") + (w.region ? ' <span class="muted">· ' + esc(w.region) + "</span>" : "") + (w.trackingUrl ? ' <span class="muted">· resolved from tracking link</span>' : "") + "</p>");
             });
             if (it.found.length > 6) lines.push('<p class="muted">+ ' + (it.found.length - 6) + " more…</p>");
             return '<article class="result"><div class="resulthead"><strong>' + esc(title) + '</strong><span class="pill ' + cls + '">' + label + "</span></div><p>" + esc(it.note) + "</p>" + lines.join("") + "</article>";
@@ -9723,7 +9812,7 @@ setAssetSourceMode("image");
         const words = brief ? brief.split(/\s+/).length : 0;
         const chips = [];
         chips.push(brief || nLinks ? '<span class="chip ok"><span class="nm">📝 Brief · ' + esc(briefSourceName || "pasted text") + "</span> · " + fmtNum(words) + " words · " + nLinks + ' links <button type="button" data-clear="brief" title="Clear brief">✕</button></span>' : '<span class="chip none">📝 Brief — not loaded</span>');
-        chips.push(websiteJsonData ? '<span class="chip ok"><span class="nm">🌐 ' + esc(selectedWebsiteJson?.name || "Website JSON") + "</span> · " + fmtNum(extractWebsiteJsonLinks(websiteJsonData).length) + ' links <button type="button" data-clear="json" title="Clear website JSON">✕</button></span>' : '<span class="chip none">🌐 Website JSON — not loaded</span>');
+        chips.push(websiteJsonData ? '<span class="chip ok"><span class="nm">🌐 ' + esc(selectedWebsiteJson?.name || "Website JSON") + "</span> · " + fmtNum(extractWebsiteJsonLinks(websiteJsonData).length) + " links" + (pageSnapshot ? " · page picture ✓" : " · no picture") + ' <button type="button" data-clear="json" title="Clear website JSON">✕</button></span>' : '<span class="chip none">🌐 Website PDF / JSON — not loaded</span>');
         chips.push(images.length ? '<span class="chip ok">🖼 ' + images.length + ' image' + (images.length === 1 ? "" : "s") + ' <button type="button" data-clear="images" title="Remove images">✕</button></span>' : '<span class="chip none">🖼 Images — none</span>');
         const html = chips.join("");
         if ($("smartChips").dataset.h !== html) {

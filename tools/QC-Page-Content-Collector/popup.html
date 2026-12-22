@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,7 +12,7 @@
       <div class="brand-mark">QC</div>
       <div>
         <h1>Page Content Collector</h1>
-        <p>Page capture · Version 1.4.0</p>
+        <p>Version 1.7.1</p>
       </div>
     </header>
 
@@ -23,73 +22,55 @@
       <div id="pageUrl" class="page-url"></div>
     </section>
 
-    <button id="collectBtn" class="primary-btn">
-      <span class="btn-icon">↻</span>
-      Collect Page Content
-    </button>
+    <div class="section-label">SAVE AS</div>
+    <div class="format-chips" role="group" aria-label="Export format">
+      <button type="button" class="format-chip active" data-format="pdf">
+        <strong>PDF</strong>
+        <span>Page + data</span>
+      </button>
+      <button type="button" class="format-chip" data-format="png">
+        <strong>PNG</strong>
+        <span>Picture only</span>
+      </button>
+      <button type="button" class="format-chip" data-format="both">
+        <strong>Both</strong>
+        <span>PDF + PNG</span>
+      </button>
+    </div>
+    <input type="hidden" id="exportFormat" value="pdf">
 
-    <label class="format-picker" for="exportFormat">
-      <span class="section-label">EXPORT FORMAT</span>
-      <select id="exportFormat">
-        <option value="png">Full-page PNG</option>
-        <option value="pdf">Searchable PDF (continuous page)</option>
-        <option value="both">PNG + Searchable PDF</option>
-      </select>
+    <label class="option-row" for="resolveLinks">
+      <input type="checkbox" id="resolveLinks" checked>
+      <span>
+        <strong>Resolve tracking links</strong>
+        <em>Follows email redirects to read each real URL. Needed to check links against the brief.</em>
+      </span>
     </label>
 
-    <button id="screenshotBtn" class="secondary-btn">
-      <span class="btn-icon">▣</span>
-      Capture &amp; Export
+    <button id="screenshotBtn" class="primary-btn" type="button">
+      Capture page
     </button>
 
     <div id="status" class="status" aria-live="polite">
-      Ready to collect page content.
+      One click: collects the text and links, captures the full page, saves the file.
     </div>
 
     <section id="results" class="results hidden">
-      <div class="section-label">COLLECTION RESULTS</div>
-
       <div class="stats">
-        <div class="stat">
-          <strong id="textCount">0</strong>
-          <span>Text elements</span>
-        </div>
-        <div class="stat">
-          <strong id="charCount">0</strong>
-          <span>Characters</span>
-        </div>
-        <div class="stat">
-  <strong id="linkCount">0</strong>
-  <span>Links / CTAs</span>
-</div>
-        <div class="stat">
-          <strong id="imageCount">0</strong>
-          <span>Images</span>
-        </div>
-        <div class="stat">
-          <strong id="regionCount">0</strong>
-          <span>Page regions</span>
-        </div>
-        
+        <div class="stat"><strong id="textCount">0</strong><span>Text</span></div>
+        <div class="stat"><strong id="linkCount">0</strong><span>Links</span></div>
+        <div class="stat"><strong id="imageCount">0</strong><span>Images</span></div>
+        <div class="stat"><strong id="charCount">0</strong><span>Chars</span></div>
+        <strong id="regionCount" class="hidden">0</strong>
       </div>
-
       <div id="resultNote" class="result-note"></div>
-
-      <button id="downloadBtn" class="secondary-btn" disabled>
-        ↓ Download JSON
+      <button id="downloadBtn" class="link-btn" type="button" disabled>
+        Download JSON only
       </button>
     </section>
-
-    <footer>
-      PDF exports as one continuous page with searchable text
-      and carries the collected page data inside, so QC Toolkit needs only the PDF.
-      JSON keeps the collected text and links.
-    </footer>
   </main>
-
 
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="popup.js"></script>
-
 </body>
 </html>

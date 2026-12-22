@@ -5,23 +5,32 @@ let fullPageDimensions = null;
 
 const pageTitle = document.getElementById("pageTitle");
 const pageUrl = document.getElementById("pageUrl");
-const collectBtn = document.getElementById("collectBtn");
 const downloadBtn = document.getElementById("downloadBtn");
 const statusBox = document.getElementById("status");
 const resultsBox = document.getElementById("results");
 const screenshotBtn = document.getElementById("screenshotBtn");
 const exportFormat = document.getElementById("exportFormat");
+let isBusy = false;
 
 function updateCaptureButton() {
-  screenshotBtn.disabled =
-    exportFormat.value !== "png" && !collectedData;
+  screenshotBtn.disabled = isBusy;
 }
 
-exportFormat.addEventListener("change", updateCaptureButton);
+// Format chips: three buttons that set the hidden #exportFormat value.
+document.querySelectorAll(".format-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    if (isBusy) return;
+    exportFormat.value = chip.dataset.format;
+    document
+      .querySelectorAll(".format-chip")
+      .forEach((c) => c.classList.toggle("active", c === chip));
+  });
+});
+
 
 function setStatus(message, type = "") {
   statusBox.textContent = message;
-  statusBox.className = "status " + type;
+  statusBox.className = "status " + (type || (isBusy ? "busy" : ""));
 }
 
 function wait(ms) {
@@ -47,10 +56,217 @@ async function initializePopup() {
 
 initializePopup();
 
-collectBtn.addEventListener("click", async () => {
-  if (!currentTab?.id) return;
+// ---- Tracking links -----------------------------------------------------------------------------
+// Email links point to a tracking host (go.email…/<token>) that redirects to the real page. Follow the
+// redirect to learn the real URL. Unsubscribe / preference links are skipped: opening them could
+// unsubscribe the test recipient.
+const SKIP_RESOLVE_TEXT =
+  /unsubscribe|avsluta|prenumeration|e-?postpreferens|preferen|afmeld|avmeld|abmelden|abbestell|peruuta|opt.?out|manage (?:your )?(?:email|subscription)|view (?:it |this )?(?:email )?in (?:your |a )?browser|webview/i;
 
-  collectBtn.disabled = true;
+// Finds a redirect written inside an HTML page (meta refresh or a script), for trackers that answer
+// with a normal page instead of an HTTP redirect.
+function findHtmlRedirect(html, baseUrl) {
+  const patterns = [
+    /<meta[^>]+http-equiv=["']?refresh["']?[^>]*content=["'][^"']*?url\s*=\s*['"]?([^"'>\s]+)/i,
+    /(?:window\.|document\.|top\.|self\.)?location(?:\.href)?\s*=\s*["']([^"']+)["']/i,
+    /location\.(?:replace|assign)\(\s*["']([^"']+)["']\s*\)/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = pattern.exec(html);
+
+    if (match?.[1]) {
+      try {
+        const next = new URL(match[1].replace(/&amp;/g, "&"), baseUrl).href;
+        if (/^https?:/i.test(next) && next !== baseUrl) return next;
+      } catch (error) {
+        /* ignore */
+      }
+    }
+  }
+
+  return null;
+}
+
+// Response headers of the extension's own requests, read through webRequest (observe only). Some
+// trackers answer with a redirect that fetch does not follow; the Location header still tells us
+// where it goes, so we can follow it ourselves, one hop at a time.
+const seenResponses = new Map();
+
+if (chrome.webRequest?.onHeadersReceived) {
+  chrome.webRequest.onHeadersReceived.addListener(
+    (details) => {
+      if (details.tabId !== -1) return;
+
+      const headers = {};
+      (details.responseHeaders || []).forEach((h) => {
+        headers[h.name.toLowerCase()] = h.value;
+      });
+      seenResponses.set(details.url, { status: details.statusCode, headers });
+    },
+    { urls: ["<all_urls>"], types: ["xmlhttprequest"] },
+    ["responseHeaders"],
+  );
+}
+
+function nextHopFromHeaders(requestUrl) {
+  const seen = seenResponses.get(requestUrl);
+  const h = seen?.headers || {};
+  let target = h.location || "";
+
+  if (!target && h.refresh) {
+    target = (/url\s*=\s*['"]?([^'";\s]+)/i.exec(h.refresh) || [])[1] || "";
+  }
+
+  if (!target) return null;
+
+  try {
+    const next = new URL(target, requestUrl).href;
+    return /^https?:/i.test(next) ? next : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+// One request. Returns { finalUrl } when the address is known to be the end, { next } when there is
+// another hop to follow, or { error }.
+async function resolveOneLink(url, hop) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+
+  try {
+    seenResponses.delete(url);
+
+    const response = await fetch(url, {
+      method: "GET",
+      redirect: "follow",
+      credentials: "omit",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    const reached = response.url || url;
+
+    // The request ended on a redirect that fetch did not follow: read where it points.
+    if (response.status >= 300 && response.status < 400) {
+      controller.abort();
+      const next = nextHopFromHeaders(reached) || nextHopFromHeaders(url);
+
+      if (next && next !== reached) return { next };
+
+      const seen = seenResponses.get(reached) || seenResponses.get(url);
+      return {
+        error: `redirect (HTTP ${response.status}) without a readable address` + (seen ? ` [headers: ${Object.keys(seen.headers).join(",")}]` : " [no headers captured]"),
+      };
+    }
+
+    // A normal page after at least one redirect: its address is the destination.
+    if (reached !== url || hop > 0) {
+      controller.abort(); // headers are enough; do not download the page
+      return { finalUrl: reached };
+    }
+
+    // No HTTP redirect: look for one inside the page (meta refresh or a script).
+    const type = response.headers.get("content-type") || "";
+
+    if (/html/i.test(type)) {
+      const reader = response.body?.getReader();
+      let text = "";
+
+      if (reader) {
+        const decoder = new TextDecoder();
+
+        while (text.length < 120000) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          text += decoder.decode(value, { stream: true });
+        }
+      }
+
+      controller.abort();
+      const next = findHtmlRedirect(text, reached);
+
+      if (next) return { next };
+    }
+
+    controller.abort();
+    return { error: "no redirect (HTTP " + response.status + ")" };
+  } catch (error) {
+    if (error.name === "AbortError") return { error: "timeout" };
+    return { error: String(error.message || error) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function resolveChain(startUrl) {
+  let url = startUrl;
+  const visited = new Set();
+
+  for (let hop = 0; hop < 8; hop++) {
+    if (visited.has(url)) return { error: "redirect loop" };
+    visited.add(url);
+
+    const result = await resolveOneLink(url, hop);
+
+    if (result.finalUrl) return result;
+    if (!result.next) return result;
+
+    url = result.next;
+  }
+
+  return { error: "too many redirects" };
+}
+
+async function resolveTrackingLinks(data) {
+  const links = (data.links || []).filter(
+    (l) => /^https?:\/\//i.test(l.url || "") && !SKIP_RESOLVE_TEXT.test(l.text || ""),
+  );
+  const unique = [...new Set(links.map((l) => l.url))];
+  const resolved = new Map();
+  let done = 0;
+  const queue = unique.slice();
+
+  async function worker() {
+    while (queue.length) {
+      const url = queue.shift();
+      resolved.set(url, await resolveChain(url));
+      done++;
+      setStatus(`Resolving links ${done} / ${unique.length}...`);
+    }
+  }
+
+  await Promise.all([worker(), worker(), worker(), worker()]);
+
+  let ok = 0;
+  (data.links || []).forEach((l) => {
+    const r = resolved.get(l.url);
+    if (r?.finalUrl) {
+      l.finalUrl = r.finalUrl;
+      ok++;
+    } else if (r?.error) {
+      l.resolveError = r.error;
+    }
+  });
+  (data.textContent?.elements || []).forEach((el) => {
+    const r = el.link ? resolved.get(el.link) : null;
+    if (r?.finalUrl) el.finalLink = r.finalUrl;
+  });
+
+  const reasons = new Map();
+  resolved.forEach((r) => {
+    if (r.error) reasons.set(r.error, (reasons.get(r.error) || 0) + 1);
+  });
+
+  return {
+    total: unique.length,
+    resolved: ok,
+    reasons: [...reasons.entries()].map(([text, count]) => `${text} ×${count}`),
+  };
+}
+
+async function collectPage() {
+  if (!currentTab?.id) return false;
+
   downloadBtn.disabled = true;
   screenshotBtn.disabled = true;
   collectedData = null;
@@ -71,6 +287,12 @@ collectBtn.addEventListener("click", async () => {
 
     if (!result) {
       throw new Error("No collection data returned.");
+    }
+
+    let resolveSummary = null;
+
+    if (document.getElementById("resolveLinks")?.checked && result.links?.length) {
+      resolveSummary = await resolveTrackingLinks(result);
     }
 
     collectedData = result;
@@ -98,15 +320,20 @@ collectBtn.addEventListener("click", async () => {
       `${result.statistics.uniqueTextBlocks} unique text blocks · ` +
       `${result.statistics.links || 0} links / CTAs · ` +
       `${result.statistics.backgroundImages} CSS background images · ` +
-      `${result.statistics.iframeCount} iframe(s) detected.`;
+      `${result.statistics.iframeCount} iframe(s) detected.` +
+      (resolveSummary
+        ? ` ${resolveSummary.resolved} / ${resolveSummary.total} links resolved to their real URL.` +
+          (resolveSummary.reasons.length
+            ? ` Not resolved: ${resolveSummary.reasons.join("; ")}.` +
+              (resolveSummary.reasons.some((r) => /failed to fetch|networkerror/i.test(r))
+                ? " If this says \"Failed to fetch\": open chrome://extensions → this extension → Details → Site access, and choose \"On all sites\"."
+                : "")
+            : "")
+        : "");
 
     resultsBox.classList.remove("hidden");
     downloadBtn.disabled = false;
-    updateCaptureButton();
-    setStatus(
-      "Collection completed. Capture the page to enable searchable PDF export.",
-      "success",
-    );
+    return true;
   } catch (error) {
     console.error(error);
 
@@ -114,11 +341,9 @@ collectBtn.addEventListener("click", async () => {
       "Collection failed: " + (error.message || String(error)),
       "error",
     );
-  } finally {
-    collectBtn.disabled = false;
-    updateCaptureButton();
+    return false;
   }
-});
+}
 
 downloadBtn.addEventListener("click", () => {
   if (!collectedData) return;
@@ -138,7 +363,8 @@ downloadBtn.addEventListener("click", () => {
     {
       url,
       filename: `QC-Content/${safeTitle}_QC_Content.json`,
-      saveAs: true,
+      saveAs: false,
+      conflictAction: "uniquify",
     },
     () => {
       URL.revokeObjectURL(url);
@@ -155,7 +381,7 @@ function downloadBlob(blob, filename, saveAs) {
     const url = URL.createObjectURL(blob);
 
     chrome.downloads.download(
-      { url, filename, saveAs },
+      { url, filename, saveAs, conflictAction: "uniquify" },
       (downloadId) => {
         const error = chrome.runtime.lastError;
         URL.revokeObjectURL(url);
@@ -172,6 +398,197 @@ function downloadBlob(blob, filename, saveAs) {
   });
 }
 
+// ---- Page-side helpers (run inside the web page through chrome.scripting) -----------------------
+
+// Loads lazy content and measures the page.
+async function qcPreparePage() {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const originalX = window.scrollX;
+  const originalY = window.scrollY;
+
+  const style = document.createElement("style");
+  style.id = "qc-fullpage-style";
+  style.textContent = "* { scroll-behavior: auto !important; }";
+  document.documentElement.appendChild(style);
+
+  window.__qcPinned = new Set();
+
+  const docHeightNow = () =>
+    Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+
+  let lastHeight = 0;
+  let stable = 0;
+
+  for (let i = 0; i < 500; i++) {
+    const height = docHeightNow();
+    const step = Math.max(300, Math.floor(window.innerHeight * 0.7));
+
+    window.scrollTo(0, Math.min(i * step, Math.max(0, height - window.innerHeight)));
+    await wait(250);
+
+    const newHeight = docHeightNow();
+    stable = newHeight === lastHeight ? stable + 1 : 0;
+    lastHeight = newHeight;
+
+    if (window.scrollY + window.innerHeight >= newHeight - 5 && stable >= 3) break;
+  }
+
+  await wait(800);
+  window.scrollTo(0, 0);
+  await wait(500);
+
+  const root = document.documentElement;
+  const width = Math.max(root.scrollWidth, document.body.scrollWidth);
+  const height = docHeightNow();
+  const viewportWidth = root.clientWidth;
+  const viewportHeight = root.clientHeight;
+
+  return {
+    originalX,
+    originalY,
+    width,
+    height,
+    viewportWidth,
+    viewportHeight,
+    innerWidth: window.innerWidth,
+    innerHeight: window.innerHeight,
+    maxScrollX: Math.max(0, width - viewportWidth),
+    maxScroll: Math.max(0, height - viewportHeight),
+  };
+}
+
+// Scrolls to a tile, then finds and hides everything that stays put on screen while the page scrolls
+// (fixed / sticky headers, a header clone a script shows after scrolling, shadow-DOM headers, chat
+// widgets). Doing this at every tile also catches headers that only appear at some scroll positions.
+// In the first row a header on the top edge stays: it is in its real place there.
+async function qcShowTile(x, y, isFirstRow, maxScroll) {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const frames = () =>
+    new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const vw = document.documentElement.clientWidth;
+  const vh = document.documentElement.clientHeight;
+  const pinned = (window.__qcPinned = window.__qcPinned || new Set());
+
+  // Every element, including those inside shadow roots.
+  const allElements = () => {
+    const out = [];
+    const walk = (root) => {
+      root.querySelectorAll("*").forEach((el) => {
+        out.push(el);
+        if (el.shadowRoot) walk(el.shadowRoot);
+      });
+    };
+    walk(document.body);
+    return out;
+  };
+  const parentOf = (el) => el.parentElement || (el.getRootNode && el.getRootNode().host) || null;
+
+  window.scrollTo(x, y);
+  await frames();
+  await wait(400);
+
+  const visible = allElements().filter((el) => {
+    if (el.__qcHidden) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.top < vh && r.bottom > 0;
+  });
+  const before = new Map(visible.map((el) => [el, el.getBoundingClientRect().top]));
+
+  // Nudge the page a little: pinned elements do not move with it.
+  const nudge = y + 30 <= maxScroll ? 30 : y - 30 >= 0 ? -30 : 0;
+
+  if (nudge) {
+    window.scrollTo(x, y + nudge);
+    await frames();
+    await wait(250);
+
+    const still = visible.filter((el) => {
+      if (!el.isConnected) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && Math.abs(r.top - before.get(el)) < 1;
+    });
+    const stillSet = new Set(still);
+
+    still.forEach((el) => {
+      for (let p = parentOf(el); p; p = parentOf(p)) {
+        if (stillSet.has(p)) return; // outermost only
+      }
+      pinned.add(el);
+    });
+
+    window.scrollTo(x, y);
+    await frames();
+    await wait(250);
+  }
+
+  pinned.forEach((el) => {
+    if (el.__qcHidden || !el.isConnected) return;
+
+    const r = el.getBoundingClientRect();
+    const isHeader = r.top <= 5 && r.bottom > 0 && r.height < vh * 0.35 && r.width >= vw * 0.5;
+
+    if (isFirstRow && isHeader) return;
+
+    // opacity hides the whole subtree; visibility alone does not, because a child can set
+    // "visibility: visible" for itself and stay on screen.
+    el.__qcHidden = {
+      value: el.style.getPropertyValue("visibility"),
+      priority: el.style.getPropertyPriority("visibility"),
+      opacity: el.style.getPropertyValue("opacity"),
+      opacityPriority: el.style.getPropertyPriority("opacity"),
+    };
+    el.style.setProperty("visibility", "hidden", "important");
+    el.style.setProperty("opacity", "0", "important");
+  });
+
+  await frames();
+  return pinned.size;
+}
+
+function qcRestorePage(originalX, originalY) {
+  (window.__qcPinned || new Set()).forEach((el) => {
+    if (el.__qcHidden) {
+      if (el.__qcHidden.value) {
+        el.style.setProperty("visibility", el.__qcHidden.value, el.__qcHidden.priority);
+      } else {
+        el.style.removeProperty("visibility");
+      }
+      if (el.__qcHidden.opacity) {
+        el.style.setProperty("opacity", el.__qcHidden.opacity, el.__qcHidden.opacityPriority);
+      } else {
+        el.style.removeProperty("opacity");
+      }
+      delete el.__qcHidden;
+    }
+  });
+
+  delete window.__qcPinned;
+  document.getElementById("qc-fullpage-style")?.remove();
+  window.scrollTo(originalX, originalY);
+  return true;
+}
+
+async function runInPage(tabId, func, args = []) {
+  const injection = await chrome.scripting.executeScript({
+    target: { tabId },
+    func,
+    args,
+  });
+
+  return injection?.[0]?.result;
+}
+
+function dataUrlToBlob(dataUrl) {
+  const [head, body] = dataUrl.split(",");
+  const mime = /data:([^;]+)/.exec(head)?.[1] || "image/png";
+  const binary = atob(body);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+  return new Blob([bytes], { type: mime });
+}
+
 async function captureFullPageScreenshot() {
   if (!currentTab?.id) return;
 
@@ -183,19 +600,16 @@ async function captureFullPageScreenshot() {
     return;
   }
 
-  const target = { tabId: currentTab.id };
+  const tabId = currentTab.id;
 
   screenshotBtn.disabled = true;
-  collectBtn.disabled = true;
   exportFormat.disabled = true;
   fullPageCanvas = null;
   fullPageDimensions = null;
 
   setStatus("Preparing full-page capture...");
 
-  let attached = false;
   let originalScroll = null;
-  let restorePage = false;
   let captureSucceeded = false;
   let pngBlob = null;
   let tileCount = 0;
@@ -205,277 +619,101 @@ async function captureFullPageScreenshot() {
     .slice(0, 100);
 
   try {
-    await chrome.debugger.attach(target, "1.3");
-    attached = true;
+    // STEP 1: Load lazy content, measure the page, find pinned elements.
+    const page = await runInPage(tabId, qcPreparePage);
 
-    await chrome.debugger.sendCommand(target, "Page.enable");
-
-    // STEP 1: Prepare page and trigger lazy loading.
-    const prepared = await chrome.debugger.sendCommand(
-      target,
-      "Runtime.evaluate",
-      {
-        expression: `
-          (async () => {
-            const wait = ms =>
-              new Promise(resolve => setTimeout(resolve, ms));
-
-            const originalX = window.scrollX;
-            const originalY = window.scrollY;
-
-            // Disable smooth scrolling temporarily.
-            const smoothStyle = document.createElement("style");
-            smoothStyle.id = "qc-fullpage-style";
-            smoothStyle.textContent = "* { scroll-behavior: auto !important; }";
-            document.documentElement.appendChild(smoothStyle);
-
-            // Hide fixed and sticky elements to avoid repeated headers.
-            const hiddenElements = [];
-
-            document.querySelectorAll("*").forEach(el => {
-              const position = getComputedStyle(el).position;
-
-              if (
-                (position === "fixed" || position === "sticky") &&
-                el !== document.body &&
-                el !== document.documentElement
-              ) {
-                hiddenElements.push({
-                  el,
-                  visibility: el.style.getPropertyValue("visibility"),
-                  priority: el.style.getPropertyPriority("visibility")
-                });
-
-                el.style.setProperty(
-                  "visibility",
-                  "hidden",
-                  "important"
-                );
-              }
-            });
-            window.__qcFullPageCaptureState = { hiddenElements };
-
-            // Scroll down to trigger lazy-loaded content.
-            let lastHeight = 0;
-            let stable = 0;
-
-            for (let i = 0; i < 500; i++) {
-              const height = Math.max(
-                document.body.scrollHeight,
-                document.documentElement.scrollHeight
-              );
-
-              const step = Math.max(
-                300,
-                Math.floor(window.innerHeight * 0.7)
-              );
-
-              window.scrollTo(0, Math.min(
-                i * step,
-                Math.max(0, height - window.innerHeight)
-              ));
-
-              await wait(250);
-
-              const newHeight = Math.max(
-                document.body.scrollHeight,
-                document.documentElement.scrollHeight
-              );
-
-              stable = newHeight === lastHeight
-                ? stable + 1
-                : 0;
-
-              lastHeight = newHeight;
-
-              if (
-                window.scrollY + window.innerHeight >= newHeight - 5 &&
-                stable >= 3
-              ) {
-                break;
-              }
-            }
-
-            await wait(800);
-
-            // Recalculate dimensions after lazy loading.
-            const docWidth = Math.max(
-              document.documentElement.scrollWidth,
-              document.body.scrollWidth
-            );
-
-            const docHeight = Math.max(
-              document.documentElement.scrollHeight,
-              document.body.scrollHeight
-            );
-
-            return {
-              originalX,
-              originalY,
-              width: docWidth,
-              height: docHeight,
-              viewportWidth: window.innerWidth,
-              viewportHeight: window.innerHeight,
-              maxScrollX: Math.max(0, docWidth - window.innerWidth),
-              maxScroll: Math.max(
-                0,
-                docHeight - window.innerHeight
-              )
-            };
-          })()
-        `,
-        awaitPromise: true,
-        returnByValue: true,
-      },
-    );
-
-    const page = prepared.result?.value;
-
-    if (!page) {
-      throw new Error("Unable to prepare webpage.");
-    }
+    if (!page) throw new Error("Unable to prepare webpage.");
 
     originalScroll = page;
-    restorePage = true;
 
-    // STEP 2: Calculate screenshot positions.
-    const viewportHeight = page.viewportHeight;
-    const viewportWidth = page.viewportWidth;
-
+    // STEP 2: Tile positions.
+    const { viewportWidth, viewportHeight } = page;
     const overlap = Math.min(120, Math.floor(viewportHeight * 0.15));
-
     const step = Math.max(200, viewportHeight - overlap);
+    const rows = [0];
 
-    const positions = [0];
+    for (let y = step; y < page.maxScroll; y += step) rows.push(y);
+    if (page.maxScroll > 0) rows.push(page.maxScroll);
 
-    for (let y = step; y < page.maxScroll; y += step) {
-      positions.push(y);
-    }
+    const uniqueRows = [...new Set(rows)];
+    const cols = [0];
+    const hOverlap = Math.min(120, Math.floor(viewportWidth * 0.15));
+    const hStep = Math.max(200, viewportWidth - hOverlap);
 
-    // Always capture the exact bottom position.
-    if (page.maxScroll > 0) {
-      positions.push(page.maxScroll);
-    }
+    for (let x = hStep; x < page.maxScrollX; x += hStep) cols.push(x);
+    if (page.maxScrollX > 0) cols.push(page.maxScrollX);
 
-    const uniquePositions = [...new Set(positions)];
-    const horizontalPositions = [0];
-    const horizontalOverlap = Math.min(120, Math.floor(viewportWidth * 0.15));
-    const horizontalStep = Math.max(200, viewportWidth - horizontalOverlap);
+    const uniqueCols = [...new Set(cols)];
 
-    for (let x = horizontalStep; x < page.maxScrollX; x += horizontalStep) {
-      horizontalPositions.push(x);
-    }
+    // STEP 3: Capture the visible part of the tab for each tile.
+    // Chrome allows about 2 captures per second, so keep a gap between them.
+    const shots = [];
+    const total = uniqueRows.length * uniqueCols.length;
+    let lastCapture = 0;
 
-    if (page.maxScrollX > 0) {
-      horizontalPositions.push(page.maxScrollX);
-    }
+    for (let row = 0; row < uniqueRows.length; row++) {
+      for (let column = 0; column < uniqueCols.length; column++) {
+        const x = uniqueCols[column];
+        const y = uniqueRows[row];
 
-    const uniqueHorizontalPositions = [...new Set(horizontalPositions)];
+        setStatus(`Capturing section ${row * uniqueCols.length + column + 1} / ${total}...`);
 
-    // STEP 3: Capture individual viewport screenshots.
-    const screenshots = [];
+        await runInPage(tabId, qcShowTile, [x, y, row === 0, page.maxScroll]);
 
-    for (let row = 0; row < uniquePositions.length; row++) {
-      const y = uniquePositions[row];
+        const gap = 650 - (Date.now() - lastCapture);
+        if (gap > 0) await wait(gap);
 
-      for (let column = 0; column < uniqueHorizontalPositions.length; column++) {
-        const x = uniqueHorizontalPositions[column];
-        const section = row * uniqueHorizontalPositions.length + column + 1;
-        const sectionCount =
-          uniquePositions.length * uniqueHorizontalPositions.length;
-
-        setStatus(`Capturing section ${section} / ${sectionCount}...`);
-
-        await chrome.debugger.sendCommand(target, "Runtime.evaluate", {
-          expression: `
-            window.scrollTo(${x}, ${y});
-            new Promise(resolve => requestAnimationFrame(() =>
-              requestAnimationFrame(resolve)
-            ));
-          `,
-          awaitPromise: true,
+        const dataUrl = await chrome.tabs.captureVisibleTab(currentTab.windowId, {
+          format: "png",
         });
+        lastCapture = Date.now();
 
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        if (!dataUrl) throw new Error(`Capture failed at section ${shots.length + 1}.`);
 
-        const shot = await chrome.debugger.sendCommand(
-          target,
-          "Page.captureScreenshot",
-          {
-            format: "png",
-            fromSurface: true,
-            captureBeyondViewport: false,
-          },
-        );
-
-        if (!shot.data) {
-          throw new Error(`Capture failed at section ${section}.`);
-        }
-
-        screenshots.push({
-          data: shot.data,
-          x,
-          y,
-        });
+        shots.push({ dataUrl, x, y });
       }
     }
 
-    // STEP 4: Stitch all screenshots into one canvas.
+    // STEP 4: Stitch the tiles into one canvas.
     setStatus("Stitching screenshots into one full-page image...");
 
     const bitmaps = [];
 
-    for (const shot of screenshots) {
-      const binary = atob(shot.data);
-      const bytes = new Uint8Array(binary.length);
-
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-
-      const blob = new Blob([bytes], {
-        type: "image/png",
-      });
-
+    for (const shot of shots) {
       bitmaps.push({
-        bitmap: await createImageBitmap(blob),
+        bitmap: await createImageBitmap(dataUrlToBlob(shot.dataUrl)),
         x: shot.x,
         y: shot.y,
       });
     }
 
     const first = bitmaps[0].bitmap;
+    // The tab picture includes the scrollbar; only the content area is used.
+    const scaleX = first.width / page.innerWidth;
+    const scaleY = first.height / page.innerHeight;
 
-    const scaleX = first.width / viewportWidth;
-    const scaleY = first.height / viewportHeight;
+    let canvasScale = 1;
+    const maxSide = 32000;
+    const maxArea = 200e6;
+    const fullW = page.width * scaleX;
+    const fullH = page.height * scaleY;
+    canvasScale = Math.min(1, maxSide / fullW, maxSide / fullH, Math.sqrt(maxArea / (fullW * fullH)));
 
     const canvas = document.createElement("canvas");
-
-    canvas.width = Math.ceil(page.width * scaleX);
-    canvas.height = Math.ceil(page.height * scaleY);
+    canvas.width = Math.ceil(fullW * canvasScale);
+    canvas.height = Math.ceil(fullH * canvasScale);
 
     const ctx = canvas.getContext("2d");
 
-    if (!ctx) {
-      throw new Error("Unable to create screenshot canvas.");
-    }
+    if (!ctx) throw new Error("Unable to create screenshot canvas.");
 
-    // Draw only non-overlapping tile regions.
     for (const item of bitmaps) {
-      const nextX =
-        uniqueHorizontalPositions.find((x) => x > item.x) ?? page.width;
-      const nextY =
-        uniquePositions.find((y) => y > item.y) ?? page.height;
+      const nextX = uniqueCols.find((cx) => cx > item.x) ?? page.width;
+      const nextY = uniqueRows.find((ry) => ry > item.y) ?? page.height;
       const visibleWidth = Math.min(nextX - item.x, viewportWidth);
       const visibleHeight = Math.min(nextY - item.y, viewportHeight);
-      const sourceWidth = Math.min(
-        item.bitmap.width,
-        Math.ceil(visibleWidth * scaleX),
-      );
-      const sourceHeight = Math.min(
-        item.bitmap.height,
-        Math.ceil(visibleHeight * scaleY),
-      );
+      const sourceWidth = Math.min(item.bitmap.width, Math.ceil(visibleWidth * scaleX));
+      const sourceHeight = Math.min(item.bitmap.height, Math.ceil(visibleHeight * scaleY));
 
       ctx.drawImage(
         item.bitmap,
@@ -483,30 +721,25 @@ async function captureFullPageScreenshot() {
         0,
         sourceWidth,
         sourceHeight,
-        Math.round(item.x * scaleX),
-        Math.round(item.y * scaleY),
-        Math.round(visibleWidth * scaleX),
-        Math.round(visibleHeight * scaleY),
+        Math.round(item.x * scaleX * canvasScale),
+        Math.round(item.y * scaleY * canvasScale),
+        Math.round(visibleWidth * scaleX * canvasScale),
+        Math.round(visibleHeight * scaleY * canvasScale),
       );
 
       item.bitmap.close();
     }
 
-    // STEP 5: Export stitched image.
+    // STEP 5: Export the stitched image.
     pngBlob = await new Promise((resolve) => {
       canvas.toBlob(resolve, "image/png");
     });
 
-    if (!pngBlob) {
-      throw new Error("Unable to export stitched screenshot.");
-    }
+    if (!pngBlob) throw new Error("Unable to export stitched screenshot.");
 
     fullPageCanvas = canvas;
-    fullPageDimensions = {
-      width: page.width,
-      height: page.height,
-    };
-    tileCount = screenshots.length;
+    fullPageDimensions = { width: page.width, height: page.height };
+    tileCount = shots.length;
     captureSucceeded = true;
   } catch (error) {
     console.error("Full-page screenshot error:", error);
@@ -516,56 +749,21 @@ async function captureFullPageScreenshot() {
       "error",
     );
   } finally {
-    // Restore original scroll position and hidden elements.
-    if (attached && restorePage && originalScroll) {
+    // Show hidden elements again and put the page back where it was.
+    if (originalScroll) {
       try {
-        await chrome.debugger.sendCommand(target, "Runtime.evaluate", {
-          expression: `
-              (() => {
-                const state = window.__qcFullPageCaptureState;
-
-                for (const item of state?.hiddenElements || []) {
-                  if (item.visibility) {
-                    item.el.style.setProperty(
-                      "visibility",
-                      item.visibility,
-                      item.priority
-                    );
-                  } else {
-                    item.el.style.removeProperty("visibility");
-                  }
-                }
-
-                delete window.__qcFullPageCaptureState;
-
-                document.getElementById(
-                  "qc-fullpage-style"
-                )?.remove();
-
-                window.scrollTo(
-                  ${originalScroll.originalX},
-                  ${originalScroll.originalY}
-                );
-              })();
-            `,
-        });
+        await runInPage(tabId, qcRestorePage, [
+          originalScroll.originalX,
+          originalScroll.originalY,
+        ]);
       } catch (error) {
         console.warn("Restore failed:", error);
-      }
-    }
-
-    if (attached) {
-      try {
-        await chrome.debugger.detach(target);
-      } catch (error) {
-        console.warn(error);
       }
     }
 
     if (!captureSucceeded) {
       exportFormat.disabled = false;
       screenshotBtn.disabled = false;
-      collectBtn.disabled = false;
       updateCaptureButton();
     }
   }
@@ -573,48 +771,55 @@ async function captureFullPageScreenshot() {
   if (!captureSucceeded) return;
 
   try {
+    const saved = [];
+
     if (selectedFormat === "png" || selectedFormat === "both") {
       setStatus("Saving full-page PNG...");
-      await downloadBlob(
-        pngBlob,
-        `QC-Content/${safeTitle}_Fullpage.png`,
-        selectedFormat === "png",
-      );
+      await downloadBlob(pngBlob, `QC-Content/${safeTitle}_Fullpage.png`, false);
+      saved.push("PNG");
     }
 
     if (selectedFormat === "pdf" || selectedFormat === "both") {
       setStatus("Building searchable PDF...");
       const pdfBlob = await buildSearchablePdfBlob();
-      await downloadBlob(
-        pdfBlob,
-        `QC-Content/${safeTitle}_Searchable.pdf`,
-        selectedFormat === "pdf",
-      );
+      setStatus("Saving searchable PDF...");
+      await downloadBlob(pdfBlob, `QC-Content/${safeTitle}_Searchable.pdf`, false);
+      saved.push("PDF");
     }
 
-    const formats =
-      selectedFormat === "both"
-        ? "PNG and searchable PDF"
-        : selectedFormat === "pdf"
-          ? "Searchable PDF"
-          : "Full-page PNG";
     setStatus(
-      `${formats} exported. ${fullPageCanvas.width} × ${fullPageCanvas.height}px · ${tileCount} tiles.` +
-        (selectedFormat !== "png" ? " The PDF also carries the page data, so QC Toolkit needs only this file." : ""),
+      `✓ Saved ${saved.join(" + ")} to Downloads/QC-Content. ` +
+        `Drop the PDF into QC Toolkit — it already carries the page data.`,
       "success",
     );
   } catch (error) {
     console.error("Page export error:", error);
     setStatus(`Export failed: ${error.message || String(error)}`, "error");
   } finally {
-    exportFormat.disabled = false;
-    screenshotBtn.disabled = false;
-    collectBtn.disabled = false;
-    updateCaptureButton();
   }
 }
 
-screenshotBtn.addEventListener("click", captureFullPageScreenshot);
+// One click does everything: collect → capture → build → save.
+async function runAll() {
+  if (isBusy) return;
+
+  isBusy = true;
+  screenshotBtn.disabled = true;
+  document.body.classList.add("busy");
+
+  try {
+    if (await collectPage()) {
+      await captureFullPageScreenshot();
+    }
+  } finally {
+    isBusy = false;
+    document.body.classList.remove("busy");
+    exportFormat.disabled = false;
+    screenshotBtn.disabled = false;
+  }
+}
+
+screenshotBtn.addEventListener("click", runAll);
 
 /* =========================================================
    PAGE COLLECTOR
@@ -1458,6 +1663,39 @@ async function buildSearchablePdfBlob() {
 
   // Embed the collected data (see QC_PDF_DATA_PREFIX). Kept in the "keywords" field of the PDF info
   // dictionary: it is plain ASCII, survives every PDF reader, and QC Toolkit reads it with pdf.js.
+  // Clickable links: a transparent hot-spot over each link / CTA, so the PDF keeps working URLs.
+  const linkItems = [
+    ...(collectedData.links || []).map((item) => ({
+      url: item.url,
+      position: item.position,
+    })),
+    ...elements.map((item) => ({ url: item.link, position: item.position })),
+  ];
+  const seenLinkAreas = new Set();
+
+  for (const item of linkItems) {
+    const url = String(item.url || "");
+    const p = item.position || {};
+    const w = Number(p.width || 0);
+    const h = Number(p.height || 0);
+
+    if (!/^https?:\/\//i.test(url) || w <= 0 || h <= 0) continue;
+
+    const key = [url, p.x, p.y, w, h].join("|");
+    if (seenLinkAreas.has(key)) continue;
+    seenLinkAreas.add(key);
+
+    if (Number(p.y) < 0 || Number(p.y) >= pageHeightPx) continue;
+
+    doc.link(
+      Number(p.x || 0) * scale,
+      Number(p.y || 0) * scale,
+      w * scale,
+      h * scale,
+      { url },
+    );
+  }
+
   const packed = await packQcDataForPdf(collectedData);
 
   doc.setProperties({
