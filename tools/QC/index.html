@@ -429,6 +429,37 @@
         border-radius: 3px;
         text-decoration: none;
       }
+      /* Page map (website mode): snapshot of the page with QC status laid over it */
+      .pm-layout { display: block; }
+      .pm-layout.has-map { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 34vw, 520px); gap: 14px; align-items: start; }
+      .pm-dock { position: sticky; top: 10px; max-height: calc(100vh - 24px); overflow: auto; }
+      @media (max-width: 1000px) {
+        .pm-layout.has-map { display: block; }
+        .pm-dock { display: none; }
+      }
+      .pm { border: 1px solid var(--line); border-radius: 9px; background: #081625; padding: 8px; }
+      .pm-head { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+      .pm-head i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px; vertical-align: middle; border: 1.5px solid; }
+      .wd del, .wd ins { padding: 0 1px; }
+      .pm-enlarge { margin-left: auto; padding: 3px 8px; font-size: 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; }
+      .pm-enlarge:hover { background: #ffffff14; }
+      .pm-modal { position: fixed; inset: 0; z-index: 60; background: #000c; overflow: auto; padding: 18px; display: flex; justify-content: center; }
+      .pm-modal-inner { width: min(960px, 96vw); }
+      .pm-modal .pm-stage { max-width: 100%; }
+      .pm-hint { font-size: 10px; color: var(--muted); margin: 0 0 6px; }
+      .pm-warn { font-size: 11px; color: var(--yellow); background: #3a2d0d; border: 1px solid #7a5d16; border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; line-height: 1.4; }
+      .pm-stage { position: relative; line-height: 0; background: #fff; border-radius: 4px; overflow: hidden; }
+      .pm-stage img { width: 100%; height: auto; display: block; }
+      .pm-box { position: absolute; box-sizing: border-box; border: 1.5px solid; cursor: pointer; line-height: 1.2; min-height: 3px; }
+      .pm-box.ok { border-color: #55d69a88; background: #55d69a18; }
+      .pm-box.differs { border-color: #f3bd55; background: #f3bd5540; }
+      .pm-box.extra { border-color: #a78bfa; background: #a78bfa40; }
+      .pm-box.missing { border: 2px dashed #ff758f; background: #ff758f33; }
+      .pm-box.missing b { position: absolute; left: 3px; top: 50%; transform: translateY(-50%); background: #ff758f; color: #1a0610; font: 600 9px/1 Inter, system-ui, sans-serif; padding: 2px 4px; border-radius: 3px; white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis; }
+      .pm-box:hover { outline: 2px solid #fff8; z-index: 2; }
+      .pm-box.pm-flash { outline: 3px solid #fff; z-index: 3; animation: pmflash 0.7s ease-in-out 3; }
+      @keyframes pmflash { 50% { outline-color: #60a5fa; } }
+      .qc-result-card.pm-flash, .result.pm-flash { border-color: #fff; box-shadow: 0 0 0 2px #60a5fa; }
       .preview {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -1033,9 +1064,9 @@
               <!-- Smart drop: brief (pptx/docx), website JSON and images in one place -->
               <div class="smartdrop" id="smartDrop">
                 <strong>Drop your files here</strong>
-                <span class="hint">Brief (.pptx / .docx) · Website JSON · Images — the type is detected automatically</span>
+                <span class="hint">Brief (.pptx / .docx) · Website PDF or JSON · Images — the type is detected automatically</span>
                 <div style="margin-top: 10px"><button class="btn" id="smartPick" type="button">Choose files</button></div>
-                <input class="hidden" id="smartFiles" type="file" multiple accept=".pptx,.docx,.json,application/json,image/*" />
+                <input class="hidden" id="smartFiles" type="file" multiple accept=".pptx,.docx,.json,application/json,.pdf,application/pdf,image/*" />
               </div>
               <div class="chips" id="smartChips"></div>
               <div class="toolbar">
@@ -1229,27 +1260,32 @@
 <!-- WEBSITE JSON MODE -->
 <div id="assetJsonPanel" class="hidden">
   <div class="drop" id="jsonDrop">
-    <strong>Import website content JSON</strong>
+    <strong>Import website content</strong>
     <br />
     <span class="hint">
-      Select the JSON exported by QC Page Content Collector
+      Select the searchable PDF exported by QC Page Content Collector (1.4.0+) — it carries the page data
+      and the page picture. A JSON file alone also works; add a PDF or PNG with it to see the page.
     </span>
     <br /><br />
 
     <button class="btn" id="pickJson" type="button">
-      Choose JSON file
+      Choose PDF / JSON / PNG
     </button>
 
     <input
       class="hidden"
       id="websiteJsonFile"
       type="file"
-      accept=".json,application/json"
+      multiple
+      accept=".json,application/json,.pdf,application/pdf,.png,image/png"
     />
   </div>
 
   <div class="hint" id="websiteJsonInfo" style="margin-top: 10px">
     No website JSON selected.
+  </div>
+  <div class="hint" id="websiteSnapshotInfo" style="margin-top: 4px">
+    No page picture (PDF / PNG) loaded.
   </div>
 
 
@@ -1358,6 +1394,7 @@
 
               </div>
               <div id="paneText" class="resultpane">
+              <div class="pm-layout" id="pmLayout"><div class="pm-main" style="min-width:0">
               <div class="section-title">Text QC · Brief comparison</div>
               <div class="checkrow"><input type="checkbox" id="briefOnly" /><label for="briefOnly">Compare brief text only — ignore unrelated text in the design</label></div>
               <div class="statusline">
@@ -1390,9 +1427,10 @@
                 <div class="empty">Run Image Text QC, then generate review notes for missing or changed copy.</div>
               </div>
               </details>
+              </div><aside class="pm-dock hidden" id="pageMapDock"></aside></div>
               </div>
               <div id="paneImages" class="resultpane hidden">
-              <div class="section-title">Image review · OCR locations</div>
+              <div class="section-title" id="paneImagesTitle">Image review · OCR locations</div>
               <div id="imagePreview" class="preview">
                 <div class="empty" style="grid-column: 1/-1">Image previews and QC markers will appear here.</div>
               </div>
@@ -1478,6 +1516,8 @@
 let selectedWebsiteJson = null;
 let websiteJsonText = "";
 let websiteJsonData = null;
+let pageSnapshot = null; // {canvas, name, source, ratio} — picture of the page (PDF or PNG)
+let pageMapModel = null;
 
       let lastLog = "",
         lastReport = {},
@@ -2353,7 +2393,9 @@ function extractWebsiteJsonLinks(data) {
     return {
       number: index + 1,
       text: item.text || "(No link text)",
-      url: item.url || "",
+      // Email links are tracking redirects. When the collector resolved them, compare the real destination.
+      url: item.finalUrl || item.url || "",
+      trackingUrl: item.finalUrl && item.finalUrl !== item.url ? item.url : "",
       tag: item.tag || "",
       type: item.type || "link",
       source: item.source || "",
@@ -2380,44 +2422,42 @@ function formatWebsiteJsonLinks(data) {
 }
 
 
+function applyWebsiteData(data, name, fileObj) {
+  const extractedText = extractWebsiteJsonText(data);
+  const extractedLinks = formatWebsiteJsonLinks(data);
+
+  selectedWebsiteJson = fileObj || { name };
+  websiteJsonData = data;
+  websiteJsonText = extractedText;
+
+  const wordCount = extractedText.split(/\s+/).filter(Boolean).length;
+  const linkCount = extractWebsiteJsonLinks(data).length;
+
+  $("websiteJsonInfo").textContent =
+    name +
+    " · " +
+    wordCount.toLocaleString() +
+    " words · " +
+    extractedText.length.toLocaleString() +
+    " characters · " +
+    linkCount.toLocaleString() +
+    " links / CTAs";
+
+  $("websiteJsonPreview").value = extractedText;
+  $("websiteJsonLinksPreview").value = extractedLinks;
+  $("runWebsiteQc").disabled = false;
+
+  updateSnapshotInfo();
+}
+
 async function importWebsiteJsonFile(file) {
   if (!file) return;
 
   try {
     const raw = await file.text();
-    const data = JSON.parse(raw);
-
-    const extractedText = extractWebsiteJsonText(data);
-    const extractedLinks = formatWebsiteJsonLinks(data);
-
-    selectedWebsiteJson = file;
-    websiteJsonData = data;
-    websiteJsonText = extractedText;
-
-    const wordCount = extractedText
-      .split(/\s+/)
-      .filter(Boolean).length;
-
-    const linkCount = extractWebsiteJsonLinks(data).length;
-
-    $("websiteJsonInfo").textContent =
-      file.name +
-      " · " +
-      wordCount.toLocaleString() +
-      " words · " +
-      extractedText.length.toLocaleString() +
-      " characters · " +
-      linkCount.toLocaleString() +
-      " links / CTAs";
-
-    $("websiteJsonPreview").value = extractedText;
-
-    $("websiteJsonLinksPreview").value = extractedLinks;
-
-    $("runWebsiteQc").disabled = false;
-
+    applyWebsiteData(JSON.parse(raw), file.name, file);
     toast("Website JSON imported successfully.");
-
+    renderPageMaps();
   } catch (error) {
     console.error("Website JSON import error:", error);
 
@@ -2434,12 +2474,470 @@ async function importWebsiteJsonFile(file) {
     $("runWebsiteQc").disabled = true;
 
     toast("Invalid or unsupported website JSON.");
-
   }
 }
 
+// ========================================
+// PAGE PICTURE (PDF / PNG) + PAGE MAP
+// ========================================
+
+const PDFJS_VERSION = "4.10.38";
+let pdfjsPromise = null;
+
+function loadPdfJs() {
+  if (!pdfjsPromise) {
+    const base = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/";
+    pdfjsPromise = import(base + "pdf.min.mjs").then((mod) => {
+      mod.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.mjs";
+      return mod;
+    });
+    pdfjsPromise.catch(() => {
+      pdfjsPromise = null;
+    });
+  }
+  return pdfjsPromise;
+}
+
+// The collector (1.4.0+) stores the page data, gzip + base64, in the PDF "keywords" field.
+async function decodeQcPdfPayload(keywords) {
+  const m = /^QCJSON1:(gz|raw)\.([A-Za-z0-9+/=]+)$/.exec(String(keywords || "").trim());
+  if (!m) return null;
+
+  const bin = atob(m[2]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+  let out = bytes;
+  if (m[1] === "gz") {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    out = new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  return JSON.parse(new TextDecoder().decode(out));
+}
+
+const SNAPSHOT_MAX_PIXELS = 36e6;
+
+async function importWebsitePdf(file) {
+  try {
+    toast("Reading PDF…");
+    const pdfjs = await loadPdfJs();
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const meta = await doc.getMetadata().catch(() => null);
+    const embedded = await decodeQcPdfPayload(meta?.info?.Keywords).catch((err) => {
+      console.warn("Embedded page data could not be read:", err);
+      return null;
+    });
+
+    const page = await doc.getPage(1);
+    const base = page.getViewport({ scale: 1 });
+    const scale = Math.min(2000 / base.width, 16000 / base.height, Math.sqrt(SNAPSHOT_MAX_PIXELS / (base.width * base.height)));
+    const viewport = page.getViewport({ scale });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, canvas, viewport }).promise;
+
+    pageSnapshot = { canvas, name: file.name, source: "PDF", ratio: base.height / base.width, pages: doc.numPages };
+
+    if (embedded) {
+      applyWebsiteData(embedded, file.name, file);
+      toast("PDF imported: page data and picture loaded.");
+    } else if (!websiteJsonData) {
+      toast("This PDF has no embedded page data (made before collector 1.4.0). Load the JSON as well.");
+    } else {
+      toast("PDF picture loaded.");
+    }
+
+    updateSnapshotInfo();
+    renderPageMaps();
+  } catch (error) {
+    console.error("PDF import error:", error);
+    $("websiteSnapshotInfo").textContent = "Could not read PDF: " + (error.message || error);
+    toast("Could not read the PDF (pdf.js loads from the internet).");
+  }
+}
+
+async function importWebsiteSnapshotImage(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, Math.sqrt(SNAPSHOT_MAX_PIXELS / (bmp.width * bmp.height)));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bmp.width * k));
+    canvas.height = Math.max(1, Math.round(bmp.height * k));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close();
+
+    pageSnapshot = { canvas, name: file.name, source: "PNG", ratio: bmp.height / bmp.width };
+
+    updateSnapshotInfo();
+    renderPageMaps();
+    toast("Page picture loaded.");
+  } catch (error) {
+    console.error("Snapshot import error:", error);
+    $("websiteSnapshotInfo").textContent = "Could not read image: " + (error.message || error);
+  }
+}
+
+// Picture and data must come from the same capture, or the overlays land in the wrong place.
+function snapshotMismatch() {
+  if (!pageSnapshot || !websiteJsonData?.page?.document) return null;
+  const d = websiteJsonData.page.document;
+  if (!d.width || !d.height) return null;
+  const want = d.height / d.width;
+  const diff = Math.abs(pageSnapshot.ratio - want) / want;
+  return diff > 0.02
+    ? "The picture (" + pageSnapshot.name + ") is " + Math.round(diff * 100) + "% off the page shape in the data (" + d.width + " × " + d.height + "px). They are probably not from the same capture, so the overlays may be misplaced."
+    : null;
+}
+
+function updateSnapshotInfo() {
+  const el = $("websiteSnapshotInfo");
+  if (!el) return;
+  if (!pageSnapshot) {
+    el.textContent = "No page picture (PDF / PNG) loaded.";
+    return;
+  }
+  const bad = snapshotMismatch();
+  el.textContent = pageSnapshot.source + " picture: " + pageSnapshot.name + " · " + pageSnapshot.canvas.width + " × " + pageSnapshot.canvas.height + "px" + (bad ? " · ⚠ " + bad : websiteJsonData ? " · matches the page data ✓" : " · waiting for page data");
+}
+
+function clearPageSnapshot() {
+  pageSnapshot = null;
+  pageMapModel = null;
+  updateSnapshotInfo();
+  renderPageMaps();
+}
+
+function isPdfFile(f) {
+  return f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
+}
+function isJsonFile(f) {
+  return f.type === "application/json" || /\.json$/i.test(f.name || "");
+}
+
+
+const pmNorm = (t) =>
+  String(t || "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+// Builds the page map: which box on the page belongs to which QC result.
+function buildPageMapModel() {
+  const data = websiteJsonData;
+  const doc = data?.page?.document;
+  const els = (data?.textContent?.elements || [])
+    .filter((e) => e && e.text && e.position && e.position.width > 0 && e.position.height > 0)
+    .map((e) => ({ x: e.position.x, y: e.position.y, w: e.position.width, h: e.position.height, n: pmNorm(e.text) }))
+    .filter((e) => e.n);
+  if (!doc?.width || !doc?.height || !els.length || !pageSnapshot) return null;
+
+  // Horizontal crop: the email column, not the empty page around it.
+  const narrow = els.filter((e) => e.w < doc.width * 0.9);
+  const colEls = narrow.length ? narrow : els;
+  const imgs = (data.images || []).filter((i) => i.position && i.position.width > 0 && i.position.width < doc.width * 0.9);
+  const xs0 = colEls.map((e) => e.x).concat(imgs.map((i) => i.position.x));
+  const xs1 = colEls.map((e) => e.x + e.w).concat(imgs.map((i) => i.position.x + i.position.width));
+  const cx0 = Math.max(0, Math.floor(Math.min(...xs0) - 20));
+  const cx1 = Math.min(doc.width, Math.ceil(Math.max(...xs1) + 20));
+  const cw = Math.max(1, cx1 - cx0);
+
+  // Pick the element for a line of text: smallest box that contains it, reading top to bottom.
+  const pick = (key, cursorY) => {
+    if (!key) return null;
+    const all = els.filter((e) => e.n.includes(key));
+    if (!all.length) return null;
+    let c = all.filter((e) => e.y >= cursorY - 8);
+    if (!c.length) c = all;
+    const first = Math.min(...c.map((e) => e.y));
+    c = c.filter((e) => e.y <= first + 300);
+    return c.reduce((a, b) => (a.w * a.h <= b.w * b.h ? a : b));
+  };
+
+  const lines = websiteJsonText.split(/\r?\n/);
+  const lineBox = new Map(); // line index → element
+  let cursor = 0;
+  lines.forEach((ln, i) => {
+    const key = pmNorm(ln);
+    if (!key) return;
+    const el = pick(key, cursor);
+    if (el) {
+      lineBox.set(i, el);
+      cursor = el.y;
+    }
+  });
+
+  const boxes = new Map(); // element → {el, status, ri:[]}
+  const rank = { ok: 0, extra: 1, differs: 2 };
+  const add = (el, status, ri, xi) => {
+    let b = boxes.get(el);
+    if (!b) {
+      b = { el, status, ri: [], xi: [] };
+      boxes.set(el, b);
+    } else if (rank[status] > rank[b.status]) b.status = status;
+    if (ri !== undefined) b.ri.push(ri);
+    if (xi !== undefined) b.xi.push(xi);
+  };
+
+  const resBounds = []; // per result: {top,bottom} of what it mapped to, or null
+  currentResults.forEach((r, i) => {
+    if (r.status === "missing") {
+      resBounds.push(null);
+      return;
+    }
+    const lns = new Set((r.__own || r.__toks || []).map((t) => t.ln).filter((v) => v !== undefined));
+    let top = Infinity,
+      bottom = -Infinity;
+    lns.forEach((ln) => {
+      const el = lineBox.get(ln);
+      if (!el) return;
+      add(el, r.status === "ok" ? "ok" : "differs", i);
+      top = Math.min(top, el.y);
+      bottom = Math.max(bottom, el.y + el.h);
+    });
+    resBounds.push(top === Infinity ? null : { top, bottom });
+  });
+
+  // Missing lines have no place on the page, so they get a dashed "ghost" at the seam between their
+  // neighbours: after the last mapped result before them and before the first mapped one after them.
+  const ghosts = [];
+  for (let i = 0; i < currentResults.length; ) {
+    if (currentResults[i].status !== "missing") {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j + 1 < currentResults.length && currentResults[j + 1].status === "missing") j++;
+    let prev = null,
+      next = null;
+    for (let k = i - 1; k >= 0 && !prev; k--) if (resBounds[k]) prev = resBounds[k];
+    for (let k = j + 1; k < currentResults.length && !next; k++) if (resBounds[k]) next = resBounds[k];
+    const H = 26;
+    let y;
+    if (prev && next && next.top >= prev.bottom) y = Math.min(next.top - H, Math.max(prev.bottom, (prev.bottom + next.top) / 2 - H / 2));
+    else if (prev) y = prev.bottom;
+    else if (next) y = next.top - H;
+    else y = 0;
+    const ri = [];
+    for (let k = i; k <= j; k++) ri.push(k);
+    ghosts.push({ y: Math.max(0, y), h: H, ri });
+    i = j + 1;
+  }
+
+  const extras = [];
+  (currentResults.extraDesign || []).forEach((x, xi) => {
+    const el = pick(pmNorm(x.text), 0);
+    if (el) {
+      add(el, "extra", undefined, xi);
+      extras.push(xi);
+    }
+  });
+
+  // Snapshot cropped to the column, as a picture URL shared by the dock and the Images tab.
+  const k = pageSnapshot.canvas.width / doc.width;
+  const crop = document.createElement("canvas");
+  crop.width = Math.max(1, Math.round(cw * k));
+  crop.height = pageSnapshot.canvas.height;
+  crop.getContext("2d").drawImage(pageSnapshot.canvas, Math.round(cx0 * k), 0, crop.width, crop.height, 0, 0, crop.width, crop.height);
+  const url = crop.toDataURL("image/jpeg", 0.88);
+
+  const pct = (v, total) => ((v / total) * 100).toFixed(3) + "%";
+  const dh = doc.height;
+  let html = "";
+  boxes.forEach((b) => {
+    const e = b.el;
+    const kind = b.status;
+    const ri = b.ri.join(" ");
+    const xi = b.xi.join(" ");
+    const tip = kind === "differs" ? "Differs from brief" : kind === "extra" ? "Text not found in brief" : "Matches the brief";
+    html += '<div class="pm-box ' + kind + '" data-kind="' + kind + '" data-ri="' + ri + '" data-xi="' + xi + '" title="' + tip + '" style="left:' + pct(e.x - cx0, cw) + ";top:" + pct(e.y, dh) + ";width:" + pct(e.w, cw) + ";height:" + pct(e.h, dh) + '"></div>';
+  });
+  ghosts.forEach((g) => {
+    const first = currentResults[g.ri[0]].seg;
+    const label = (g.ri.length > 1 ? g.ri.length + " lines missing · " : "Missing · ") + first;
+    html += '<div class="pm-box missing" data-kind="missing" data-ri="' + g.ri.join(" ") + '" title="Not found on the page: ' + esc(first) + '" style="left:0;top:' + pct(g.y, dh) + ";width:100%;height:" + pct(g.h, dh) + '"><b>' + esc(label) + "</b></div>";
+  });
+
+  const counts = { differs: 0, extra: 0, missing: ghosts.reduce((n, g) => n + g.ri.length, 0) };
+  boxes.forEach((b) => {
+    if (b.status === "differs") counts.differs++;
+    if (b.status === "extra") counts.extra++;
+  });
+  return { url, html, aspect: dh / cw, counts, key: currentResults };
+}
+
+function pageMapHtml(model, compact) {
+  const bad = snapshotMismatch();
+  return (
+    '<div class="pm">' +
+    (bad ? '<div class="pm-warn">⚠ ' + esc(bad) + "</div>" : "") +
+    '<div class="pm-head"><span><i style="border-color:#f3bd55;background:#f3bd5540"></i>Differs · ' +
+    model.counts.differs +
+    '</span><span><i style="border-color:#ff758f;border-style:dashed;background:#ff758f33"></i>Missing · ' +
+    model.counts.missing +
+    '</span><span><i style="border-color:#a78bfa;background:#a78bfa40"></i>Extra · ' +
+    model.counts.extra +
+    "</span>" +
+    (compact ? '<button type="button" class="pm-enlarge" title="Open the page map full size (Esc to close)">⤢ Enlarge</button>' : "") +
+    (compact ? "" : '<span><i style="border-color:#55d69a88;background:#55d69a18"></i>OK</span>') +
+    '</div><p class="pm-hint">Click a mark to open its card. Click a card to find it here.' +
+    (compact ? "" : " Dashed red bands show where missing text should be.") +
+    '</p><div class="pm-stage"><img alt="Page picture" src="' +
+    model.url +
+    '">' +
+    model.html +
+    "</div></div>"
+  );
+}
+
+let pmRenderedKey = null;
+
+function renderPageMaps() {
+  const dock = $("pageMapDock");
+  const layout = $("pmLayout");
+  const full = $("imagePreview");
+  if (!dock || !layout) return;
+
+  const web = resultsSource === "website" && websiteJsonData && Array.isArray(currentResults) && currentResults.length;
+  const show = web && pageSnapshot;
+
+  if (!show) {
+    pageMapModel = null;
+    pmRenderedKey = null;
+    dock.classList.add("hidden");
+    dock.innerHTML = "";
+    layout.classList.remove("has-map");
+    if (web && !images.length) {
+      full.innerHTML = '<div class="empty" style="grid-column:1/-1">Website text source. Load the collector PDF (or a page PNG) to see the page map here.</div>';
+    }
+    return;
+  }
+
+  if (!pageMapModel || pageMapModel.key !== currentResults || pageMapModel.snap !== pageSnapshot) {
+    try {
+      pageMapModel = buildPageMapModel();
+      if (pageMapModel) pageMapModel.snap = pageSnapshot;
+    } catch (err) {
+      console.error("Page map error:", err);
+      pageMapModel = null;
+    }
+    pmRenderedKey = null;
+  }
+
+  if (!pageMapModel) {
+    dock.classList.add("hidden");
+    layout.classList.remove("has-map");
+    full.innerHTML = '<div class="empty" style="grid-column:1/-1">The page map could not be built from this data (no element positions in the JSON).</div>';
+    return;
+  }
+
+  if (pmRenderedKey !== pageMapModel) {
+    dock.innerHTML = pageMapHtml(pageMapModel, true);
+    full.innerHTML = '<div style="grid-column:1/-1;max-width:760px;margin:0 auto;width:100%">' + pageMapHtml(pageMapModel, false) + "</div>";
+    pmRenderedKey = pageMapModel;
+  }
+  dock.classList.remove("hidden");
+  layout.classList.add("has-map");
+}
+
+function pmFlash(el) {
+  if (!el) return;
+  el.classList.remove("pm-flash");
+  void el.offsetWidth;
+  el.classList.add("pm-flash");
+  setTimeout(() => el.classList.remove("pm-flash"), 2400);
+}
+
+function pmVisible(el) {
+  return el && el.offsetParent !== null;
+}
+
+function closePageMapModal() {
+  document.getElementById("pmModal")?.remove();
+}
+
+function openPageMapModal() {
+  if (!pageMapModel) return;
+  closePageMapModal();
+  const modal = document.createElement("div");
+  modal.id = "pmModal";
+  modal.className = "pm-modal";
+  modal.innerHTML = '<div class="pm-modal-inner"><button type="button" class="pm-enlarge" data-close="1" style="margin:0 0 8px auto;display:block">✕ Close</button>' + pageMapHtml(pageMapModel, false) + "</div>";
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal || e.target.dataset.close) closePageMapModal();
+  });
+  document.body.appendChild(modal);
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closePageMapModal();
+});
+
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".pm-enlarge") && !e.target.dataset.close) openPageMapModal();
+});
+
+// Mark on the map → its card
+document.addEventListener("click", (e) => {
+  const box = e.target.closest(".pm-box");
+  if (!box || resultsSource !== "website") return;
+  closePageMapModal();
+  const kind = box.dataset.kind;
+  const ri = (box.dataset.ri || "").split(" ").filter(Boolean)[0];
+  const xi = (box.dataset.xi || "").split(" ").filter(Boolean)[0];
+  const filter = kind === "missing" ? "absent" : kind === "extra" ? "extra" : kind === "differs" ? "missing" : "all";
+  const find = () => (kind === "extra" && xi !== undefined ? $("imageResults").querySelector('[data-extra-index="' + xi + '"]') : $("imageResults").querySelector('[data-result-index="' + ri + '"]'));
+  setResultTab("text");
+  setImageResultsFilter(filter);
+  let card = find();
+  if (!card && filter !== "all") {
+    setImageResultsFilter("all");
+    card = find();
+  }
+  if (card) {
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    pmFlash(card);
+  }
+});
+
+// Card → its mark on the map
+$("imageResults").addEventListener("click", (e) => {
+  if (resultsSource !== "website" || !pageMapModel) return;
+  const card = e.target.closest("[data-result-index],[data-extra-index]");
+  if (!card) return;
+  let sel;
+  if (card.dataset.resultIndex !== undefined) sel = '.pm-box[data-ri~="' + card.dataset.resultIndex + '"]';
+  else sel = '.pm-box[data-kind="extra"][data-xi~="' + card.dataset.extraIndex + '"]';
+  const boxes = Array.from(document.querySelectorAll(sel));
+  const target = boxes.find(pmVisible) || boxes[0];
+  if (!target) {
+    toast("This line has no position on the page map.");
+    return;
+  }
+  if (!pmVisible(target)) setResultTab("images");
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
+  boxes.forEach(pmFlash);
+});
+
+async function importWebsiteFiles(files) {
+  files = Array.from(files || []);
+  for (const f of files.filter(isPdfFile)) await importWebsitePdf(f);
+  for (const f of files.filter((x) => !isPdfFile(x) && !isJsonFile(x) && (x.type || "").startsWith("image/"))) await importWebsiteSnapshotImage(f);
+  for (const f of files.filter(isJsonFile)) await importWebsiteJsonFile(f);
+}
+
 $("websiteJsonFile").addEventListener("change", async (e) => {
-  await importWebsiteJsonFile(e.target.files?.[0]);
+  await importWebsiteFiles(e.target.files);
   e.target.value = "";
 });
 
@@ -2462,6 +2960,7 @@ $("clearWebsiteJson").onclick = () => {
   reviewNotes = [];
 
   renderImageResults();
+  clearPageSnapshot();
 
   $("ocrLog").textContent = "No QC log yet.";
   lastLog = "";
@@ -7370,6 +7869,26 @@ function verifyDifferences(workers, results, entries, onProgress) {
       function renderReviewNotes() {
         $("reviewNotes").innerHTML = reviewNotes.length ? reviewNotes.map((n, i) => `<article class="result"><div class="resulthead"><strong>${esc(n.title)}</strong><span class="pill ${n.kind === "missing" ? "bad" : "warn"}">${esc(n.kindLabel)}</span></div><p>${esc(n.text)}</p></article>`).join("") : '<div class="empty">No review notes generated yet.</div>';
       }
+      // One changed word: show the part that is shared as plain text and mark only the characters that
+      // differ (a missing comma, a hyphen), instead of striking the whole word.
+      function pairDiffHtml(b, w) {
+        b = String(b == null ? "" : b);
+        w = String(w == null ? "" : w);
+        if (b && w) {
+          const n = Math.min(b.length, w.length);
+          let p = 0;
+          while (p < n && b[p] === w[p]) p++;
+          let q = 0;
+          while (q < n - p && b[b.length - 1 - q] === w[w.length - 1 - q]) q++;
+          if (p + q > 0 && p + q >= Math.ceil(n / 2)) {
+            const mb = b.slice(p, b.length - q);
+            const mw = w.slice(p, w.length - q);
+            return '<span class="wd">' + esc(b.slice(0, p)) + (mb ? "<del>" + esc(mb) + "</del>" : "") + (mw ? "<ins>" + esc(mw) + "</ins>" : "") + esc(b.slice(b.length - q)) + "</span>";
+          }
+        }
+        return "<del>" + esc(b || "∅") + "</del> <ins>" + esc(w || "∅") + "</ins>";
+      }
+
       function renderImageResults() {
         let extra = currentResults.extraDesign || [],
           brands = currentResults.brandIssues || [];
@@ -7429,9 +7948,9 @@ function verifyDifferences(workers, results, entries, onProgress) {
           });
 
           let label = hasUncertainty ? "OCR reading uncertain · Review" : r.numberIssue ? "Number / date / price differs" : r.caseOnly ? "Capitalisation differs" : r.punctOnly ? "Punctuation differs" : r.typoOnly ? "Possible typo" : hasWarning && changes.length === 0 ? "Review warning" : "Differs from brief";
-          let line = seq.map((e) => (e.op === "same" ? `<span>${esc(e.b || "")}</span>` : `<del>${esc(e.b || "∅")}</del> <ins>${esc(e.w || "∅")}</ins>`)).join(" ");
+          let line = seq.map((e) => (e.op === "same" ? `<span>${esc(e.b || "")}</span>` : pairDiffHtml(e.b, e.w))).join(" ");
           rows.push(
-            `<article class="result qc-result-card" data-result-index="${i}" title="Click to inspect this issue in the image"><div class="resulthead"><strong>${esc(r.seg)}</strong><span class="pill ${cls}">${esc(label)}</span></div><p>${r.status === "missing" ? (r.note ? esc(r.note) : isWeb ? "This brief line was not found in the website text." : "No suitable text line was found in the OCR output.") : `${isWeb ? "Website text" : "Image " + (Number(r.img || 0) + 1)} · ${changes.length} difference(s)${r.secondCopy ? " · second copy" : ""}`}</p>${line ? `<div class="diffline">${line}</div>` : ""}${
+            `<article class="result qc-result-card" data-result-index="${i}" title="${isWeb ? "Click to show this on the page map" : "Click to inspect this issue in the image"}"><div class="resulthead"><strong>${esc(r.seg)}</strong><span class="pill ${cls}">${esc(label)}</span></div><p>${r.status === "missing" ? (r.note ? esc(r.note) : isWeb ? "This brief line was not found in the website text." : "No suitable text line was found in the OCR output.") : `${isWeb ? "Website text" : "Image " + (Number(r.img || 0) + 1)} · ${changes.length} difference(s)${r.secondCopy ? " · second copy" : ""}`}</p>${line ? `<div class="diffline">${line}</div>` : ""}${
               hasUncertainty ? `<p class="muted">OCR confidence is low for one or more mismatched words. Please verify the original image before treating this as a real content difference.</p>` : ""
             }${r.accentNotes && r.accentNotes.length ? `<p class="muted">Accent/look-alike to review: ${r.accentNotes.map((n) => esc(n.b + " → " + n.w)).join(", ")}</p>` : ""}${r.caseNotes && r.caseNotes.length ? `<p class="muted">Capitalisation cannot be confirmed by OCR: ${r.caseNotes.map((n) => esc(n.b + " → " + n.w)).join(", ")}</p>` : ""}</article>`,
           );
@@ -7439,7 +7958,7 @@ function verifyDifferences(workers, results, entries, onProgress) {
         if (imageResultsFilter !== "missing" && imageResultsFilter !== "absent") {
           if (imageResultsFilter !== "extra") brands.forEach((b) => rows.push(`<article class="result"><div class="resulthead"><strong>Brand name should be ALSO</strong><span class="pill warn">${b.where === "design" ? "Design" : "Brief"}</span></div><p>${esc(b.text)} · ${esc(b.context || "")}</p></article>`));
 
-          extra.forEach((x) => rows.push(`<article class="result"><div class="resulthead"><strong>Text not found in brief</strong><span class="pill warn">${isWeb ? esc(x.region || "Website") : "Image " + (x.img + 1)}</span></div><p>${esc(x.text)}</p></article>`));
+          extra.forEach((x, xi) => rows.push(`<article class="result" data-extra-index="${xi}"><div class="resulthead"><strong>Text not found in brief</strong><span class="pill warn">${isWeb ? esc(x.region || "Website") : "Image " + (x.img + 1)}</span></div><p>${esc(x.text)}</p></article>`));
         }
         $("resultFilterCount").textContent = `${rows.length} item${rows.length === 1 ? "" : "s"} shown`;
 
@@ -7614,6 +8133,7 @@ function verifyDifferences(workers, results, entries, onProgress) {
               })
               .join("")
           : '<div class="empty" style="grid-column:1/-1">No images loaded.</div>';
+        renderPageMaps();
       }
 
       function renderLightboxIssue(item) {
@@ -8123,6 +8643,7 @@ async function runWebsiteJsonQc() {
   $("imageResults").innerHTML =
     '<div class="empty">Comparing website content…</div>';
 
+  pageMapModel = null;
   $("imagePreview").innerHTML =
     '<div class="empty" style="grid-column:1/-1">Website text source · No image OCR preview.</div>';
 
@@ -8768,7 +9289,7 @@ setAssetSourceMode("image");
       };
 
       // ---- Normalisation ----
-      const TRACKING_PARAM = /^(utm_[a-z0-9_]+|gclid|gbraid|wbraid|fbclid|msclkid|dclid|yclid|igshid|mc_cid|mc_eid|_hsenc|_hsmi|hsa_[a-z]+|ref_src|ref|cmpid|cid|sfmc_[a-z_]+)$/i;
+      const TRACKING_PARAM = /^(utm_[a-z0-9_]+|gclid|gbraid|wbraid|fbclid|msclkid|dclid|yclid|igshid|mc_cid|mc_eid|_hsenc|_hsmi|hsa_[a-z]+|ref_src|ref|cmpid|cid|sfmc_[a-z_]+|mkt_[a-z0-9_]+|elq[a-z0-9_]*|_bta_[a-z]+|_ga|_gl|vero_id|oly_enc_id|oly_anon_id|__s|_kx)$/i;
 
       function lqcOptions() {
         return {
@@ -8977,7 +9498,41 @@ setAssetSourceMode("image");
         $("lqcStatLabel").textContent = count("label");
         $("lqcStatExtra").textContent = extraCount;
 
-        $("linkQcStatus").textContent = "Checked " + briefLinks.length + " brief link(s) against " + website.length + " website link(s)" + (ignored ? " · " + ignored + " non-web link(s) ignored (javascript:, #…)" : "") + ".";
+        // Links that are all redirects through one tracking host cannot be compared with the brief's real URLs.
+        let trackingWarning = "";
+        {
+          const unresolved = website.filter((w) => w.norm.valid && !w.trackingUrl && /^https?:/i.test(w.url));
+          const hostCount = new Map();
+          unresolved.forEach((w) => {
+            try {
+              const h = new URL(w.url).hostname;
+              hostCount.set(h, (hostCount.get(h) || 0) + 1);
+            } catch (e) {}
+          });
+          let topHost = "",
+            topN = 0;
+          hostCount.forEach((n, h) => {
+            if (n > topN) {
+              topN = n;
+              topHost = h;
+            }
+          });
+          const briefHosts = new Set(
+            briefLinks.map((b) => {
+              try {
+                return new URL(b.url).hostname;
+              } catch (e) {
+                return "";
+              }
+            }),
+          );
+          if (topN >= 5 && topN >= 0.6 * website.length && !briefHosts.has(topHost)) {
+            trackingWarning = " ⚠ " + topN + " of " + website.length + " website links go through " + topHost + " (a tracking redirect), so their real destination is not in the data and cannot match the brief. Capture the page again with “Resolve tracking links” on (collector 1.6.0+).";
+          }
+        }
+
+        $("linkQcStatus").textContent = "Checked " + briefLinks.length + " brief link(s) against " + website.length + " website link(s)" + (ignored ? " · " + ignored + " non-web link(s) ignored (javascript:, #…)" : "") + "." + trackingWarning;
+        if (trackingWarning && !silent) toast("Website links are tracking redirects — see the Links tab.");
 
         renderLinkQc();
         buildLinkQcReport();
@@ -9017,7 +9572,7 @@ setAssetSourceMode("image");
             if (b) lines.push("<p><strong>Brief:</strong> " + esc(b.url) + (b.source ? ' <span class="muted">· ' + esc(b.source) + "</span>" : "") + "</p>");
             if (b && b.label) lines.push("<p><strong>Brief text:</strong> " + esc(b.label) + "</p>");
             it.found.slice(0, 6).forEach((w) => {
-              lines.push("<p><strong>Website:</strong> " + esc(w.url) + (w.text ? " — “" + esc(w.text) + "”" : "") + (w.region ? ' <span class="muted">· ' + esc(w.region) + "</span>" : "") + "</p>");
+              lines.push("<p><strong>Website:</strong> " + esc(w.url) + (w.text ? " — “" + esc(w.text) + "”" : "") + (w.region ? ' <span class="muted">· ' + esc(w.region) + "</span>" : "") + (w.trackingUrl ? ' <span class="muted">· resolved from tracking link</span>' : "") + "</p>");
             });
             if (it.found.length > 6) lines.push('<p class="muted">+ ' + (it.found.length - 6) + " more…</p>");
             return '<article class="result"><div class="resulthead"><strong>' + esc(title) + '</strong><span class="pill ' + cls + '">' + label + "</span></div><p>" + esc(it.note) + "</p>" + lines.join("") + "</article>";
@@ -9171,12 +9726,14 @@ setAssetSourceMode("image");
         let pptx = null,
           docx = null,
           json = null;
+        const pdfs = [];
         const skipped = [];
         list.forEach((f) => {
           const n = f.name.toLowerCase();
           if (/\.pptx$/.test(n)) pptx = f;
           else if (/\.docx$/.test(n)) docx = f;
           else if (/\.json$/.test(n) || f.type === "application/json") json = f;
+          else if (/\.pdf$/.test(n) || f.type === "application/pdf") pdfs.push(f);
           else if ((f.type || "").startsWith("image/") || /\.(png|jpe?g|webp|gif)$/.test(n)) imgs.push(f);
           else skipped.push(f.name);
         });
@@ -9210,7 +9767,13 @@ setAssetSourceMode("image");
           toast("Could not read the brief file: " + err.message);
         }
 
+        // A collector PDF (page data + page picture) or a page picture goes to the website panel.
+        for (const f of pdfs) await importWebsitePdf(f);
         if (json) await importWebsiteJsonFile(json);
+        // A PNG named like the collector's full-page capture is the page picture, not a design to OCR.
+        const pagePics = websiteJsonData ? imgs.filter((f) => /full[-_ ]?page|fullpage|page[-_ ]capture/i.test(f.name)) : [];
+        pagePics.forEach((f) => imgs.splice(imgs.indexOf(f), 1));
+        for (const f of pagePics) await importWebsiteSnapshotImage(f);
         if (imgs.length) await addImages(imgs);
         if (skipped.length) toast("Skipped unsupported file(s): " + skipped.join(", "));
 
@@ -9218,7 +9781,7 @@ setAssetSourceMode("image");
         renderSmartChips();
 
         // Website JSON + brief are fast to compare, so run straight away.
-        if ((pptx || docx || json) && websiteJsonData && ($("briefCopy").value.trim() || getBriefLinks().length)) {
+        if ((pptx || docx || json || pdfs.length) && websiteJsonData && ($("briefCopy").value.trim() || getBriefLinks().length)) {
           await runAllQc({ auto: true });
         }
       }
@@ -9249,7 +9812,7 @@ setAssetSourceMode("image");
         const words = brief ? brief.split(/\s+/).length : 0;
         const chips = [];
         chips.push(brief || nLinks ? '<span class="chip ok"><span class="nm">📝 Brief · ' + esc(briefSourceName || "pasted text") + "</span> · " + fmtNum(words) + " words · " + nLinks + ' links <button type="button" data-clear="brief" title="Clear brief">✕</button></span>' : '<span class="chip none">📝 Brief — not loaded</span>');
-        chips.push(websiteJsonData ? '<span class="chip ok"><span class="nm">🌐 ' + esc(selectedWebsiteJson?.name || "Website JSON") + "</span> · " + fmtNum(extractWebsiteJsonLinks(websiteJsonData).length) + ' links <button type="button" data-clear="json" title="Clear website JSON">✕</button></span>' : '<span class="chip none">🌐 Website JSON — not loaded</span>');
+        chips.push(websiteJsonData ? '<span class="chip ok"><span class="nm">🌐 ' + esc(selectedWebsiteJson?.name || "Website JSON") + "</span> · " + fmtNum(extractWebsiteJsonLinks(websiteJsonData).length) + " links" + (pageSnapshot ? " · page picture ✓" : " · no picture") + ' <button type="button" data-clear="json" title="Clear website JSON">✕</button></span>' : '<span class="chip none">🌐 Website PDF / JSON — not loaded</span>');
         chips.push(images.length ? '<span class="chip ok">🖼 ' + images.length + ' image' + (images.length === 1 ? "" : "s") + ' <button type="button" data-clear="images" title="Remove images">✕</button></span>' : '<span class="chip none">🖼 Images — none</span>');
         const html = chips.join("");
         if ($("smartChips").dataset.h !== html) {
