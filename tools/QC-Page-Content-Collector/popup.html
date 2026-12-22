@@ -13,7 +13,7 @@
       <div class="brand-mark">QC</div>
       <div>
         <h1>Page Content Collector</h1>
-        <p>DOM extraction · Version 1.1</p>
+        <p>Page capture · Version 1.4.0</p>
       </div>
     </header>
 
@@ -26,6 +26,20 @@
     <button id="collectBtn" class="primary-btn">
       <span class="btn-icon">↻</span>
       Collect Page Content
+    </button>
+
+    <label class="format-picker" for="exportFormat">
+      <span class="section-label">EXPORT FORMAT</span>
+      <select id="exportFormat">
+        <option value="png">Full-page PNG</option>
+        <option value="pdf">Searchable PDF (continuous page)</option>
+        <option value="both">PNG + Searchable PDF</option>
+      </select>
+    </label>
+
+    <button id="screenshotBtn" class="secondary-btn">
+      <span class="btn-icon">▣</span>
+      Capture &amp; Export
     </button>
 
     <div id="status" class="status" aria-live="polite">
@@ -67,11 +81,15 @@
     </section>
 
     <footer>
-      Text is collected directly from the rendered webpage.
-      OCR is not used.
+      PDF exports as one continuous page with searchable text
+      and carries the collected page data inside, so QC Toolkit needs only the PDF.
+      JSON keeps the collected text and links.
     </footer>
   </main>
 
-  <script src="popup.js"></script>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="popup.js"></script>
+
 </body>
 </html>
