@@ -243,17 +243,73 @@ hiddenElementSelectors.forEach((selector) => {
       }
     });
   }
+function setInlineStyleRaw(element, property, value) {
+  const style = element.getAttribute("style") || "";
 
-  // ========================================
-  // MODULE 20 - MOVE TABLE BORDERS TO TD
-  // ========================================
+  const escapedProperty = property.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+  const regex = new RegExp(
+    `(^|;)\\s*${escapedProperty}\\s*:\\s*[^;]*`,
+    "i"
+  );
+
+  const declaration = `${property}: ${value}`;
+
+  const updatedStyle = regex.test(style)
+    ? style.replace(regex, `$1 ${declaration}`)
+    : `${style.trim().replace(/;?$/, ";")} ${declaration}`;
+
+  element.setAttribute("style", updatedStyle.trim());
+}
   
+  
+// ========================================
+// MODULE 20 - MOVE HEADING TABLE BORDER TO TD
+// ========================================
+
+if (document.getElementById("ruleTableBorders")?.checked) {
+  const headingModules = doc.querySelectorAll(
+    'tr.mktoModule[id^="module20-tableheading1col"]'
+  );
+
+  headingModules.forEach((module) => {
+    const tables = module.querySelectorAll('table[width="98%"]');
+
+    tables.forEach((table) => {
+      const originalStyle = table.getAttribute("style") || "";
+
+      const borderMatch = originalStyle.match(
+        /(?:^|;)\s*border\s*:\s*([^;]+)/i
+      );
+
+      if (!borderMatch) return;
+
+      const borderValue = borderMatch[1].trim();
+
+      const cells = table.querySelectorAll(
+        "tbody > tr > td, tbody > tr > th"
+      );
+
+      if (!cells.length) return;
+
+      cells.forEach((cell) => {
+        setInlineStyleRaw(cell, "border", borderValue);
+      });
+
+      // Remove border from original table
+      const tableStyle = table.style;
+      tableStyle.removeProperty("border");
+
+      changes.tableBorders = (changes.tableBorders || 0) + 1;
+    });
+  });
+}
+
 // ========================================
 // MODULE 20 - MOVE TABLE BORDERS TO TD
 // ========================================
 
-if ($("ruleTableBorders")?.checked) {
+if (document.getElementById("ruleTableBorders")?.checked) {
   const tableModules = doc.querySelectorAll(
     'tr.mktoModule[id^="module20-tablecontent2cols"]'
   );
@@ -262,14 +318,23 @@ if ($("ruleTableBorders")?.checked) {
     const tables = module.querySelectorAll('table[width="98%"]');
 
     tables.forEach((table) => {
-      const tableStyle = table.style;
+      const originalStyle = table.getAttribute("style") || "";
 
-      // Read original inline borders
+      function getOriginalBorder(style, side) {
+        const property = `border-${side}`;
+
+        const match = style.match(
+          new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*([^;]+)`, "i")
+        );
+
+        return match ? match[1].trim() : "";
+      }
+
       const bordersToMove = {
-        left: tableStyle.getPropertyValue("border-left"),
-        right: tableStyle.getPropertyValue("border-right"),
-        bottom: tableStyle.getPropertyValue("border-bottom"),
-        top: tableStyle.getPropertyValue("border-top"),
+        left: getOriginalBorder(originalStyle, "left"),
+        right: getOriginalBorder(originalStyle, "right"),
+        bottom: getOriginalBorder(originalStyle, "bottom"),
+        top: getOriginalBorder(originalStyle, "top"),
       };
 
       const hasBorderToMove = Object.values(bordersToMove).some(
@@ -278,16 +343,16 @@ if ($("ruleTableBorders")?.checked) {
 
       if (!hasBorderToMove) return;
 
-      // Get only direct rows inside this table
+      // Get direct rows inside this table
       const rows = [];
 
       Array.from(table.children).forEach((child) => {
-        if (child.tagName === "TBODY" ||
-            child.tagName === "THEAD" ||
-            child.tagName === "TFOOT") {
-          rows.push(...Array.from(child.children).filter(
-            (item) => item.tagName === "TR"
-          ));
+        if (["TBODY", "THEAD", "TFOOT"].includes(child.tagName)) {
+          rows.push(
+            ...Array.from(child.children).filter(
+              (item) => item.tagName === "TR"
+            )
+          );
         } else if (child.tagName === "TR") {
           rows.push(child);
         }
@@ -305,28 +370,19 @@ if ($("ruleTableBorders")?.checked) {
 
         // Move left border to first cell
         if (bordersToMove.left && !firstCell.style.borderLeft) {
-          firstCell.style.setProperty(
-            "border-left",
-            bordersToMove.left
-          );
+          setInlineStyleRaw(firstCell, "border-left", bordersToMove.left);
         }
 
         // Move right border to last cell
         if (bordersToMove.right && !lastCell.style.borderRight) {
-          lastCell.style.setProperty(
-            "border-right",
-            bordersToMove.right
-          );
+setInlineStyleRaw(lastCell, "border-right", bordersToMove.right);
         }
 
         // Move bottom border to every cell
         if (bordersToMove.bottom) {
           cells.forEach((cell) => {
             if (!cell.style.borderBottom) {
-              cell.style.setProperty(
-                "border-bottom",
-                bordersToMove.bottom
-              );
+setInlineStyleRaw(cell, "border-bottom", bordersToMove.bottom);
             }
           });
         }
@@ -335,16 +391,14 @@ if ($("ruleTableBorders")?.checked) {
         if (bordersToMove.top) {
           cells.forEach((cell) => {
             if (!cell.style.borderTop) {
-              cell.style.setProperty(
-                "border-top",
-                bordersToMove.top
-              );
-            }
+setInlineStyleRaw(cell, "border-top", bordersToMove.top);            }
           });
         }
       });
 
-      // Remove all border declarations from original table
+      // Remove border declarations from original table
+      const tableStyle = table.style;
+
       [
         "border",
         "border-left",
@@ -359,6 +413,7 @@ if ($("ruleTableBorders")?.checked) {
     });
   });
 }
+
 
 
   // Adjust 2-product SBC Label module layout.
