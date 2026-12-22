@@ -248,86 +248,118 @@ hiddenElementSelectors.forEach((selector) => {
   // MODULE 20 - MOVE TABLE BORDERS TO TD
   // ========================================
 
-  if ($("ruleTableBorders")?.checked) {
-    const tableModules = doc.querySelectorAll(
-      'tr.mktoModule[id^="module20-tablecontent2cols"]',
-    );
+  
+// ========================================
+// MODULE 20 - MOVE TABLE BORDERS TO TD
+// ========================================
 
-    tableModules.forEach((module) => {
-      const tables = module.querySelectorAll('table[width="98%"]');
+if ($("ruleTableBorders")?.checked) {
+  const tableModules = doc.querySelectorAll(
+    'tr.mktoModule[id^="module20-tablecontent2cols"]'
+  );
 
-      tables.forEach((table) => {
-        const tableStyle = table.style;
+  tableModules.forEach((module) => {
+    const tables = module.querySelectorAll('table[width="98%"]');
 
-        // Chỉ xử lý table có border-left/right/bottom
-        // Không xử lý table dùng border shorthand
-        const bordersToMove = {
-          borderLeft: tableStyle.borderLeft,
-          borderRight: tableStyle.borderRight,
-          borderBottom: tableStyle.borderBottom,
-          borderTop: tableStyle.borderTop,
-        };
+    tables.forEach((table) => {
+      const tableStyle = table.style;
 
-        const hasBorderToMove = Object.values(bordersToMove).some(
-          (value) => value && value !== "none",
+      // Read original inline borders
+      const bordersToMove = {
+        left: tableStyle.getPropertyValue("border-left"),
+        right: tableStyle.getPropertyValue("border-right"),
+        bottom: tableStyle.getPropertyValue("border-bottom"),
+        top: tableStyle.getPropertyValue("border-top"),
+      };
+
+      const hasBorderToMove = Object.values(bordersToMove).some(
+        (value) => value && value.trim() !== "none"
+      );
+
+      if (!hasBorderToMove) return;
+
+      // Get only direct rows inside this table
+      const rows = [];
+
+      Array.from(table.children).forEach((child) => {
+        if (child.tagName === "TBODY" ||
+            child.tagName === "THEAD" ||
+            child.tagName === "TFOOT") {
+          rows.push(...Array.from(child.children).filter(
+            (item) => item.tagName === "TR"
+          ));
+        } else if (child.tagName === "TR") {
+          rows.push(child);
+        }
+      });
+
+      rows.forEach((row) => {
+        const cells = Array.from(row.children).filter(
+          (cell) => ["TD", "TH"].includes(cell.tagName)
         );
 
-        if (!hasBorderToMove) return;
+        if (cells.length < 2) return;
 
-        const rows = [
-          ...table.querySelectorAll(":scope > tbody > tr, :scope > tr"),
-        ];
+        const firstCell = cells[0];
+        const lastCell = cells[cells.length - 1];
 
-        rows.forEach((row) => {
-          const cells = [...row.children].filter((cell) =>
-            ["TD", "TH"].includes(cell.tagName),
+        // Move left border to first cell
+        if (bordersToMove.left && !firstCell.style.borderLeft) {
+          firstCell.style.setProperty(
+            "border-left",
+            bordersToMove.left
           );
+        }
 
-          if (cells.length < 2) return;
+        // Move right border to last cell
+        if (bordersToMove.right && !lastCell.style.borderRight) {
+          lastCell.style.setProperty(
+            "border-right",
+            bordersToMove.right
+          );
+        }
 
-          const firstCell = cells[0];
-          const lastCell = cells[cells.length - 1];
+        // Move bottom border to every cell
+        if (bordersToMove.bottom) {
+          cells.forEach((cell) => {
+            if (!cell.style.borderBottom) {
+              cell.style.setProperty(
+                "border-bottom",
+                bordersToMove.bottom
+              );
+            }
+          });
+        }
 
-          // Move left border to first TD
-          if (bordersToMove.borderLeft) {
-            firstCell.style.borderLeft =
-              firstCell.style.borderLeft || bordersToMove.borderLeft;
-          }
-
-          // Move right border to last TD
-          if (bordersToMove.borderRight) {
-            lastCell.style.borderRight =
-              lastCell.style.borderRight || bordersToMove.borderRight;
-          }
-
-          // Move bottom border to every TD
-          if (bordersToMove.borderBottom) {
-            cells.forEach((cell) => {
-              cell.style.borderBottom =
-                cell.style.borderBottom || bordersToMove.borderBottom;
-            });
-          }
-
-          // Move top border only if the original table has one
-          if (bordersToMove.borderTop) {
-            cells.forEach((cell) => {
-              cell.style.borderTop =
-                cell.style.borderTop || bordersToMove.borderTop;
-            });
-          }
-        });
-
-        // Remove all borders from the original table
-        table.style.border = "none";
-        table.style.borderLeft = "none";
-        table.style.borderRight = "none";
-        table.style.borderTop = "none";
-        table.style.borderBottom = "none";
-
-        changes.tableBorders = (changes.tableBorders || 0) + 1;
+        // Move top border only if it exists
+        if (bordersToMove.top) {
+          cells.forEach((cell) => {
+            if (!cell.style.borderTop) {
+              cell.style.setProperty(
+                "border-top",
+                bordersToMove.top
+              );
+            }
+          });
+        }
       });
+
+      // Remove all border declarations from original table
+      [
+        "border",
+        "border-left",
+        "border-right",
+        "border-top",
+        "border-bottom",
+      ].forEach((property) => {
+        tableStyle.removeProperty(property);
+      });
+
+      changes.tableBorders = (changes.tableBorders || 0) + 1;
     });
-  }
+  });
+}
+
 
   // Adjust 2-product SBC Label module layout.
   doc
