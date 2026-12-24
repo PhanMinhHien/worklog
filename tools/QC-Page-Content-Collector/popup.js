@@ -61,7 +61,7 @@ initializePopup();
 // redirect to learn the real URL. Unsubscribe / preference links are skipped: opening them could
 // unsubscribe the test recipient.
 const SKIP_RESOLVE_TEXT =
-  /unsubscribe|avsluta|prenumeration|e-?postpreferens|preferen|afmeld|avmeld|abmelden|abbestell|peruuta|opt.?out|manage (?:your )?(?:email|subscription)|view (?:it |this )?(?:email )?in (?:your |a )?browser|webview/i;
+  /unsubscribe|avsluta|prenumeration|e-?postpreferens|preferen|afmeld|avmeld|abmelden|abbestell|peruuta|pr[\u00e6\u00e4\u00e9]f[e\u00e9]ren|opt.?out|manage (?:your )?(?:email|subscription)|view (?:it |this )?(?:email )?in (?:your |a )?browser|webview/i;
 
 // Finds a redirect written inside an HTML page (meta refresh or a script), for trackers that answer
 // with a normal page instead of an HTTP redirect.
@@ -217,19 +217,103 @@ async function resolveChain(startUrl) {
   return { error: "too many redirects" };
 }
 
+// Some trackers only send the destination to a real page visit, not to fetch(). Open the link in a
+// background tab and take the first address outside the tracking host, then close the tab straight away,
+// so later redirects made by the destination site are not followed.
+// A tracker can also redirect to mailto: / tel:, which would open the mail or phone app. A temporary
+// rule on that tab blocks such a redirect before Chrome follows it (needs Chrome 128 or newer).
+const APP_LINK_RULE_ID = 1;
+
+function blockAppLinks(tabId) {
+  return chrome.declarativeNetRequest.updateSessionRules({
+    removeRuleIds: [APP_LINK_RULE_ID],
+    addRules: [
+      {
+        id: APP_LINK_RULE_ID,
+        action: { type: "block" },
+        condition: {
+          tabIds: [tabId],
+          resourceTypes: ["main_frame"],
+          responseHeaders: [{ header: "location", values: ["mailto:*", "tel:*", "sms:*"] }],
+        },
+      },
+    ],
+  });
+}
+
+function resolveInTab(startUrl) {
+  return new Promise(async (resolve) => {
+    const startHost = new URL(startUrl).host;
+    let tabId = null;
+    let timer = null;
+    let finished = false;
+
+    const leftTracker = (url) => /^https?:/i.test(url) && new URL(url).host !== startHost;
+
+    const onRequest = (details) => {
+      if (leftTracker(details.url)) finish({ finalUrl: details.url });
+    };
+    const onHeaders = (details) => {
+      const location = (details.responseHeaders || []).find(
+        (h) => h.name.toLowerCase() === "location",
+      )?.value;
+      if (!location) return;
+      const next = new URL(location, details.url).href;
+      if (/^(mailto|tel|sms):/i.test(next) || leftTracker(next)) finish({ finalUrl: next });
+    };
+
+    function finish(result) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      chrome.webRequest.onBeforeRequest.removeListener(onRequest);
+      chrome.webRequest.onHeadersReceived.removeListener(onHeaders);
+      if (tabId !== null) chrome.tabs.remove(tabId).catch(() => {});
+      resolve(result);
+    }
+
+    try {
+      const tab = await chrome.tabs.create({ url: "about:blank", active: false });
+      tabId = tab.id;
+      await blockAppLinks(tabId); // if this fails, the link is not opened at all
+      const filter = { urls: ["<all_urls>"], types: ["main_frame"], tabId };
+      chrome.webRequest.onBeforeRequest.addListener(onRequest, filter);
+      chrome.webRequest.onHeadersReceived.addListener(onHeaders, filter, ["responseHeaders"]);
+      timer = setTimeout(() => finish({ error: "no redirect seen in a background tab" }), 12000);
+      await chrome.tabs.update(tabId, { url: startUrl });
+    } catch (error) {
+      finish({ error: String(error.message || error) });
+    }
+  });
+}
+
 async function resolveTrackingLinks(data) {
+  // Links with no size are never opened: hidden links can be bot traps or unsubscribe links.
   const links = (data.links || []).filter(
-    (l) => /^https?:\/\//i.test(l.url || "") && !SKIP_RESOLVE_TEXT.test(l.text || ""),
+    (l) =>
+      /^https?:\/\//i.test(l.url || "") &&
+      !SKIP_RESOLVE_TEXT.test(l.text || "") &&
+      l.position?.width > 0 &&
+      l.position?.height > 0,
   );
   const unique = [...new Set(links.map((l) => l.url))];
   const resolved = new Map();
   let done = 0;
   const queue = unique.slice();
 
+  let tabQueue = Promise.resolve(); // one background tab at a time
+
   async function worker() {
     while (queue.length) {
       const url = queue.shift();
-      resolved.set(url, await resolveChain(url));
+      let result = await resolveChain(url);
+
+      if (/without a readable address/.test(result.error || "")) {
+        tabQueue = tabQueue.then(() => resolveInTab(url));
+        result = await tabQueue;
+      }
+
+      resolved.set(url, result);
       done++;
       setStatus(`Resolving links ${done} / ${unique.length}...`);
     }

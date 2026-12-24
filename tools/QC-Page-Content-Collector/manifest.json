@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "QC Page Content Collector",
-  "version": "1.7.1",
+  "version": "1.7.4",
   "description": "Collect rendered webpage text, images and layout information for QC Toolkit.",
   "permissions": [
     "activeTab",
     "scripting",
     "downloads",
-    "webRequest"
+    "webRequest",
+    "declarativeNetRequest"
   ],
   "action": {
     "default_popup": "popup.html",

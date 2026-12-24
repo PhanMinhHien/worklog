@@ -1916,6 +1916,50 @@
           min-height: 300px;
         }
       }
+      /* ---- Layout v2 ---- */
+      .top.qc-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px clamp(12px, 2vw, 24px); }
+      .qc-topbar .qc-header-main { flex: 1; min-width: 0; }
+      .qc-topbar .qc-run-row { gap: 12px; }
+      .qc-topbar #runAllQc { padding: 9px 20px; font-size: 13px; }
+      .qc-topbar #runAllHint { font-size: 12px; white-space: normal; }
+      .qc-topbar #inputsToggle, .qc-topbar #exportAll { padding: 8px 12px; border-radius: 9px; white-space: nowrap; }
+      main { width: min(1280px, 100%); align-content: start; }
+      .qc-intake { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .qc-dropzone { display: flex; align-items: center; gap: 14px; padding: 22px; border: 1.5px dashed #4a4a4a; border-radius: 14px; background: #1e1e1e; }
+      .qc-dropzone.drag { border-color: var(--cyan); background: #14252a; }
+      .qc-drop-icon { font-size: 26px; color: var(--blue); }
+      .qc-drop-text { flex: 1; min-width: 0; display: grid; }
+      .qc-drop-text strong { font-size: 15px; }
+      .qc-drop-text .hint { font-size: 12px; }
+      .qc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+      .qc-chips .chip { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 7px 12px; border-radius: 9px; font-size: 12px; }
+      .qc-chips .chip.ok { border: 1px solid #2c5a36; background: #14251a; color: #7ce08d; }
+      .qc-chips .chip.none { border: 1px dashed #444; color: #999; }
+      /* once something is loaded, shrink the drop zone */
+      .qc-intake:has(.chip.ok) .qc-dropzone { padding: 8px 14px; }
+      .qc-intake:has(.chip.ok) :is(.qc-drop-icon, .qc-drop-text .hint) { display: none; }
+      .qc-intake:has(.chip.ok) .qc-drop-text strong { font-size: 12px; color: var(--muted); }
+      #resultSummary:empty { display: none; }
+      .resulttabs { border-bottom: 1px solid #333; gap: 4px; padding: 0; margin-bottom: 14px; }
+      .resulttabs .btn { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; padding: 10px 14px; font-size: 13px; color: var(--muted); }
+      .resulttabs .btn:hover { background: #222; }
+      .resulttabs .btn.active { background: transparent; border-bottom-color: var(--blue); color: var(--ink); }
+      /* hide zero counters and filters until there are results */
+      .app:not(.has-text) .pm-main > :is(.stats, .qc-filter-toolbar) { display: none; }
+      .app:not(.has-links) :is(#linkQcStats, #paneLinks .qc-filter-toolbar) { display: none; }
+      .workspace > aside.panel { bottom: 12px; left: auto; right: 12px; width: min(440px, calc(100vw - 24px)); }
+      @media (max-width: 700px) {
+        .top.qc-topbar { flex-direction: row; align-items: center; }
+        .qc-topbar .brand { flex: 1; }
+        .qc-topbar .actions { width: auto; }
+        .qc-topbar #runAllQc { white-space: nowrap; }
+        .qc-topbar #exportAll { font-size: 0; }
+        .qc-topbar #exportAll::after { content: "⤓ Export"; font-size: 12px; }
+        .qc-topbar .qc-header-main { order: 3; flex-basis: 100%; }
+        .qc-topbar #exportAll { display: inline-block; padding: 8px; }
+        .qc-topbar #inputsToggle { padding: 8px; }
+        .qc-dropzone { flex-wrap: wrap; padding: 16px; }
+      }
     </style>
   </head>
   <body>
@@ -1928,23 +1972,6 @@
           </div>
         </div>
         <div class="qc-header-main">
-          <div class="qc-file-row">
-            <div class="smartdrop top-smartdrop" id="smartDrop">
-              <strong>Drop your files here</strong>
-              <span class="hint"
-                >Brief (.pptx / .docx) · Website PDF or JSON · Images</span
-              >
-              <button class="btn" id="smartPick" type="button">＋ Add file</button>
-              <input
-                class="hidden"
-                id="smartFiles"
-                type="file"
-                multiple
-                accept=".pptx,.docx,.json,application/json,.pdf,application/pdf,image/*"
-              />
-            </div>
-            <div class="chips top-chips" id="smartChips"></div>
-          </div>
           <div class="qc-run-row">
             <button class="btn primary" id="runAllQc" type="button">
               ▶ Run QC
@@ -1960,11 +1987,13 @@
             aria-expanded="false"
             aria-controls="inputPanel"
           >
-            Inputs
+            ✎ Brief &amp; inputs
           </button>
+          <button class="btn" id="exportAll" type="button">⤓ Export report</button>
           <details class="top-more">
             <summary aria-label="More actions">⋯</summary>
             <div class="top-more-menu">
+              <button class="btn" id="openQcLog" type="button">QC log</button>
               <button class="btn" id="clearAll" type="button">
                 Clear workspace
               </button>
@@ -1979,6 +2008,19 @@
         aria-label="Close inputs"
       ></button>
       <main>
+        <section class="qc-intake" aria-label="Files">
+          <div class="qc-dropzone" id="smartDrop">
+            <div class="qc-drop-icon" aria-hidden="true">⇪</div>
+            <div class="qc-drop-text">
+              <strong>Drop your files here</strong>
+              <span class="hint">Brief (.pptx / .docx) · Website PDF or JSON · Images</span>
+            </div>
+            <button class="btn primary" id="smartPick" type="button">＋ Add files</button>
+            <input class="hidden" id="smartFiles" type="file" multiple
+              accept=".pptx,.docx,.json,application/json,.pdf,application/pdf,image/*" />
+          </div>
+          <div class="chips qc-chips" id="smartChips"></div>
+        </section>
         <div class="workspace">
           <aside class="panel" id="inputPanel">
             <div class="ph">
@@ -2412,6 +2454,14 @@
                 <div class="section-title">Link QC · Brief vs website</div>
                 <div class="auto-card">
                   <h4>Check website links against brief links</h4>
+                  <div class="field">
+                    <label for="lqcRedirect">Compare brief link with</label>
+                    <select id="lqcRedirect">
+                      <option value="before">Link on the page (before redirect)</option>
+                      <option value="after">Destination (after redirect)</option>
+                      <option value="either" selected>Either one</option>
+                    </select>
+                  </div>
                   <details class="adv" style="margin-top: 0">
                     <summary>Matching options</summary>
                     <div class="checkrow">
@@ -2668,16 +2718,6 @@
           </section>
         </div>
       </main>
-      <footer class="bottom-drawer" aria-label="Quick access">
-        <span class="bottom-drawer-label">Bottom drawer:</span>
-        <button class="btn" id="openBriefDrawer" type="button">
-          Brief text
-        </button>
-        <span aria-hidden="true">·</span>
-        <button class="btn" id="openQcLog" type="button">QC log</button>
-        <span aria-hidden="true">·</span>
-        <button class="btn" id="exportAll" type="button">Export report</button>
-      </footer>
     </div>
     <div class="toast" id="toast"></div>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -11880,6 +11920,7 @@
           hash: $("lqcIgnoreHash").checked,
           loose: $("lqcIgnoreTrailing").checked,
           query: $("lqcIgnoreQuery").checked,
+          redirect: $("lqcRedirect").value,
         };
       }
 
@@ -11984,12 +12025,24 @@
       function lqcWebsiteLinks(opts) {
         const base = websiteJsonData?.page?.url || "";
         return extractWebsiteJsonLinks(websiteJsonData).map((w) => {
-          const n = lqcNormalizeUrl(w.url, opts, base);
+          // pageUrl = link as written on the page; url = where it lands after redirects.
+          const pageUrl = w.trackingUrl || w.url;
+          const before = lqcNormalizeUrl(pageUrl, opts, base);
+          const after = lqcNormalizeUrl(w.url, opts, base);
+          const norms =
+            opts.redirect === "before"
+              ? [before]
+              : opts.redirect === "after"
+                ? [after]
+                : [before, after];
+          const n = norms[0];
           const label = /^\(no link text\)$/i.test(w.text) ? "" : w.text;
           return {
             ...w,
             text: label,
+            pageUrl,
             norm: n,
+            norms,
             labelKey: lqcNormalizeLabel(label),
           };
         });
@@ -12038,7 +12091,7 @@
           // 1) Same URL on the website
           const sameUrl = website
             .map((w, i) => ({ w, i }))
-            .filter((x) => x.w.norm.valid && x.w.norm.key === bn.key);
+            .filter((x) => x.w.norms.some((n) => n.valid && n.key === bn.key));
           if (sameUrl.length) {
             sameUrl.forEach((x) => usedWebsite.add(x.i));
             item.found = sameUrl.map((x) => x.w);
@@ -12079,7 +12132,7 @@
             item.kind = "wrong";
             item.found = sameLabel.map((x) => x.w);
             const samePage = sameLabel.some(
-              (x) => x.w.norm.pathKey === bn.pathKey,
+              (x) => x.w.norms.some((n) => n.pathKey === bn.pathKey),
             );
             item.note = samePage
               ? "Same page, but parameters / query differ from the brief."
@@ -12091,7 +12144,7 @@
           // 3) Same page (host + path), different parameters and no label match
           const samePage = website
             .map((w, i) => ({ w, i }))
-            .filter((x) => x.w.norm.valid && x.w.norm.pathKey === bn.pathKey);
+            .filter((x) => x.w.norms.some((n) => n.valid && n.pathKey === bn.pathKey));
           if (samePage.length) {
             samePage.forEach((x) => usedWebsite.add(x.i));
             item.kind = "wrong";
@@ -12227,7 +12280,8 @@
             note: i.note,
             website: i.found.map((w) => ({
               text: w.text,
-              url: w.url,
+              url: w.pageUrl,
+              redirectsTo: w.trackingUrl ? w.url : "",
               type: w.type,
               region: w.region,
             })),
@@ -12268,14 +12322,14 @@
           );
         it.found.slice(0, 6).forEach((w) => {
           lines.push(
-            "<p><strong>Website:</strong> " +
-              esc(w.url) +
+            "<p><strong>Link on page:</strong> " +
+              esc(w.pageUrl) +
               (w.text ? " — “" + esc(w.text) + "”" : "") +
               (w.region
                 ? ' <span class="muted">· ' + esc(w.region) + "</span>"
                 : "") +
               (w.trackingUrl
-                ? ' <span class="muted">· resolved from tracking link</span>'
+                ? '<br><span class="muted">↳ redirects to: ' + esc(w.url) + "</span>"
                 : "") +
               "</p>",
           );
@@ -12445,7 +12499,7 @@
             .slice(0, 6)
             .forEach((w) =>
               out.push(
-                "   Website: " + w.url + (w.text ? "  (“" + w.text + "”)" : ""),
+                "   Website: " + w.pageUrl + (w.trackingUrl ? "  → " + w.url : "") + (w.text ? "  (“" + w.text + "”)" : ""),
               ),
             );
           out.push("");
@@ -12484,6 +12538,7 @@
         "lqcIgnoreHash",
         "lqcIgnoreTrailing",
         "lqcIgnoreQuery",
+        "lqcRedirect",
       ].forEach((id) =>
         $(id).addEventListener("change", () => {
           if (linkQcItems.length) runLinkQc({ silent: true });
@@ -12790,6 +12845,8 @@
           .join(" · ");
         const extra = n("statExtra");
         const brand = n("statBrand");
+        appRoot.classList.toggle("has-links", linkRan);
+        appRoot.classList.toggle("has-text", textRan || extra > 0);
         const chips = [];
         if (linkRan)
           chips.push(
@@ -12816,7 +12873,7 @@
           );
         const html = chips.length
           ? chips.join("")
-          : '<span class="chip none">No results yet — drop your files and press Run QC</span>';
+          : "";
         if ($("resultSummary").dataset.h !== html) {
           $("resultSummary").innerHTML = html;
           $("resultSummary").dataset.h = html;
@@ -12867,13 +12924,9 @@
       });
       $("inputsClose").addEventListener("click", () => setInputsOpen(false));
       $("inputsScrim").addEventListener("click", () => setInputsOpen(false));
-      $("openBriefDrawer").addEventListener("click", () => {
-        setInputsOpen(true);
-        $("briefCopy").focus();
-        $("briefCopy").scrollIntoView({ block: "center" });
-      });
       $("openQcLog").addEventListener("click", () => {
         setResultTab("tools");
+        document.querySelector(".top-more").open = false;
         $("paneTools").scrollIntoView({ block: "start" });
       });
       document.addEventListener("keydown", (e) => {
